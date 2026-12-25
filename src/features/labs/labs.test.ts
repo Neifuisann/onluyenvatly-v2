@@ -63,7 +63,10 @@ describe.each(Object.entries(LABS))("%s", (id, lab) => {
     const all = places(lab);
     for (const m of lab.missions) {
       let met = false;
-      for (let n = 0; n < all && !met; n++) met = m.done(setting(lab, n));
+      // A prime stride still visits every place once, but far apart, so a
+      // rare one is met long before the last.
+      for (let n = 0; n < all && !met; n++)
+        met = m.done(setting(lab, (n * 1_000_003) % all));
       expect(met, m.text).toBe(true);
     }
   });
