@@ -26,7 +26,6 @@ export const parseIssueMessages = {
   IMAGE_NOT_ALLOWED:
     "Mệnh đề đúng/sai không gắn được hình; hãy đặt hình ở đề bài.",
   DUPLICATE_HINT: "Câu có nhiều dòng “Gợi ý:”; các dòng được gộp lại.",
-  HINT_IMAGE: "Hình phải đặt trước dòng “Gợi ý:”; gợi ý không gắn được hình.",
   INVALID_VIDEO_TIME:
     "Mốc video phải có dạng [Video 1:23] hoặc [Video 1:02:03].",
   DUPLICATE_VIDEO_TIME: "Câu này đã có mốc video; dùng mốc sau cùng.",
@@ -764,6 +763,8 @@ export const questionsCopy = {
   hintsOff:
     "Bài này chưa cho học sinh xem gợi ý. Bật “Cho xem gợi ý khi đang làm bài” trong Cài đặt của bài.",
   editNote: "Sửa",
+  noteFull: "Phần này đã quá dài, không chèn thêm được ảnh.",
+  noteImageAlt: { hint: "Hình gợi ý", solution: "Hình lời giải" },
   noteDone: "Xong",
   notePreview: "Xem trước",
   symbols: "Chèn công thức",

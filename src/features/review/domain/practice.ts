@@ -19,6 +19,16 @@ import type { Question, QuestionType } from "../../lessons/schema.ts";
 /** Set sizes offered on `/review` (R5: 10–30 questions). */
 export const REVIEW_SIZES = [10, 20, 30] as const;
 export type ReviewSize = (typeof REVIEW_SIZES)[number];
+
+/**
+ * The sizes worth offering: one that takes everything there is, and the
+ * smaller ones. Up to 10 questions leave nothing to choose.
+ */
+export const sizesFor = (available: number): ReviewSize[] =>
+  REVIEW_SIZES.filter(
+    (_, i) => i === 0 || (REVIEW_SIZES[i - 1] ?? 0) < available,
+  );
+
 /** Every practice question is worth the same. */
 export const REVIEW_POINTS = 1;
 /** Practice grades tf like the exam; a lesson's own scale doesn't apply. */
@@ -132,7 +142,10 @@ export type BankGroup = {
   lessonId: number;
   chapter: string | null;
   questionType: QuestionType | null;
+  /** Open mistakes. */
   count: number;
+  /** Mistakes already answered right often enough (`RESOLVE_STREAK`). */
+  resolved: number;
   practicable: boolean;
 };
 
@@ -144,6 +157,8 @@ export type BankFilters = {
 export type BankSummary = {
   /** Every open mistake. */
   total: number;
+  /** Mistakes put right so far. */
+  resolved: number;
   /** Chapters with open mistakes, Vietnamese order, with counts. */
   chapters: { name: string; count: number }[];
   /** Counts per type inside the chosen chapter. */
@@ -161,10 +176,13 @@ export function summarizeBank(
   const chapters = new Map<string, number>();
   const types: Record<QuestionType, number> = { mcq: 0, tf: 0, short: 0 };
   let total = 0;
+  let resolved = 0;
   let matching = 0;
   let practicable = 0;
   for (const g of groups) {
     total += g.count;
+    resolved += g.resolved;
+    if (g.count === 0) continue;
     if (g.chapter)
       chapters.set(g.chapter, (chapters.get(g.chapter) ?? 0) + g.count);
     if (filters.chapter && g.chapter !== filters.chapter) continue;
@@ -176,6 +194,7 @@ export function summarizeBank(
   const vi = new Intl.Collator("vi").compare;
   return {
     total,
+    resolved,
     chapters: [...chapters]
       .map(([name, count]) => ({ name, count }))
       .sort((a, b) => vi(a.name, b.name)),

@@ -154,7 +154,39 @@ describe("getDashboardStats", () => {
       openMistakes: 0,
       doneLessonIds: [],
       recent: [],
+      activity: [],
     });
+  });
+});
+
+describe("activity", () => {
+  it("counts what was handed in per Vietnam day, any mode, 12 weeks back", async () => {
+    const id = await student("0900000004");
+    const handedIn = (iso: string, mode: "test" | "review" = "test") => ({
+      userId: id,
+      lessonId: mode === "test" ? lessonIds[0] : null,
+      mode,
+      status: "submitted" as const,
+      items: [item],
+      answers: ["A"],
+      maxScore: 1,
+      submittedAt: new Date(iso),
+    });
+    await tdb.insert(attempts).values([
+      // 23:59 on Sunday the 4th and 00:00 on Monday the 5th, in Vietnam.
+      handedIn("2026-10-04T16:59:00Z"),
+      handedIn("2026-10-04T17:00:00Z"),
+      handedIn("2026-10-05T10:00:00Z", "review"),
+      // The first Monday read, at midnight, and one second before it.
+      handedIn("2026-07-19T17:00:00Z"),
+      handedIn("2026-07-19T16:59:59Z"),
+    ]);
+    const stats = await getDashboardStats(id, new Date("2026-10-07T03:00:00Z"));
+    expect(stats.activity).toEqual([
+      { day: "2026-07-20", count: 1 },
+      { day: "2026-10-04", count: 1 },
+      { day: "2026-10-05", count: 2 },
+    ]);
   });
 });
 

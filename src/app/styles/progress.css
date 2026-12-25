@@ -1,0 +1,473 @@
+/*
+ * How a student sees their progress (B-07): the weekly battery and the
+ * knowledge map. Imported by /dashboard and /profile only. Every resting
+ * style is the finished picture, so reduced motion simply shows it.
+ */
+
+@layer components {
+  /* --- Weekly goal: a battery with one cell per day aimed for. --- */
+  .pg-battery {
+    position: relative;
+    display: flex;
+    flex: none;
+    gap: 3px;
+    width: 6.5rem;
+    height: 3rem;
+    padding: 4px;
+    border: 2.5px solid var(--muted-foreground);
+    border-radius: 0.75rem;
+  }
+
+  .pg-battery::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 4px);
+    width: 5px;
+    height: 1rem;
+    translate: 0 -50%;
+    border-radius: 0 4px 4px 0;
+    background: var(--muted-foreground);
+  }
+
+  .pg-battery > i {
+    flex: 1;
+    border-radius: 3px;
+    background: var(--muted);
+  }
+
+  .pg-battery > i:first-child {
+    border-radius: 7px 3px 3px 7px;
+  }
+
+  .pg-battery > i:last-of-type {
+    border-radius: 3px 7px 7px 3px;
+  }
+
+  .pg-battery > i[data-on] {
+    background: var(--accent);
+    transform-origin: left;
+    animation: pg-charge 420ms var(--ease-out-soft)
+      calc(200ms + var(--i) * 140ms) backwards;
+  }
+
+  .pg-battery[data-full] {
+    border-color: var(--accent-text);
+  }
+
+  .pg-battery[data-full]::after {
+    background: var(--accent-text);
+  }
+
+  .pg-battery-bolt {
+    position: absolute;
+    inset: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: auto;
+    fill: var(--accent-foreground);
+    color: var(--accent-foreground);
+  }
+
+  @keyframes pg-charge {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  .pg-goal-select {
+    height: 2.75rem;
+    margin-block: -0.5rem;
+    margin-right: -0.5rem;
+    padding: 0 2rem 0 0.875rem;
+    appearance: none;
+    border-radius: 999px;
+    background-color: transparent;
+    background-image:
+      linear-gradient(45deg, transparent 50%, currentColor 50%),
+      linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position:
+      calc(100% - 1.1rem) 52%,
+      calc(100% - 0.8rem) 52%;
+    background-repeat: no-repeat;
+    background-size: 0.3rem 0.3rem;
+    color: var(--primary);
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+
+  .pg-goal-select:hover {
+    background-color: var(--muted);
+  }
+
+  .pg-goal-select option {
+    background: var(--surface);
+    color: var(--foreground);
+  }
+
+  /* --- Dashboard teaser: one terminal per chapter along a wire. --- */
+  .pg-wire {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 1.5rem;
+  }
+
+  .pg-wire::before {
+    content: "";
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 2px;
+    translate: 0 -50%;
+    background: var(--border);
+  }
+
+  .pg-wire > i {
+    position: relative;
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid var(--input);
+    border-radius: 50%;
+    background: var(--surface);
+  }
+
+  .pg-wire > i[data-on] {
+    border-color: var(--accent);
+    background: var(--accent);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 25%, transparent);
+  }
+
+  /* --- Knowledge map: lamps in parallel. --- */
+  .pg-map {
+    display: grid;
+    gap: 1.25rem;
+    overflow: hidden;
+    border-radius: 1.5rem;
+    padding: 1.25rem 1rem;
+    background: var(--ink);
+    color: var(--ink-foreground);
+    /* The rung: rails at 5% and 95% of its width, its wire 50/64 down. */
+    --rung: 5.25rem;
+    --rung-h: calc(var(--rung) * 64 / 120);
+    --wire-y: calc(var(--rung-h) * 50 / 64);
+    --wire: color-mix(in oklab, var(--ink-muted) 45%, var(--ink));
+    --current: var(--accent);
+  }
+
+  .pg-key {
+    width: 0.625rem;
+    height: 0.625rem;
+    border: 1.5px solid var(--wire);
+    border-radius: 50%;
+  }
+
+  .pg-key:not([data-state="untouched"], [data-state="measuring"]) {
+    border-color: transparent;
+    background: var(--lamp);
+  }
+
+  .pg-key[data-state="measuring"] {
+    border-style: dashed;
+    border-color: var(--ink-muted);
+  }
+
+  /* A filament reddens as it cools: deep orange when dim, near white when bright. */
+  .pg-key[data-state="weak"] {
+    --lamp: color-mix(in oklab, var(--danger) 60%, var(--accent));
+  }
+  .pg-key[data-state="growing"] {
+    --lamp: color-mix(in oklab, var(--danger) 18%, var(--accent));
+  }
+  .pg-key[data-state="strong"] {
+    --lamp: color-mix(in oklab, var(--ink-foreground) 35%, var(--accent));
+  }
+
+  .pg-source {
+    position: relative;
+    width: var(--rung);
+    height: 3rem;
+  }
+
+  .pg-source-label {
+    position: absolute;
+    left: calc(100% + 0.875rem);
+    bottom: 0.25rem;
+    font-weight: 600;
+    font-size: 0.875rem;
+    white-space: nowrap;
+    color: var(--ink-muted);
+  }
+
+  /* The top wire with a gap for the cell, down into both rails. */
+  .pg-source::before,
+  .pg-source::after {
+    content: "";
+    position: absolute;
+    top: 1.25rem;
+    bottom: 0;
+    width: calc(45% - 4px);
+    border: 0 solid var(--wire);
+    border-top-width: 2px;
+  }
+
+  .pg-source::before {
+    left: calc(5% - 1px);
+    border-left-width: 2px;
+    border-top-left-radius: 6px;
+  }
+
+  .pg-source::after {
+    right: calc(5% - 1px);
+    border-right-width: 2px;
+    border-top-right-radius: 6px;
+  }
+
+  .pg-source[data-live]::before,
+  .pg-source[data-live]::after {
+    border-color: var(--current);
+  }
+
+  /* The cell: the long plate is the positive one, so current goes down the left rail. */
+  .pg-cell {
+    position: absolute;
+    top: calc(1.25rem + 1px);
+    left: calc(50% - 4px);
+    width: 2px;
+    height: 1.375rem;
+    translate: -50% -50%;
+    background: var(--ink-muted);
+  }
+
+  .pg-cell + .pg-cell {
+    left: calc(50% + 4px);
+    width: 4px;
+    height: 0.75rem;
+  }
+
+  .pg-branch {
+    display: grid;
+    grid-template-columns: var(--rung) minmax(0, 1fr);
+    column-gap: 0.875rem;
+  }
+
+  .pg-branch > div {
+    padding-bottom: 1.5rem;
+  }
+
+  .pg-branch:last-child > div {
+    padding-bottom: 0;
+  }
+
+  .pg-rung {
+    position: relative;
+    display: block;
+  }
+
+  .pg-rung > svg {
+    position: relative;
+    display: block;
+    width: var(--rung);
+    height: var(--rung-h);
+    overflow: visible;
+  }
+
+  .pg-rail {
+    position: absolute;
+    width: 2px;
+    background: var(--wire);
+  }
+
+  .pg-rail-l {
+    left: calc(5% - 1px);
+  }
+  .pg-rail-r {
+    right: calc(5% - 1px);
+  }
+  .pg-rail-top {
+    top: 0;
+    height: var(--wire-y);
+  }
+  .pg-rail-bottom {
+    top: var(--wire-y);
+    bottom: 0;
+  }
+
+  .pg-branch:last-child .pg-rail-bottom {
+    display: none;
+  }
+
+  .pg-branch[data-above] .pg-rail-top,
+  .pg-branch[data-below] .pg-rail-bottom {
+    background: var(--current);
+  }
+
+  .pg-branch {
+    /* 0.3 at worst: a closed branch always glows a little. */
+    --light: calc(0.3 + 0.7 * var(--glow));
+    --hot: color-mix(
+      in oklab,
+      var(--danger) calc(75% - 75% * var(--glow)),
+      color-mix(
+        in oklab,
+        var(--ink-foreground) calc(35% * var(--glow)),
+        var(--accent)
+      )
+    );
+  }
+
+  .pg-wire-path {
+    stroke: var(--wire);
+    stroke-width: 2.3;
+  }
+
+  .pg-lever {
+    stroke: var(--ink-muted);
+    stroke-width: 3;
+    stroke-linecap: round;
+    transform-origin: 22px 50px;
+    /* 42° open without answers, coming down to 12° just before it closes. */
+    transform: rotate(calc(-42deg + 30deg * var(--closed)));
+  }
+
+  .pg-contact {
+    fill: var(--ink-muted);
+  }
+
+  .pg-glass {
+    fill: color-mix(in oklab, var(--ink-foreground) 7%, transparent);
+    stroke: var(--ink-muted);
+    stroke-width: 2;
+  }
+
+  .pg-filament {
+    stroke: var(--wire);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .pg-cap {
+    fill: var(--ink-muted);
+  }
+
+  .pg-halo {
+    position: absolute;
+    /* Centred on the lamp: 82/120 across, 20/64 down. */
+    left: calc(var(--rung) * 82 / 120);
+    top: calc(var(--rung-h) * 20 / 64);
+    width: calc(var(--rung) * 1.5);
+    height: calc(var(--rung) * 1.5);
+    translate: -50% -50%;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in oklab, var(--hot) 75%, transparent),
+      color-mix(in oklab, var(--hot) 25%, transparent) 40%,
+      transparent
+    );
+  }
+
+  .pg-rung[data-lit] {
+    --at: calc(300ms + var(--i) * 160ms);
+  }
+
+  .pg-rung[data-lit] .pg-lever {
+    stroke: var(--current);
+    transform: none;
+    animation: pg-close 260ms ease-in var(--at) backwards;
+  }
+
+  .pg-rung[data-lit] .pg-contact {
+    fill: var(--current);
+  }
+
+  .pg-rung[data-lit] .pg-wire-path {
+    stroke: var(--current);
+  }
+
+  .pg-rung[data-lit] .pg-filament {
+    stroke: var(--hot);
+    stroke-width: 2.6;
+  }
+
+  .pg-rung[data-lit] .pg-glass {
+    fill: color-mix(
+      in oklab,
+      var(--hot) calc(15% + 70% * var(--glow)),
+      transparent
+    );
+    stroke: var(--hot);
+  }
+
+  .pg-rung[data-lit] .pg-halo {
+    opacity: var(--light);
+    scale: calc(0.55 + 0.45 * var(--glow));
+    animation: pg-light 500ms ease-out calc(var(--at) + 240ms) backwards;
+  }
+
+  /* Charges along a closed branch: a few seconds, then again under a pointer. */
+  .pg-flow {
+    stroke: var(--ink);
+    stroke-width: 2.3;
+    stroke-dasharray: 2 7;
+    animation: pg-flow 900ms linear var(--at) 7;
+  }
+
+  .pg-branch:is(:hover, :focus-within) .pg-flow {
+    animation: pg-flow 900ms linear infinite;
+  }
+
+  @keyframes pg-close {
+    from {
+      transform: rotate(-42deg);
+    }
+  }
+
+  @keyframes pg-light {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes pg-flow {
+    from {
+      stroke-dashoffset: 9;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .pg-branch[data-state="strong"] .pg-state {
+    color: var(--success-text);
+  }
+  .pg-branch[data-state="growing"] .pg-state {
+    color: var(--accent-text);
+  }
+  .pg-branch[data-state="weak"] .pg-state {
+    color: var(--danger-text);
+  }
+  .pg-branch:is([data-state="measuring"], [data-state="untouched"]) .pg-state {
+    color: var(--ink-muted);
+  }
+
+  @media (min-width: 40rem) {
+    .pg-map {
+      --rung: 8.5rem;
+      gap: 1.5rem;
+      padding: 1.75rem 2rem;
+    }
+
+    .pg-branch {
+      column-gap: 1.75rem;
+    }
+
+    .pg-source-label {
+      left: calc(100% + 1.75rem);
+    }
+  }
+}

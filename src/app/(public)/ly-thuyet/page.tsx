@@ -1,9 +1,11 @@
-import { ExternalLink, FlaskConical } from "lucide-react";
+import { ArrowRight, ExternalLink, FlaskConical, Sigma } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 import { cardClass } from "@/components/ui/card";
 import { catalog } from "@/content/ly-thuyet/catalog";
+import { FORMULAS_PATH } from "@/features/formulas/domain/sheet";
+import { formulasCopy } from "@/features/formulas/messages";
 import { labFor } from "@/features/labs/domain/topics";
 import { labFrameCopy } from "@/features/labs/messages";
 import { TopicGlyph } from "@/features/lessons/components/topic-glyph";
@@ -36,6 +38,16 @@ export default function TheoryIndexPage() {
         lead={t.indexLead}
       />
       <TopicSearch catalog={catalog} />
+      <Link href={FORMULAS_PATH} prefetch={false} className="study-to-formulas">
+        <span aria-hidden>
+          <Sigma />
+        </span>
+        <span className="min-w-0 flex-1">
+          <strong>{formulasCopy.theoryLinkTitle}</strong>
+          <span>{formulasCopy.theoryLinkBody}</span>
+        </span>
+        <ArrowRight aria-hidden />
+      </Link>
       <div className="sticky top-18 z-20 flex flex-wrap items-center gap-x-5 gap-y-2">
         <nav
           aria-label={t.gradeNav}

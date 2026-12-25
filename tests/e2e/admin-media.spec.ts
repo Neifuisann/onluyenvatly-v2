@@ -213,3 +213,35 @@ test("cover: upload, show, remove", async ({ page }, info) => {
     "Chưa có ảnh bìa.",
   );
 });
+
+test("a picture goes into a hint and shows in its preview", async ({
+  page,
+}) => {
+  await page.goto("/admin/lessons?q=co+goi+y");
+  await page
+    .getByRole("link", { name: "E2E – Có gợi ý", exact: true })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/admin\/lessons\/\d+/);
+  const id = /lessons\/(\d+)/.exec(page.url())?.[1];
+  await page.goto(`/admin/lessons/${id}/questions`);
+  await page.getByRole("button", { name: "Sửa gợi ý câu 1" }).click();
+  const field = page.getByRole("region", { name: "Gợi ý câu 1" });
+  const png = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 80;
+    canvas.height = 60;
+    canvas.getContext("2d")?.fillRect(10, 10, 40, 30);
+    return canvas.toDataURL("image/png").split(",")[1] ?? "";
+  });
+  await field.locator("input[type=file]").setInputFiles({
+    name: "hinh.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(png, "base64"),
+  });
+  // Not saved: the lesson is shared with other specs.
+  await expect(field.getByRole("textbox")).toHaveValue(
+    /\n!\[Hình gợi ý\]\(media:\S+ =80x60\)$/,
+  );
+  await expect(field.getByRole("img", { name: "Hình gợi ý" })).toBeVisible();
+});

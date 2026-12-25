@@ -1,11 +1,16 @@
+import "./print.css";
 import { Info } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { catalog } from "@/content/ly-thuyet/catalog";
 import { AiExplanation } from "@/features/ai/components/ai-explanation";
 import { needsAi, questionHash } from "@/features/ai/domain/explain";
 import { getReviewExplanations } from "@/features/ai/queries";
 import { ChoiceItem } from "@/features/attempts/components/result/choice-item";
 import { GuardTimeline } from "@/features/attempts/components/result/guard-timeline";
+import { NextSteps } from "@/features/attempts/components/result/next-steps";
+import { PrintButton } from "@/features/attempts/components/result/print-button";
+import { PrintHead } from "@/features/attempts/components/result/print-head";
 import { QuestionMap } from "@/features/attempts/components/result/question-map";
 import { ReviewItem } from "@/features/attempts/components/result/review-item";
 import { ReviewList } from "@/features/attempts/components/result/review-list";
@@ -17,6 +22,8 @@ import {
 } from "@/features/attempts/content";
 import {
   buildReview,
+  correctCount,
+  lossesOf,
   type Reveal,
   revealFor,
   reviewParts,
@@ -31,6 +38,8 @@ import { withOptionOrder } from "@/features/lessons/domain/public-question";
 import { teachesLesson } from "@/features/lessons/ownership";
 import { getLessonOverview } from "@/features/lessons/queries";
 import { StudyLinks } from "@/features/materials/components/study-links";
+import { relatedTopics } from "@/features/materials/domain/related";
+import { reviewHref } from "@/features/review/domain/practice";
 import { reviewCopy as practiceCopy } from "@/features/review/messages";
 import { getSettings } from "@/features/settings/queries";
 import { videoCopy } from "@/features/video/messages";
@@ -108,20 +117,45 @@ export default async function AttemptResultPage({
       ])
     : [null, null];
 
+  const title =
+    lesson?.title ?? (lessonId === null ? practiceCopy.practiceTitle : "");
+  const parts = entries && reviewParts(entries);
+
   return (
-    <article className="mx-auto flex max-w-2xl flex-col gap-8">
+    <article className="st-result mx-auto flex max-w-2xl flex-col gap-8 print:block">
+      <PrintHead
+        attempt={attempt}
+        title={title}
+        student={teacher ? null : user.fullName}
+        parts={parts}
+      />
       <ScoreHero
         attempt={attempt}
-        lessonTitle={
-          lesson?.title ?? (lessonId === null ? practiceCopy.practiceTitle : "")
-        }
+        lessonTitle={title}
         rating={rating}
-        hasReview={entries !== null}
+        actions={<PrintButton />}
+      />
+      <NextSteps
+        losses={entries && lossesOf(entries)}
+        perfect={
+          correctCount(attempt.items, attempt.earned) === attempt.items.length
+        }
+        topics={
+          lesson ? relatedTopics(catalog, lesson).map((r) => r.topic.title) : []
+        }
+        // The answers are out, so the bank lets these questions be practised.
+        practiseHref={
+          lesson &&
+          reviewHref({ chapter: lesson.chapter, type: null, page: 1 }, {})
+        }
+        againHref={lessonId ? `/lessons/${lessonId}` : "/review"}
+        practice={lessonId === null}
+        teacher={teacher}
       />
       {attempt.mode === "video" && lesson?.video && (
         <section
           aria-labelledby="replay-heading"
-          className="flex flex-col gap-3"
+          className="flex flex-col gap-3 print:hidden"
         >
           <div>
             <h2 id="replay-heading" className="heading-section">
@@ -139,17 +173,19 @@ export default async function AttemptResultPage({
           />
         </section>
       )}
-      {entries ? (
+      {entries && parts ? (
         <ReviewList
-          map={<QuestionMap parts={reviewParts(entries)} />}
+          map={<QuestionMap parts={parts} />}
           items={entries.map((entry, i) => {
             const hash = hashes?.[i];
+            const hinted = attempt.hints.includes(entry.index);
             return {
               outcome: entry.outcome,
+              hinted,
               node: (
                 <ReviewItem
                   entry={entry}
-                  hinted={attempt.hints.includes(entry.index)}
+                  hinted={hinted}
                   ai={
                     hash && (
                       <AiExplanation
@@ -168,7 +204,7 @@ export default async function AttemptResultPage({
       ) : (
         <section
           aria-labelledby="choices-heading"
-          className="flex flex-col gap-4"
+          className="flex flex-col gap-4 print:block"
         >
           <h2 id="choices-heading" className="heading-section">
             {reviewListCopy.heading}
@@ -196,7 +232,11 @@ export default async function AttemptResultPage({
           })}
         </section>
       )}
-      {lesson && <StudyLinks lesson={lesson} />}
+      {lesson && (
+        <div id="theory" className="scroll-mt-20 lg:scroll-mt-6 print:hidden">
+          <StudyLinks lesson={lesson} />
+        </div>
+      )}
       {teacher && (
         <>
           <GuardTimeline events={attempt.guardEvents} />

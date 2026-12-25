@@ -40,7 +40,10 @@ function filtersOf(f: BankFilters): SQL[] {
   ];
 }
 
-/** Open mistakes per lesson and type: the filter counts and the start panel. */
+/**
+ * Open and resolved mistakes per lesson and type: the filter counts, the
+ * start panel and how many are put right.
+ */
 export async function getMistakeGroups(
   userId: string,
   now = new Date(),
@@ -51,17 +54,19 @@ export async function getMistakeGroups(
       chapter: lessons.chapter,
       config: lessons.config,
       questionType: mistakes.questionType,
-      count: sql<number>`count(*)::int`,
+      count: sql<number>`(count(*) filter (where ${mistakes.status} = 'open'))::int`,
+      resolved: sql<number>`(count(*) filter (where ${mistakes.status} = 'resolved'))::int`,
     })
     .from(mistakes)
     .innerJoin(lessons, eq(lessons.id, mistakes.lessonId))
-    .where(open(userId))
+    .where(eq(mistakes.userId, userId))
     .groupBy(mistakes.lessonId, lessons.id, mistakes.questionType);
   return rows.map((r) => ({
     lessonId: r.lessonId,
     chapter: r.chapter,
     questionType: r.questionType,
     count: Number(r.count),
+    resolved: Number(r.resolved),
     practicable: practicable(r.config, now),
   }));
 }
@@ -73,6 +78,8 @@ export type MistakeRow = {
   versionId: number;
   questionType: QuestionType | null;
   wrongCount: number;
+  /** Right answers in a row since the last wrong one. */
+  correctStreak: number;
   updatedAt: Date;
   lastAttemptId: string | null;
   /** The lesson's answers may be shown now, so it can be practised. */
@@ -95,6 +102,7 @@ export async function getMistakes(
       versionId: mistakes.lessonVersionId,
       questionType: mistakes.questionType,
       wrongCount: mistakes.wrongCount,
+      correctStreak: mistakes.correctStreak,
       updatedAt: mistakes.updatedAt,
       lastAttemptId: mistakes.lastAttemptId,
     })

@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { OPTION_LETTERS } from "@/features/grading/domain/grade";
 import { cn } from "@/lib/utils";
 import { runnerCopy as t } from "../../messages";
+import { mathScroll } from "../math-scroll";
 import { useRunner } from "./store";
 
 /**
@@ -22,7 +23,7 @@ export function McqOptions({
   const selected = useRunner((s) => s.answers[index]);
   const choose = useRunner((s) => s.choose);
   return (
-    <fieldset className="grid gap-2.5">
+    <fieldset className="grid grid-cols-1 gap-2.5">
       <legend className="sr-only">{t.optionsLabel(index + 1)}</legend>
       {options.map((option, i) => {
         const letter = OPTION_LETTERS[i] as string;
@@ -57,7 +58,12 @@ export function McqOptions({
               )}
             </span>
             <span className="sr-only">{letter}.</span>
-            <span className="min-w-0 flex-1 break-words text-[1.0625rem] leading-relaxed">
+            <span
+              className={cn(
+                "min-w-0 flex-1 break-words text-[1.0625rem] leading-relaxed",
+                mathScroll,
+              )}
+            >
               {option}
             </span>
           </button>

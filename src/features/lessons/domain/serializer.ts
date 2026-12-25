@@ -5,7 +5,12 @@
  * migrated lessons and to open JSON-only content in the editor.
  */
 import type { Media, Question } from "../schema.ts";
-import { escapeLine, formatNumber, TRAILING_POINTS } from "./text-format.ts";
+import {
+  classifyLine,
+  escapeLine,
+  formatNumber,
+  TRAILING_POINTS,
+} from "./text-format.ts";
 import { formatVideoTime } from "./video.ts";
 
 /** `[Video 1:23]`: when a video lesson asks the question. */
@@ -64,7 +69,16 @@ export function serializeQuestion(q: Question, index: number): string {
   if (q.points !== undefined) lines.push(`[${formatNumber(q.points)} pts]`);
   if (q.free) lines.push("[Tặng điểm]");
   if (q.at !== undefined) lines.push(videoTimeLine(q.at));
-  if (q.hint) lines.push(...block("Gợi ý:", q.hint, true));
+  if (q.hint) {
+    const [first = "", ...rest] = q.hint.split("\n");
+    // A picture's line stays as it is: the parser keeps it in the hint.
+    lines.push(
+      `Gợi ý: ${first}`.trimEnd(),
+      ...rest.map((l) =>
+        classifyLine(l).kind === "image" ? l : escapeLine(l, "body"),
+      ),
+    );
+  }
   if (q.explanation) {
     const [first = "", ...rest] = q.explanation.split("\n");
     lines.push(

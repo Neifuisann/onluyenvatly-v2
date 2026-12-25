@@ -7,6 +7,7 @@ import { Mascot } from "@/components/mascot";
 import { buttonVariants } from "@/components/ui/button";
 import { cardClass } from "@/components/ui/card";
 import { catalog } from "@/content/ly-thuyet/catalog";
+import { TopicFormulas } from "@/features/formulas/components/topic-formulas";
 import { LabSection } from "@/features/labs/components/lab-section";
 import { labFor } from "@/features/labs/domain/topics";
 import { Contents } from "@/features/materials/components/contents";
@@ -115,6 +116,7 @@ export default async function TheoryTopicPage({ params }: Props) {
         {lab && <LabSection id={lab} />}
         <Contents headings={headings} />
         <div className="theory-content">{content}</div>
+        <TopicFormulas grade={grade} chapter={chapter.slug} slug={topic.slug} />
         <nav aria-label={t.pager} className="grid gap-3 sm:grid-cols-2">
           {previous ? (
             <PagerLink href={previous.href} label={t.previous}>

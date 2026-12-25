@@ -45,7 +45,10 @@ export function AiExplanation({
           </span>
         )}
       </h4>
-      <MathText text={explanation.contentMd} />
+      <MathText
+        text={explanation.contentMd}
+        className="overflow-x-auto overflow-y-hidden py-0.5"
+      />
       {!explanation.reviewed && (
         <p className="text-muted-foreground text-xs">{t.disclaimer}</p>
       )}

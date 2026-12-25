@@ -1,179 +1,38 @@
-/** What the experiments say; loaded with them. */
-export const labCopy = {
-  play: "Chạy",
-  pause: "Dừng",
-  restart: "Làm lại",
-  reset: "Về ban đầu",
-  controls: "Điều chỉnh",
-  facts: "Kết quả đo",
-  mission: (n: number, of: number) => `Thử thách ${n}/${of}`,
-  missionDone: "Chính xác!",
-  missionNext: "Thử thách tiếp theo",
-  grabHint: "Mẹo:",
-  allDone: "Bạn đã hoàn thành mọi thử thách của thí nghiệm này.",
+import { circuitCopy } from "./copy/circuit";
+import { circularCopy } from "./copy/circular";
+import { collisionCopy } from "./copy/collision";
+import { decayCopy } from "./copy/decay";
+import { fallCopy } from "./copy/fall";
+import { fieldCopy } from "./copy/field";
+import { gasCopy } from "./copy/gas";
+import { inductionCopy } from "./copy/induction";
+import { pendulumCopy } from "./copy/pendulum";
+import { phaseCopy } from "./copy/phase";
+import { projectileCopy } from "./copy/projectile";
+import { rippleCopy } from "./copy/ripple";
+import { springCopy } from "./copy/spring";
+import { stringCopy } from "./copy/string";
+import { youngCopy } from "./copy/young";
+import type { LabId } from "./domain/topics";
 
-  spring: {
-    title: "Con lắc lò xo",
-    lead: "Đổi khối lượng, độ cứng và biên độ rồi xem đại lượng nào làm thay đổi chu kì.",
-    m: "Khối lượng m",
-    k: "Độ cứng k",
-    a: "Biên độ A",
-    period: "Chu kì T = 2π√(m/k)",
-    omega: "Tần số góc ω",
-    speed: "Tốc độ cực đại ωA",
-    energy: "Cơ năng ½kA²",
-    kinetic: "Động năng",
-    potential: "Thế năng",
-    grab: "kéo vật nặng ngay trên hình rồi thả tay.",
-    missions: [
-      "Chỉnh để chu kì bằng 1,0 s (lệch không quá 0,02 s).",
-      "Để cơ năng đúng bằng 0,5 J.",
-    ],
-  },
-  pendulum: {
-    title: "Con lắc đơn",
-    lead: "Kéo dây dài ra, sang Mặt Trăng, rồi thử góc thả lớn: khi nào công thức T = 2π√(l/g) không còn đúng?",
-    l: "Chiều dài l",
-    g: "Gia tốc trọng trường g",
-    angle: "Góc thả α₀",
-    formula: "T theo công thức",
-    real: "T thật",
-    error: "Công thức sai",
-    speed: "Tốc độ ở đáy",
-    grab: "kéo quả nặng ngay trên hình rồi thả tay.",
-    places: "Trái Đất 9,8 · Sao Hỏa 3,7 · Mặt Trăng 1,6",
-    missions: [
-      "Chỉnh để con lắc có chu kì thật đúng 2,0 s (lệch không quá 0,02 s).",
-      "Tìm góc thả để công thức sai ít nhất 5%.",
-    ],
-  },
-  ripple: {
-    title: "Giao thoa sóng nước",
-    lead: "Hai nguồn cùng pha S₁, S₂. Vùng sáng tối đổi liên tục là cực đại; vùng đứng yên là cực tiểu.",
-    d: "Khoảng cách S₁S₂",
-    wavelength: "Bước sóng λ",
-    ratio: "S₁S₂ / λ",
-    maxima: "Cực đại trên S₁S₂",
-    minima: "Cực tiểu trên S₁S₂",
-    grab: "kéo S₁ hoặc S₂ ngay trên hình.",
-    missions: [
-      "Tạo đúng 7 điểm cực đại trên đoạn S₁S₂.",
-      "Tạo đúng 4 điểm cực tiểu trên đoạn S₁S₂.",
-    ],
-  },
-  string: {
-    title: "Sóng dừng trên dây",
-    lead: "Dây dài 1,2 m, hai đầu cố định. Tăng dần tần số và tìm những giá trị làm dây rung mạnh.",
-    f: "Tần số f",
-    v: "Tốc độ truyền sóng v",
-    wavelength: "Bước sóng λ = v/f",
-    ratio: "Số nửa bước sóng trên dây",
-    state: "Trạng thái",
-    on: (n: number) => `Sóng dừng, ${n} bụng`,
-    off: "Chưa có sóng dừng",
-    node: "nút",
-    antinode: "bụng",
-    missions: ["Tạo sóng dừng có đúng 3 bụng.", "Tạo sóng dừng có 5 bụng."],
-  },
-  young: {
-    title: "Giao thoa khe Young",
-    lead: "Ánh sáng qua hai khe hẹp tạo vân sáng, vân tối trên màn. Đổi màu, khoảng cách khe và màn để vân thưa hay sát lại.",
-    wavelength: "Bước sóng λ",
-    a: "Khoảng cách hai khe a",
-    distance: "Khoảng cách khe tới màn D",
-    spacing: "Khoảng vân i = λD/a",
-    fourth: "Vân sáng bậc 4 cách vân trung tâm",
-    count: "Vân sáng trên màn rộng 20 mm",
-    screen: "Màn (20 mm)",
-    slits: "Hai khe",
-    missions: [
-      "Chỉnh để khoảng vân bằng 2,0 mm (lệch không quá 0,05 mm).",
-      "Dùng ánh sáng đỏ (λ từ 640 nm) mà có ít nhất 21 vân sáng trên màn.",
-    ],
-  },
-  decay: {
-    title: "Phóng xạ",
-    lead: "Không ai biết hạt nhân nào sẽ phân rã trước, nhưng cứ sau mỗi chu kì bán rã thì còn khoảng một nửa.",
-    halfLife: "Chu kì bán rã T",
-    count: "Số hạt nhân ban đầu N₀",
-    law: "Theo công thức còn lại",
-    after: "Sau 3 chu kì",
-    constant: "Hằng số phóng xạ λ = ln2/T",
-    remaining: "Còn lại",
-    elapsed: "Thời gian",
-    missions: [
-      "Chỉnh để theo công thức, sau 3 chu kì còn đúng 50 hạt.",
-      "Chỉnh để hằng số phóng xạ λ lớn hơn 0,3 s⁻¹.",
-    ],
-  },
-  collision: {
-    title: "Va chạm",
-    lead: "Hai xe trên đệm khí. Đổi khối lượng, vận tốc và độ đàn hồi: tổng động lượng có bao giờ thay đổi không?",
-    m1: "Khối lượng xe 1",
-    v1: "Vận tốc xe 1",
-    m2: "Khối lượng xe 2",
-    v2: "Vận tốc xe 2",
-    e: "Độ đàn hồi (0: dính nhau, 1: đàn hồi)",
-    before: "Động lượng trước",
-    after: "Động lượng sau",
-    speeds: "Vận tốc sau (xe 1; xe 2)",
-    lost: "Động năng mất đi",
-    total: "Tổng động lượng",
-    never: "Hai xe không gặp nhau: xe 1 phải nhanh hơn xe 2.",
-    missions: [
-      "Làm xe 1 dừng hẳn sau va chạm.",
-      "Làm cả hai xe đứng yên sau va chạm.",
-    ],
-  },
-  gas: {
-    title: "Khí lí tưởng",
-    lead: "Nén khí, đun nóng, bơm thêm khí rồi xem áp suất thay đổi. Mỗi vệt sáng trên thành bình là một lần phân tử va vào.",
-    t: "Nhiệt độ T",
-    v: "Thể tích V",
-    n: "Lượng khí n",
-    pressure: "Áp suất p = nRT/V",
-    constant: "Hằng số pV/T",
-    celsius: "Nhiệt độ theo độ C",
-    energy: "Động năng trung bình phân tử",
-    grab: "kéo pít-tông ngay trên hình.",
-    missions: [
-      "Nén đẳng nhiệt: giữ T = 300 K và 0,2 mol khí, làm áp suất tăng gấp đôi, tới khoảng 200 kPa.",
-      "Đun đẳng áp: đưa 0,2 mol khí lên 600 K mà áp suất vẫn khoảng 100 kPa.",
-    ],
-  },
-  phase: {
-    title: "Sự chuyển thể của nước",
-    lead: "Đun nước đá từ −20 °C tới khi bay hơi hết. Vì sao có hai đoạn nhiệt độ đứng yên dù bếp vẫn cháy?",
-    m: "Khối lượng nước đá m",
-    power: "Công suất bếp P",
-    melted: "Tan hết sau",
-    boiling: "Bắt đầu sôi sau",
-    gone: "Bay hơi hết sau",
-    heat: "Tổng nhiệt lượng",
-    solid: "Nước đá",
-    melting: "Đang tan",
-    liquid: "Nước",
-    boilingNow: "Đang sôi",
-    vapour: "Hơi nước",
-    time: (s: number) =>
-      `${Math.floor(Math.round(s) / 60)} phút ${Math.round(s) % 60} s`,
-    missions: [
-      "Làm nước đá tan hết sau đúng 3 phút (lệch không quá 5 s).",
-      "Làm 1 kg nước đá bay hơi hết trong chưa tới 20 phút.",
-    ],
-  },
-  fall: {
-    title: "Rơi tự do",
-    lead: "Ảnh chụp cách đều thời gian: quãng đường giữa hai lần chụp dài dần. Trên Mặt Trăng thì sao?",
-    h: "Độ cao h",
-    g: "Gia tốc rơi tự do g",
-    time: "Thời gian rơi t = √(2h/g)",
-    speed: "Vận tốc chạm đất √(2gh)",
-    last: "Quãng đường trong giây cuối",
-    places: "Trái Đất 9,8 · Sao Hỏa 3,7 · Mặt Trăng 1,6",
-    missions: [
-      "Chỉnh để vật rơi trong đúng 3,0 s (lệch không quá 0,05 s).",
-      "Chạm đất với vận tốc trên 25 m/s ở nơi có g dưới 5 m/s².",
-    ],
-  },
-} as const;
+/**
+ * Names and leads for pages drawn on the server. In the browser each
+ * experiment brings its own words from `copy/`: do not import this there.
+ */
+export const labCopy = {
+  fall: fallCopy,
+  projectile: projectileCopy,
+  collision: collisionCopy,
+  circular: circularCopy,
+  spring: springCopy,
+  pendulum: pendulumCopy,
+  ripple: rippleCopy,
+  young: youngCopy,
+  string: stringCopy,
+  field: fieldCopy,
+  circuit: circuitCopy,
+  phase: phaseCopy,
+  gas: gasCopy,
+  induction: inductionCopy,
+  decay: decayCopy,
+} as const satisfies Record<LabId, { title: string; lead: string }>;

@@ -1,0 +1,21 @@
+export const circularCopy = {
+  title: "Chuyển động tròn đều",
+  lead: "Quả cầu buộc dây quay trên mặt bàn nhẵn, dây chịu được tối đa 10 N. Quay nhanh quá thì sao, và quả cầu bay về đâu?",
+  m: "Khối lượng m",
+  r: "Bán kính r",
+  omega: "Tốc độ góc ω",
+  period: "Chu kì T = 2π/ω",
+  speed: "Tốc độ v = ωr",
+  acceleration: "Gia tốc hướng tâm ω²r",
+  force: "Lực căng dây mω²r",
+  above: "Nhìn từ trên xuống",
+  tension: "Lực căng",
+  limit: "Đứt",
+  tooMuch: "Dây không chịu nổi",
+  snapped: "Đứt! Bay theo tiếp tuyến (quay chậm)",
+  missions: [
+    "Làm quả cầu quay hết một vòng trong 1,0 s (lệch không quá 0,05 s).",
+    "Để quả cầu chạy từ 6 m/s trở lên mà dây không đứt.",
+    "Làm đứt dây với quả cầu nhẹ nhất (0,10 kg).",
+  ],
+} as const;

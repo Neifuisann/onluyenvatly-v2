@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { runnerCopy as t } from "../../messages";
+import { mathScroll } from "../math-scroll";
 import { useRunner } from "./store";
 
 const LETTERS = "abcdefgh";
@@ -22,7 +23,7 @@ export function TrueFalseTable({
   const set = useRunner((s) => s.setStatement);
   const row = Array.isArray(answer) ? answer : [];
   return (
-    <ul className="grid gap-2.5">
+    <ul className="grid grid-cols-1 gap-2.5">
       {statements.map((statement, i) => {
         const letter = LETTERS[i] as string;
         const value = row[i] ?? null;
@@ -35,8 +36,10 @@ export function TrueFalseTable({
             )}
           >
             <div className="flex min-w-0 flex-1 gap-2 break-words leading-relaxed">
-              <span className="font-bold font-display">{letter})</span>
-              <div className="min-w-0 flex-1">{statement}</div>
+              <span className="pt-0.5 font-bold font-display">{letter})</span>
+              <div className={cn("min-w-0 flex-1", mathScroll)}>
+                {statement}
+              </div>
             </div>
             <fieldset className="flex shrink-0 gap-1 rounded-full bg-muted p-1">
               <legend className="sr-only">{t.statementLabel(letter)}</legend>

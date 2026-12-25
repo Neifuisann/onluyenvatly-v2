@@ -13,6 +13,7 @@ import {
   REVIEW_POINTS,
   reviewHref,
   reviewItems,
+  sizesFor,
   summarizeBank,
 } from "./practice.ts";
 
@@ -157,6 +158,16 @@ describe("practiceFeedback", () => {
   });
 });
 
+describe("sizesFor", () => {
+  it("offers only sizes that differ", () => {
+    expect([0, 1, 10].map(sizesFor)).toEqual([[10], [10], [10]]);
+    expect(sizesFor(11)).toEqual([10, 20]);
+    expect(sizesFor(20)).toEqual([10, 20]);
+    expect(sizesFor(21)).toEqual([10, 20, 30]);
+    expect(sizesFor(300)).toEqual([10, 20, 30]);
+  });
+});
+
 describe("summarizeBank", () => {
   const groups = [
     {
@@ -164,6 +175,7 @@ describe("summarizeBank", () => {
       chapter: "Sóng cơ",
       questionType: "mcq",
       count: 4,
+      resolved: 0,
       practicable: true,
     },
     {
@@ -171,6 +183,7 @@ describe("summarizeBank", () => {
       chapter: "Sóng cơ",
       questionType: "tf",
       count: 2,
+      resolved: 0,
       practicable: true,
     },
     {
@@ -178,6 +191,7 @@ describe("summarizeBank", () => {
       chapter: "Dao động cơ",
       questionType: "mcq",
       count: 3,
+      resolved: 0,
       practicable: false,
     },
     {
@@ -185,6 +199,7 @@ describe("summarizeBank", () => {
       chapter: null,
       questionType: "short",
       count: 1,
+      resolved: 0,
       practicable: true,
     },
     {
@@ -192,6 +207,16 @@ describe("summarizeBank", () => {
       chapter: "Điện",
       questionType: null,
       count: 1,
+      resolved: 0,
+      practicable: true,
+    },
+    // Everything here is put right: no chapter to choose, only a count.
+    {
+      lessonId: 5,
+      chapter: "Hạt nhân",
+      questionType: "mcq",
+      count: 0,
+      resolved: 6,
       practicable: true,
     },
   ] as const;
@@ -206,6 +231,7 @@ describe("summarizeBank", () => {
       ],
       types: { mcq: 7, tf: 2, short: 1 },
       matching: 11,
+      resolved: 6,
       practicable: 8,
     });
   });

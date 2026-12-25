@@ -26,7 +26,22 @@ export function writeLocal(attemptId: string, copy: LocalCopy): void {
   } catch {}
 }
 
+/** The scratch paper's own copy (`scratch-copy.ts`), which can grow large. */
+export const SCRATCH_PREFIX = "scratch:";
+const closed = new Set<string>();
+/** The attempt was handed in here: nothing about it is stored again. */
+export const isClosed = (attemptId: string) => closed.has(attemptId);
+
+/** The attempt is over: its scratch paper goes for good. */
+export function clearScratch(attemptId: string): void {
+  closed.add(attemptId);
+  try {
+    localStorage.removeItem(SCRATCH_PREFIX + attemptId);
+  } catch {}
+}
+
 export function clearLocal(attemptId: string): void {
+  clearScratch(attemptId);
   try {
     localStorage.removeItem(key(attemptId));
   } catch {}

@@ -7,7 +7,7 @@ import { requireStudent } from "@/features/auth/guards";
 import { getLessonForTaking } from "@/features/lessons/queries";
 import { MistakeList } from "@/features/review/components/mistake-list";
 import { ReviewFilters } from "@/features/review/components/review-filters";
-import { StartReviewForm } from "@/features/review/components/start-review-form";
+import { StartPanel } from "@/features/review/components/start-panel";
 import {
   BANK_MAX_PAGES,
   BANK_PAGE_SIZE,
@@ -96,60 +96,42 @@ export default async function ReviewPage({
         <EmptyState
           mascot="all-clear"
           title={t.empty}
-          description={t.emptyHint}
+          description={
+            summary.resolved ? t.allClear(summary.resolved) : t.emptyHint
+          }
           action={
-            <Link
-              href="/classes"
-              prefetch={false}
-              className={buttonVariants({ variant: "secondary" })}
-            >
-              {t.browse}
-            </Link>
+            <span className="flex flex-wrap justify-center gap-2">
+              <Link
+                href="/classes"
+                prefetch={false}
+                className={buttonVariants()}
+              >
+                {t.browse}
+              </Link>
+              <Link
+                href="/profile#ban-do"
+                prefetch={false}
+                className={buttonVariants({ variant: "secondary" })}
+              >
+                {t.toMap}
+              </Link>
+            </span>
           }
         />
       ) : (
         <>
-          <ReviewFilters params={params} summary={summary} />
-
-          {!openReview && (
-            <section
-              aria-labelledby="start-review"
-              className="relative isolate flex flex-col gap-3 overflow-hidden rounded-xl border border-primary/30 bg-primary-soft/60 p-5 sm:p-6 dark:border-primary/40"
-            >
-              <Mascot
-                pose="idea"
-                size={112}
-                className="-right-2 -top-1 absolute hidden opacity-95 sm:block"
-              />
-              <h2 id="start-review" className="heading-section sm:pr-28">
-                {t.startTitle}
-              </h2>
-              <p className="text-muted-foreground text-sm sm:pr-28">
-                {t.startLead}
-              </p>
-              <p className="font-medium text-sm">
-                {t.available(summary.practicable)}
-              </p>
-              {summary.matching > summary.practicable && (
-                <p className="text-muted-foreground text-sm">
-                  {t.hiddenNote(summary.matching - summary.practicable)}
-                </p>
-              )}
-              <StartReviewForm
-                chapter={params.chapter}
-                type={params.type}
-                available={summary.practicable}
-              />
-            </section>
+          {!openReview && summary.matching > 0 && (
+            <StartPanel params={params} summary={summary} grade={user.grade} />
           )}
 
-          <section aria-labelledby="mistakes" className="flex flex-col gap-3">
+          <section aria-labelledby="mistakes" className="flex flex-col gap-4">
             <h2 id="mistakes" className="heading-section">
               {t.listTitle}{" "}
               <span className="font-normal text-muted-foreground text-sm">
                 ({summary.matching})
               </span>
             </h2>
+            <ReviewFilters params={params} summary={summary} />
             {list.rows.length > 0 ? (
               <MistakeList rows={list.rows} questionOf={questionOf} />
             ) : (

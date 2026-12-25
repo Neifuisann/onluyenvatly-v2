@@ -1,8 +1,20 @@
 "use client";
 
-import { BookOpenCheck, Lightbulb, PenLine, Plus } from "lucide-react";
-import { useEffect, useId, useRef } from "react";
+import {
+  BookOpenCheck,
+  ImagePlus,
+  Lightbulb,
+  PenLine,
+  Plus,
+} from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import {
+  ACCEPT_ATTR,
+  uploadImage,
+} from "@/features/media/components/upload-image";
+import { imageMarkup } from "@/features/media/domain/upload";
+import { uploadCopy } from "@/features/media/messages";
 import { cn } from "@/lib/utils";
 import { mathSnippet } from "../../domain/editor-commands";
 import { questionsCopy as t } from "../../messages";
@@ -136,6 +148,48 @@ function NoteField({
     cursor.current = undefined;
   }, [value]);
 
+  const picker = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(0);
+  const [failure, setFailure] = useState<string>();
+  // The page's latest handler: an upload outlives the render it started in.
+  const change = useRef(onChange);
+  useEffect(() => {
+    change.current = onChange;
+  });
+
+  /** Uploads each picture and puts it on its own line after the cursor's. */
+  const addImages = async (files: File[]) => {
+    if (!files.length || uploading) return;
+    setFailure(undefined);
+    let at = field.current?.selectionEnd ?? value.length;
+    for (const [i, file] of files.entries()) {
+      setUploading(files.length - i);
+      const result = await uploadImage(file).catch(() => null);
+      const el = field.current;
+      if (!el) return;
+      if (!result?.ok) {
+        setFailure(result?.message ?? uploadCopy.uploadFailed);
+        continue;
+      }
+      const text = el.value;
+      const eol = text.indexOf("\n", Math.min(at, text.length));
+      const end = eol === -1 ? text.length : eol;
+      const line = `${text.slice(0, end) && "\n"}${imageMarkup(
+        result.data.path,
+        result.data,
+        t.noteImageAlt[kind],
+      )}`;
+      if (text.length + line.length > el.maxLength) {
+        setFailure(t.noteFull);
+        break;
+      }
+      at = end + line.length;
+      cursor.current = [at, at];
+      change.current(text.slice(0, end) + line + text.slice(end));
+    }
+    setUploading(0);
+  };
+
   const insert = (tex: string) => {
     const el = field.current;
     if (!el) return;
@@ -159,7 +213,12 @@ function NoteField({
         <label htmlFor={id} className="font-semibold">
           {c.for(number)}
         </label>
-        <Button size="sm" className="ml-auto" onClick={onDone}>
+        <Button
+          size="sm"
+          className="ml-auto"
+          disabled={uploading > 0}
+          onClick={onDone}
+        >
           {t.noteDone}
         </Button>
       </div>
@@ -168,6 +227,28 @@ function NoteField({
         aria-label={t.symbols}
         className="-mx-1 flex gap-1 overflow-x-auto px-1 py-0.5 [scrollbar-width:none]"
       >
+        <button
+          type="button"
+          disabled={uploading > 0}
+          onClick={() => picker.current?.click()}
+          className="flex h-9 shrink-0 items-center gap-1.5 rounded-md bg-muted px-3 font-medium text-sm transition-colors hover:bg-primary-soft disabled:opacity-50"
+        >
+          <ImagePlus aria-hidden className="size-4" />
+          {uploadCopy.insertImage}
+        </button>
+        <input
+          ref={picker}
+          type="file"
+          accept={ACCEPT_ATTR}
+          multiple
+          hidden
+          aria-label={uploadCopy.insertImage}
+          onChange={(e) => {
+            const files = [...(e.target.files ?? [])];
+            e.target.value = "";
+            void addImages(files);
+          }}
+        />
         {SYMBOLS.map(([key, tex, glyph]) => (
           <button
             key={key}
@@ -193,7 +274,16 @@ function NoteField({
           placeholder={type === "tf" ? c.placeholderTf : c.placeholder}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Escape") onDone();
+            if (e.key === "Escape" && !uploading) onDone();
+          }}
+          onPaste={(e) => {
+            const files = [...e.clipboardData.files].filter((f) =>
+              f.type.startsWith("image/"),
+            );
+            // Word puts a picture of the text beside the text: keep the text.
+            if (!files.length || e.clipboardData.getData("text/plain")) return;
+            e.preventDefault();
+            void addImages(files);
           }}
           className="field-sizing-content min-h-36 w-full rounded-md border border-input bg-surface px-3.5 py-3 text-base leading-relaxed transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground focus-visible:border-primary focus-visible:shadow-[0_0_0_4px_var(--primary-soft)] focus-visible:outline-none md:text-sm"
         />
@@ -208,6 +298,14 @@ function NoteField({
           )}
         </div>
       </div>
+      <output className={cn("text-xs", !uploading && "sr-only")}>
+        {uploading > 0 && uploadCopy.uploading(uploading)}
+      </output>
+      {failure && (
+        <p role="alert" className="text-danger-text text-sm">
+          {failure}
+        </p>
+      )}
       <p className="text-muted-foreground text-xs">{note ?? c.note}</p>
     </section>
   );

@@ -14,6 +14,8 @@ export function LabTiles({
   ids: readonly LabId[];
   short?: boolean;
 }) {
+  // Rows of three on a wide screen; what would leave a hole goes two by two.
+  const wide = [0, 4, 2][ids.length % 3] ?? 0;
   return (
     <ul
       className={cn(
@@ -23,8 +25,11 @@ export function LabTiles({
           : "study-tiles sm:grid-cols-2 lg:grid-cols-6",
       )}
     >
-      {ids.map((id) => (
-        <li key={id} className="flex">
+      {ids.map((id, i) => (
+        <li
+          key={id}
+          className={cn("flex", !short && i < wide && "lg:col-span-3")}
+        >
           <Link
             href={labHref(id)}
             prefetch={false}

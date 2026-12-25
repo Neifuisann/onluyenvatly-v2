@@ -48,9 +48,23 @@ const Cart = ({ x, tone }: { x: number; tone: string }) => (
   </>
 );
 
+/** From (20, 70) to (138, 70), 53 high: the control point is twice that. */
+const FLIGHT = "M20 70Q79 -36 138 70";
+
+/** The far (0) or near (1) half of each of six turns. */
+const windings = (side: 0 | 1) =>
+  Array.from(
+    { length: 6 },
+    (_, i) => `M${57 + i * 9.2} 21A5 24 0 0 ${side} ${57 + i * 9.2} 69`,
+  ).join("");
+
 const NUCLEI = 28;
 /** Half-lives the decay drawing covers. */
 const HALVES = 3.5;
+
+/** Turns a drawing's own keyframes on, evenly and for ever. */
+const forever =
+  "motion-safe:[animation-iteration-count:infinite] motion-safe:[animation-timing-function:linear]";
 
 /**
  * One moving still per experiment, 160 × 90, in the stage's own colours. Each
@@ -109,6 +123,211 @@ const ART: Record<LabId, ReactNode> = {
         d="M80 34V24M71 36L65 28M89 36L95 28"
         className="study-hit stroke-ink-foreground"
         strokeWidth={2}
+      />
+    </>
+  ),
+  // Even across and t² down; pictures at equal times.
+  projectile: (
+    <g className="study-clock" style={{ animationDuration: "3.4s" }}>
+      <path d="M8 76H152" className={quiet} strokeWidth={2} />
+      <path
+        d={FLIGHT}
+        className={quiet}
+        strokeWidth={1.5}
+        strokeDasharray="3 5"
+      />
+      <path d={FLIGHT} className={cn(main, "study-traced")} strokeWidth={3} />
+      {[0, 0.2, 0.4, 0.6, 0.8, 1].map((at) => (
+        <g key={at} className="study-strobe" style={vars({ "--at": at })}>
+          <circle
+            cx={20 + 118 * at}
+            cy={70 - 212 * at * (1 - at)}
+            r={4.5}
+            className={sun}
+          />
+          <circle cx={20 + 118 * at} cy={82} r={2} className="fill-primary" />
+        </g>
+      ))}
+      <ellipse cx={138} cy={76} rx={11} ry={3.5} className="fill-danger" />
+      <ellipse
+        cx={138}
+        cy={76}
+        rx={5}
+        ry={1.6}
+        className="fill-ink-foreground"
+      />
+      <g
+        style={{
+          transform:
+            "translate(calc(20px + var(--study-t) * 118px), calc(70px - var(--study-t) * (1 - var(--study-t)) * 212px))",
+        }}
+      >
+        <Ball r={6.5} />
+      </g>
+    </g>
+  ),
+  circular: (
+    <>
+      <circle
+        cx={80}
+        cy={45}
+        r={33}
+        className={quiet}
+        strokeWidth={1.5}
+        strokeDasharray="3 5"
+      />
+      <g
+        className={cn(
+          forever,
+          "motion-safe:[animation-duration:3.2s] motion-safe:[animation-name:spin]",
+        )}
+        style={{ transformOrigin: "80px 45px" }}
+      >
+        <path
+          d="M97.8 72.8A33 33 0 0 0 113 45"
+          className="stroke-accent"
+          strokeWidth={5}
+          opacity={0.25}
+        />
+        <path
+          d="M80 45H113"
+          className="stroke-ink-foreground"
+          strokeWidth={1.8}
+        />
+        <path
+          d="M113 45V72M108.5 66.5L113 72L117.5 66.5"
+          className={main}
+          strokeWidth={3}
+        />
+        <path
+          d="M106 45H92M96 41L91.5 45L96 49"
+          className="stroke-danger"
+          strokeWidth={3}
+        />
+        <Ball x={113} y={45} r={8} />
+      </g>
+      <circle cx={80} cy={45} r={3.5} className="fill-ink-muted" />
+    </>
+  ),
+  // Lines run from + to −.
+  field: (
+    <>
+      <g className="study-clock" style={{ animationDuration: "5s" }}>
+        {["study-ghost", "study-traced"].map((name) => (
+          <g key={name} className={cn(main, name)} strokeWidth={2}>
+            <path d="M50 45H110M50 45A34 34 0 0 1 110 45M50 45A34 34 0 0 0 110 45" />
+            <path d="M50 45A52 52 0 0 1 110 45M50 45A52 52 0 0 0 110 45" />
+            <path d="M50 45H4M50 45Q32 26 24 4M50 45Q32 64 24 86" />
+            <path d="M156 45H110M136 4Q128 26 110 45M136 86Q128 64 110 45" />
+          </g>
+        ))}
+      </g>
+      <path
+        d="M77 41L82 45L77 49M77 23L82 27L77 31M77 59L82 63L77 67"
+        className="stroke-ink-foreground"
+        strokeWidth={2}
+        strokeLinejoin="round"
+      />
+      <circle cx={50} cy={45} r={11} className="fill-danger" />
+      <circle cx={50} cy={45} r={11} className="study-lit" />
+      <circle cx={110} cy={45} r={11} className="fill-primary" />
+      <circle cx={110} cy={45} r={11} className="study-lit" />
+      <path
+        d="M45 45H55M50 40V50M105 45H115"
+        className="stroke-ink"
+        strokeWidth={2.5}
+      />
+    </>
+  ),
+  // The current leaves + (the long line); electrons go the other way round.
+  circuit: (
+    <>
+      <path
+        d="M28 40V18H132V72H28V50"
+        className={quiet}
+        strokeWidth={4}
+        opacity={0.4}
+        strokeLinejoin="round"
+      />
+      <path
+        d="M28 18V72H132V18Z"
+        pathLength={24}
+        strokeDasharray="0 1"
+        className={cn(
+          main,
+          forever,
+          "motion-safe:[animation-duration:0.9s] motion-safe:[animation-name:study-draw]",
+        )}
+        strokeWidth={5}
+      />
+      <rect x={18} y={36} width={20} height={18} className="fill-ink" />
+      <path d="M17 40H39" className="stroke-danger" strokeWidth={3} />
+      <path d="M22.5 50H33.5" className={main} strokeWidth={5} />
+      <rect x={124} y={30} width={16} height={30} rx={3} className={sun} />
+      <circle cx={132} cy={45} r={26} className="study-halo" />
+      <circle
+        cx={80}
+        cy={18}
+        r={10}
+        className="fill-ink stroke-accent"
+        strokeWidth={2.5}
+      />
+      <path
+        d="M76 22.5L80 12.5L84 22.5M77.5 19H82.5"
+        className="stroke-accent"
+        strokeWidth={2}
+        strokeLinejoin="round"
+      />
+    </>
+  ),
+  induction: (
+    <>
+      <path
+        d={windings(0)}
+        className="stroke-accent"
+        strokeWidth={3}
+        opacity={0.4}
+      />
+      <g className="study-mass motion-safe:[animation-duration:1.3s]">
+        <rect
+          x={52}
+          y={35}
+          width={29}
+          height={20}
+          rx={2}
+          className="fill-primary"
+        />
+        <rect
+          x={80}
+          y={35}
+          width={28}
+          height={20}
+          rx={2}
+          className="fill-danger"
+        />
+        <rect
+          x={54}
+          y={37}
+          width={52}
+          height={4}
+          rx={2}
+          className="fill-ink-foreground"
+          opacity={0.45}
+        />
+        <path
+          d="M90 51V44L97 51V44"
+          className="stroke-ink"
+          strokeWidth={2}
+          strokeLinejoin="round"
+        />
+      </g>
+      <path d={windings(1)} className="stroke-accent" strokeWidth={3} />
+      <path
+        d="M57 69V80H103V69"
+        className="stroke-accent"
+        strokeWidth={2}
+        strokeLinejoin="round"
+        opacity={0.7}
       />
     </>
   ),

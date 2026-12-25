@@ -17,6 +17,7 @@ export default function Loading() {
           <Skeleton key={key} className="h-24 rounded-lg" />
         ))}
       </div>
+      <Skeleton className="h-96 w-full rounded-xl" />
       <Skeleton className="h-72 w-full rounded-lg" />
       <Skeleton className="h-48 w-full rounded-lg" />
     </section>

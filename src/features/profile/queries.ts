@@ -2,18 +2,17 @@ import "server-only";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { attempts, lessons, ratingEvents, users } from "@/db/schema";
-import {
-  ACCURACY_WINDOW,
-  type AccuracyRow,
-  HISTORY_PAGE_SIZE,
-} from "./domain/profile";
+import type { LessonConfig } from "@/features/lessons/schema";
+import { lessonAllowsPractice } from "@/features/review/domain/practice";
+import type { LessonMarks } from "./domain/mastery";
+import { ACCURACY_WINDOW, HISTORY_PAGE_SIZE } from "./domain/profile";
 
 /**
  * Per-user profile reads (S4-07, kind R, never shared-cached). All of them
  * start from a `(user_id, …)` index.
  */
 
-/** Days with a submitted test kept for the streak (it can't be longer). */
+/** Days with something handed in kept for the streak (it can't be longer). */
 const STREAK_DAYS = 400;
 
 export type ProfileSummary = {
@@ -23,7 +22,10 @@ export type ProfileSummary = {
   tests: number;
   /** Average score /10 of submitted tests, null before the first. */
   average: number | null;
-  /** `YYYY-MM-DD` (Vietnam time) with a submitted test, newest first. */
+  /**
+   * `YYYY-MM-DD` (Vietnam time) with anything handed in, newest first: the
+   * same days as the dashboard's weekly goal.
+   */
   activeDays: string[];
 };
 
@@ -46,7 +48,8 @@ export async function getProfileSummary(
       >`(select round(avg(score10), 2) from attempts where ${submitted})`,
       activeDays: sql<unknown>`array(
         select distinct to_char(submitted_at at time zone 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD') as d
-        from attempts where ${submitted}
+        from attempts where user_id = ${userId} and status = 'submitted'
+          and submitted_at is not null
         order by d desc limit ${STREAK_DAYS})`,
     })
     .from(users)
@@ -73,56 +76,110 @@ export async function getRatingHistory(userId: string) {
   return rows.reverse();
 }
 
+export type LearningRecord = {
+  rows: LessonMarks[];
+  /** Lessons I handed in whose answers are not shown yet: left out of `rows`. */
+  hiddenLessons: number;
+};
+
 /**
- * Points earned vs available per (question type, chapter) over my latest
- * submitted tests. Items don't store their type, so it is looked up in the
+ * My marks per lesson and question type over my latest attempts, practice
+ * included, counting each question once with its latest answer: correcting a
+ * mistake shows. Items don't store their type, so it is looked up in the
  * lesson version inside the database: only the type string leaves it, never
  * a stem, option or answer (ADR-004).
+ *
+ * A breakdown by type can tell right from wrong for a single question, so a
+ * lesson counts only once its result page would show the answers (07 §5.4).
  */
-export async function getAccuracy(userId: string): Promise<AccuracyRow[]> {
+export async function getLearningRecord(
+  userId: string,
+  now = new Date(),
+): Promise<LearningRecord> {
   const result = await db.execute(sql`
     with recent as (
-      select a.lesson_version_id, a.items, a.earned, l.chapter
-      from attempts a
-      join lessons l on l.id = a.lesson_id
-      where a.user_id = ${userId} and a.status = 'submitted'
-        and a.mode in ('test', 'game', 'video') and a.earned is not null
-      order by a.submitted_at desc
+      select id, submitted_at, lesson_id, lesson_version_id, items, earned
+      from attempts
+      where user_id = ${userId} and status = 'submitted'
+        and mode in ('test', 'game', 'video', 'review') and earned is not null
+      order by submitted_at desc
       limit ${ACCURACY_WINDOW}
     ), marks as (
-      select coalesce((i.item->>'v')::bigint, r.lesson_version_id) as version_id,
+      select r.id, r.submitted_at, r.lesson_id,
+        coalesce((i.item->>'v')::bigint, r.lesson_version_id) as version_id,
         i.item->>'q' as question_id,
         (i.item->>'p')::numeric as points,
-        coalesce(r.earned[i.ord], 0) as earned,
-        r.chapter
+        coalesce(r.earned[i.ord], 0) as earned
       from recent r
       cross join lateral jsonb_array_elements(r.items) with ordinality as i(item, ord)
+    ), latest as (
+      -- A practice set spans lessons: each item's version says which.
+      select distinct on (coalesce(m.lesson_id, v.lesson_id), m.question_id)
+        coalesce(m.lesson_id, v.lesson_id) as lesson_id, m.version_id, m.question_id, m.points, m.earned
+      from marks m
+      left join lesson_versions v on v.id = m.version_id
+      order by 1, m.question_id, m.submitted_at desc, m.id
     ), types as (
       select v.id, jsonb_object_agg(q->>'id', q->>'type') as by_id
       from lesson_versions v
       cross join lateral jsonb_array_elements(v.questions) as q
-      where v.id in (select distinct version_id from marks)
+      where v.id in (select distinct version_id from latest)
       group by v.id
+    ), sums as (
+      select m.lesson_id, t.by_id->>m.question_id as type,
+        count(*)::int as questions,
+        sum(m.earned)::float8 as earned,
+        sum(m.points)::float8 as points
+      from latest m
+      left join types t on t.id = m.version_id
+      group by 1, 2
     )
-    select t.by_id->>m.question_id as type, m.chapter,
-      count(*)::int as questions,
-      sum(m.earned)::float8 as earned,
-      sum(m.points)::float8 as points
-    from marks m
-    left join types t on t.id = m.version_id
-    group by 1, 2
+    select s.*, l.title, l.chapter, l.grade, to_json(l.tags) as tags,
+      coalesce(l.config->>'revealAnswers', 'after_submit') as reveal,
+      l.config->>'startsAt' as starts_at,
+      (l.config->>'timeLimitSec')::int as time_limit,
+      (select count(*)::int from mistakes x where x.user_id = ${userId}
+        and x.lesson_id = s.lesson_id and x.status = 'open') as mistakes
+    from sums s
+    join lessons l on l.id = s.lesson_id
   `);
   // postgres.js returns an array, PGlite returns { rows }.
-  const rows = (
+  const all = (
     Array.isArray(result) ? result : (result as { rows: unknown[] }).rows
   ) as Record<string, unknown>[];
-  return rows.map((r) => ({
-    type: (r.type as string | null) ?? null,
-    chapter: (r.chapter as string | null) ?? null,
-    questions: Number(r.questions),
-    earned: Number(r.earned),
-    points: Number(r.points),
-  }));
+  const hidden = new Set<number>();
+  const rows = all.flatMap((r): LessonMarks[] => {
+    const lessonId = Number(r.lesson_id);
+    const shown = lessonAllowsPractice(
+      {
+        revealAnswers: r.reveal as LessonConfig["revealAnswers"],
+        startsAt: r.starts_at as string | null,
+        timeLimitSec: r.time_limit as number | null,
+      },
+      now,
+    );
+    if (!shown) {
+      hidden.add(lessonId);
+      return [];
+    }
+    return [
+      {
+        lessonId,
+        title: String(r.title),
+        chapter: (r.chapter as string | null) ?? null,
+        grade: r.grade == null ? null : Number(r.grade),
+        tags: (typeof r.tags === "string"
+          ? JSON.parse(r.tags)
+          : r.tags) as string[],
+        type: (r.type as string | null) ?? null,
+        questions: Number(r.questions),
+        earned: Number(r.earned),
+        points: Number(r.points),
+        mistakes: Number(r.mistakes),
+      },
+    ];
+  });
+  return { rows, hiddenLessons: hidden.size };
 }
 
 /**
