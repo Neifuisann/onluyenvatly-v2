@@ -150,12 +150,12 @@ export function hardestQuestions(
   limit = 3,
 ): QuestionStat[] {
   return stats
-    .filter((s) => s.accuracy !== null)
+    .filter(
+      (s): s is QuestionStat & { accuracy: number } => s.accuracy !== null,
+    )
     .sort(
       (a, b) =>
-        (a.accuracy ?? 0) - (b.accuracy ?? 0) ||
-        b.answered - a.answered ||
-        a.index - b.index,
+        a.accuracy - b.accuracy || b.answered - a.answered || a.index - b.index,
     )
     .slice(0, limit);
 }

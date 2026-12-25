@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { LogoMark } from "@/components/logo";
+import { LogoMark } from "@/components/logo-mark";
 import { publicCopy as t } from "@/lib/messages";
 
 const LINKS = [
   { href: "/ly-thuyet", label: t.footerLinks.theory },
+  { href: "/thi-nghiem", label: t.footerLinks.labs },
   { href: "/gallery", label: t.footerLinks.gallery },
   { href: "/privacy", label: t.footerLinks.privacy },
   { href: "/terms", label: t.footerLinks.terms },

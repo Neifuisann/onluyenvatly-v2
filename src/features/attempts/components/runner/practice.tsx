@@ -11,7 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import type { AttemptAnswer } from "@/db/schema";
 import type { PracticeFeedback } from "@/features/review/domain/practice";
-import { formatScore } from "@/lib/dates";
+import { formatScore } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { isAnswered } from "../../domain/runner-state";
 import { practiceCopy as t } from "../../messages";

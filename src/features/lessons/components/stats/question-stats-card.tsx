@@ -12,35 +12,110 @@ import type {
 import { questionTypeLabels, statsCopy as t } from "../../messages";
 import type { McqQuestion, TfQuestion } from "../../schema";
 import type { StatsQuestion } from "../../stats-queries";
+import { chartCopy as c } from "./copy";
+import { cardId } from "./difficulty";
 
 const pct = t.percent;
 
-/** A count as a bar over the attempts that had the question (decorative). */
+type Kind = "right" | "wrong" | "blank";
+const FILL: Record<Kind, string> = {
+  right: "bg-primary",
+  wrong: "bg-danger",
+  blank: "teacher-hatch",
+};
+
+/**
+ * Counts as parts of a bar whose full length is every attempt that had the
+ * question, so bars compare across the page. Decorative: the numbers are
+ * in the text beside it.
+ */
 function Bar({
-  value,
+  parts,
   total,
-  good,
 }: {
-  value: number;
+  parts: readonly [Kind, number][];
   total: number;
-  good?: boolean;
 }) {
   return (
-    <div aria-hidden className="h-2 overflow-hidden rounded-full bg-muted">
-      <div
+    <div
+      aria-hidden
+      className="flex h-2 gap-0.5 overflow-hidden rounded-full bg-muted"
+    >
+      {parts.map(
+        ([kind, n]) =>
+          n > 0 &&
+          total > 0 && (
+            <span
+              key={kind}
+              className={cn("h-full rounded-[2px]", FILL[kind])}
+              style={{ width: `${(n / total) * 100}%` }}
+            />
+          ),
+      )}
+    </div>
+  );
+}
+
+/** What the three fills mean, once above the cards. */
+export function AnswerLegend() {
+  return (
+    <ul className="flex flex-wrap gap-x-5 gap-y-1 text-muted-foreground text-xs">
+      {(["right", "wrong", "blank"] as const).map((kind) => (
+        <li key={kind} className="flex items-center gap-1.5">
+          <span
+            aria-hidden
+            className={cn("h-2 w-4 rounded-[2px]", FILL[kind])}
+          />
+          {c[kind]}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Names shown before the rest folds away. */
+const SHOWN_NAMES = 8;
+
+/** "Sai (2): An, Bình" (B-16). Nothing at all when the list is empty. */
+function Who({
+  label,
+  names,
+  tone,
+}: {
+  label: string;
+  names: readonly string[];
+  tone: "wrong" | "blank";
+}) {
+  if (names.length === 0) return null;
+  const more = names.slice(SHOWN_NAMES);
+  return (
+    <div className="text-sm">
+      <span
         className={cn(
-          "h-full rounded-full",
-          good ? "bg-success" : "bg-primary",
+          "font-medium",
+          tone === "wrong" ? "text-danger-text" : "text-muted-foreground",
         )}
-        style={{ width: total ? pct(value / total) : "0" }}
-      />
+      >
+        {t.who(label, names.length)}
+      </span>{" "}
+      <span className="break-words">
+        {names.slice(0, SHOWN_NAMES).join(", ")}
+      </span>
+      {more.length > 0 && (
+        <details>
+          <summary className="cursor-pointer py-1 font-medium text-primary">
+            {t.moreNames(more.length)}
+          </summary>
+          <span className="break-words">{more.join(", ")}</span>
+        </details>
+      )}
     </div>
   );
 }
 
 function KeyMarker() {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-success/15 px-2 py-0.5 font-medium text-success-text text-xs">
+    <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 font-medium text-primary text-xs">
       <Check aria-hidden className="size-3.5" />
       {t.key}
     </span>
@@ -63,47 +138,57 @@ export function QuestionStatsCard({
   const headingId = `stats-q-${entry.id}`;
   return (
     <article
+      id={cardId(entry.id)}
       aria-labelledby={headingId}
-      className="flex flex-col gap-3 rounded-lg border border-border/70 bg-surface p-5 shadow-card dark:border-border"
+      className={cn(
+        "teacher-question grid scroll-mt-32 content-start gap-x-8 gap-y-4 rounded-lg border border-border/70 bg-surface p-5 shadow-card sm:p-6 lg:scroll-mt-6 dark:border-border",
+        // Four long options read best beside the question; statements and answers with names go two by two under it.
+        entry.type === "mcq" &&
+          "lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] print:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]",
+      )}
     >
-      <header className="flex flex-col gap-1">
-        <h3 id={headingId} className="font-semibold">
-          {t.questionHeading(n, questionTypeLabels[entry.type])}
-        </h3>
-        {entry.seen > 0 && entry.fullMarksRate !== null ? (
-          <p className="flex flex-wrap gap-x-3 gap-y-1 text-muted-foreground text-sm">
-            <span className="font-medium text-foreground">
-              {t.fullMarks(
-                pct(entry.fullMarksRate),
-                entry.fullMarks,
-                entry.seen,
-              )}
-            </span>
-            <span>{t.averageShare(pct(entry.averageShare ?? 0))}</span>
-            <span>{t.answered(entry.answered, entry.seen)}</span>
-          </p>
-        ) : (
-          <p className="text-muted-foreground text-sm">{t.notSeen}</p>
-        )}
-      </header>
-      <div className="break-words">
-        <MathText text={question.stem} />
-        {question.image && <QuestionImage media={question.image} />}
+      <div className="flex min-w-0 flex-col gap-3">
+        <header className="flex flex-col gap-1">
+          <h3 id={headingId} className="font-display font-semibold text-lg">
+            {t.questionHeading(n, questionTypeLabels[entry.type])}
+          </h3>
+          {entry.seen > 0 && entry.fullMarksRate !== null ? (
+            <p className="flex flex-wrap gap-x-3 gap-y-1 text-muted-foreground text-sm">
+              <span className="font-medium text-foreground">
+                {t.fullMarks(
+                  pct(entry.fullMarksRate),
+                  entry.fullMarks,
+                  entry.seen,
+                )}
+              </span>
+              <span>{t.averageShare(pct(entry.averageShare ?? 0))}</span>
+              <span>{t.answered(entry.answered, entry.seen)}</span>
+            </p>
+          ) : (
+            <p className="text-muted-foreground text-sm">{t.notSeen}</p>
+          )}
+        </header>
+        <div className="break-words">
+          <MathText text={question.stem} />
+          {question.image && <QuestionImage media={question.image} />}
+        </div>
       </div>
-      {entry.detail.type === "mcq" && question.type === "mcq" && (
-        <McqBreakdown n={n} q={question} d={entry.detail} seen={entry.seen} />
-      )}
-      {entry.detail.type === "tf" && question.type === "tf" && (
-        <TfBreakdown n={n} q={question} d={entry.detail} seen={entry.seen} />
-      )}
-      {entry.detail.type === "short" && question.type === "short" && (
-        <ShortBreakdown
-          n={n}
-          answer={question.answer}
-          d={entry.detail}
-          seen={entry.seen}
-        />
-      )}
+      <div className="flex min-w-0 flex-col gap-3">
+        {entry.detail.type === "mcq" && question.type === "mcq" && (
+          <McqBreakdown n={n} q={question} d={entry.detail} seen={entry.seen} />
+        )}
+        {entry.detail.type === "tf" && question.type === "tf" && (
+          <TfBreakdown n={n} q={question} d={entry.detail} seen={entry.seen} />
+        )}
+        {entry.detail.type === "short" && question.type === "short" && (
+          <ShortBreakdown
+            n={n}
+            answer={question.answer}
+            d={entry.detail}
+            seen={entry.seen}
+          />
+        )}
+      </div>
     </article>
   );
 }
@@ -119,6 +204,7 @@ function McqBreakdown({
   d: McqDetail;
   seen: number;
 }) {
+  const keyCount = d.options.find((o) => o.isKey)?.count ?? 0;
   return (
     <>
       <ul aria-label={t.optionsLabel(n)} className="flex flex-col gap-2">
@@ -129,7 +215,7 @@ function McqBreakdown({
               key={o.index}
               className={cn(
                 "flex flex-col gap-1.5 rounded-md border p-2",
-                o.isKey && "border-success bg-success/10",
+                o.isKey && "border-primary/50 bg-primary-soft/50",
               )}
             >
               <div className="flex items-start gap-2 text-sm">
@@ -151,7 +237,15 @@ function McqBreakdown({
                   )}
                 </span>
               </div>
-              <Bar value={o.count} total={seen} good={o.isKey} />
+              <Bar
+                parts={[[o.isKey ? "right" : "wrong", o.count]]}
+                total={seen}
+              />
+              {!o.isKey && o.count > keyCount && (
+                <p className="font-medium text-danger-text text-xs">
+                  {c.misleading}
+                </p>
+              )}
             </li>
           );
         })}
@@ -204,7 +298,10 @@ function TfBreakdown({
   seen: number;
 }) {
   return (
-    <ul aria-label={t.statementsLabel(n)} className="flex flex-col gap-2">
+    <ul
+      aria-label={t.statementsLabel(n)}
+      className="grid gap-2 lg:grid-cols-2 print:grid-cols-2"
+    >
       {d.statements.map((s) => (
         <li
           key={s.index}
@@ -238,7 +335,16 @@ function TfBreakdown({
               {t.blankColumn}: {s.blank}
             </span>
           </p>
-          <Bar value={s.correct} total={seen} good />
+          <Bar
+            parts={[
+              ["right", s.correct],
+              ["wrong", seen - s.correct - s.blank],
+              ["blank", s.blank],
+            ]}
+            total={seen}
+          />
+          <Who label={t.wrong} names={s.wrongStudents} tone="wrong" />
+          <Who label={t.blank} names={s.blankStudents} tone="blank" />
         </li>
       ))}
     </ul>
@@ -262,13 +368,16 @@ function ShortBreakdown({
       <p>
         <KeyMarker /> <span className="num">{t.shortKey(answer)}</span>
       </p>
-      <ul aria-label={t.topAnswers(n)} className="flex flex-col gap-2">
+      <ul
+        aria-label={t.topAnswers(n)}
+        className="grid gap-2 lg:grid-cols-2 print:grid-cols-2"
+      >
         {d.top.map((a) => (
           <li
             key={a.answer}
             className={cn(
               "flex flex-col gap-1.5 rounded-md border p-2",
-              a.correct && "border-success bg-success/10",
+              a.correct && "border-primary/50 bg-primary-soft/50",
             )}
           >
             <div className="flex items-center gap-2">
@@ -276,7 +385,7 @@ function ShortBreakdown({
               <span
                 className={cn(
                   "inline-flex items-center gap-1 text-xs",
-                  a.correct ? "text-success-text" : "text-danger-text",
+                  a.correct ? "text-primary" : "text-danger-text",
                 )}
               >
                 {a.correct ? (
@@ -288,16 +397,43 @@ function ShortBreakdown({
               </span>
               <span className="shrink-0 num">{t.count(a.count)}</span>
             </div>
-            <Bar value={a.count} total={seen} good={a.correct} />
+            <Bar
+              parts={[[a.correct ? "right" : "wrong", a.count]]}
+              total={seen}
+            />
+            {!a.correct && (
+              <Who label={t.wrong} names={a.students} tone="wrong" />
+            )}
           </li>
         ))}
-        <li className="flex items-center justify-between gap-2 px-2 text-muted-foreground">
-          <span>{t.blank}</span>
-          <span className="num">{t.count(d.blank)}</span>
+        <li className="flex flex-col gap-1 px-2">
+          <div className="flex items-center justify-between gap-2 text-muted-foreground">
+            <span>{t.blank}</span>
+            <span className="num">{t.count(d.blank)}</span>
+          </div>
+          {d.blankStudents.length > 0 && (
+            <p className="break-words">{d.blankStudents.join(", ")}</p>
+          )}
         </li>
       </ul>
       {more > 0 && (
-        <p className="text-muted-foreground">{t.moreAnswers(more)}</p>
+        <details className="rounded-md border p-2">
+          <summary className="cursor-pointer font-medium">
+            {t.moreAnswers(more)}
+          </summary>
+          <dl className="mt-2 flex flex-col gap-2">
+            {d.rest.map((a) => (
+              <div key={a.answer}>
+                <dt className="num break-all font-medium">
+                  {a.answer} ({a.correct ? t.correct : t.wrong})
+                </dt>
+                <dd className="text-muted-foreground">
+                  {a.students.join(", ")}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </details>
       )}
     </div>
   );

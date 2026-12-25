@@ -12,7 +12,7 @@ import {
   Triangle,
   X,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import type { AttemptAnswer } from "@/db/schema";
@@ -54,7 +54,7 @@ export function AnswerTiles({
   return (
     <fieldset
       className={clsx(
-        "grid gap-2.5 sm:grid-cols-2 sm:gap-3",
+        "grid max-h-[36rem] flex-1 auto-rows-[minmax(4.75rem,1fr)] gap-3 sm:max-h-[22rem] sm:auto-rows-[minmax(7rem,1fr)] sm:grid-cols-2",
         options.length === 2 && "grid-cols-2",
       )}
     >
@@ -72,32 +72,45 @@ export function AnswerTiles({
             aria-pressed={isPick}
             disabled={disabled}
             onClick={() => onPick(letter)}
+            style={{ "--i": i } as CSSProperties}
             className={clsx(
-              "group relative flex min-h-16 w-full items-center gap-3 rounded-lg px-3.5 py-3 text-left text-game-foreground border-b-4 border-ink/30 transition-[opacity,transform,box-shadow] duration-200 enabled:active:scale-[0.98] disabled:cursor-default sm:min-h-24",
+              "gm-tile group",
               tile.bg,
+              isPick && "gm-tile-down",
               revealed && !isKey && !isPick && "opacity-35",
-              revealed && isKey && "ring-4 ring-ink-foreground",
+              disabled && !revealed && !isPick && "opacity-60",
+              revealed && isKey && "gm-tile-key",
               revealed && isPick && !isKey && "animate-shake opacity-70",
-              !revealed && isPick && "ring-4 ring-accent",
             )}
           >
             <span
-              aria-hidden
-              className="flex size-9 shrink-0 items-center justify-center rounded-md bg-ink/25"
-            >
-              {revealed && isKey ? (
-                <Check className="size-6" strokeWidth={3.5} />
-              ) : revealed && isPick ? (
-                <X className="size-6" strokeWidth={3.5} />
-              ) : (
-                <tile.Icon className="size-5 fill-current" />
+              className={clsx(
+                "gm-tile-face",
+                tile.bg,
+                revealed && isKey && "ring-4 ring-ink-foreground ring-inset",
+                !revealed && isPick && "ring-4 ring-accent ring-inset",
               )}
-            </span>
-            <span className="sr-only">
-              {letter}.{isKey && ` ${t.keyWas}.`}
-            </span>
-            <span className="min-w-0 flex-1 break-words font-semibold text-[1.0625rem] leading-snug">
-              {option}
+            >
+              <tile.Icon aria-hidden className="gm-tile-ghost fill-current" />
+              {isPick && !revealed && <span aria-hidden className="gm-tap" />}
+              <span
+                aria-hidden
+                className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-ink/25"
+              >
+                {revealed && isKey ? (
+                  <Check className="size-8" strokeWidth={3.5} />
+                ) : revealed && isPick ? (
+                  <X className="size-8" strokeWidth={3.5} />
+                ) : (
+                  <tile.Icon className="size-6 fill-current" />
+                )}
+              </span>
+              <span className="sr-only">
+                {letter}.{isKey && ` ${t.keyWas}.`}
+              </span>
+              <span className="relative min-w-0 flex-1 break-words font-semibold text-lg leading-snug sm:text-xl">
+                {option}
+              </span>
             </span>
           </button>
         );
@@ -161,7 +174,7 @@ export function TrueFalseAnswer({
                         onChange(next);
                       }}
                       className={clsx(
-                        "inline-flex h-10 min-w-16 items-center justify-center gap-1 rounded-full border-2 px-3 font-semibold text-sm transition-colors",
+                        "inline-flex h-11 min-w-16 items-center justify-center gap-1 rounded-full border-2 px-3 font-semibold text-sm transition-[background-color,border-color,transform] active:scale-95",
                         on
                           ? v
                             ? "border-game-d bg-game-d text-game-foreground"

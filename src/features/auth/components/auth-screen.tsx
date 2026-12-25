@@ -45,22 +45,28 @@ export function AuthScreen({
           !compact && "xl:p-10 2xl:p-14",
         )}
       >
-        <span
-          aria-hidden
-          className="-z-10 -top-32 -left-24 absolute size-[28rem] rounded-full bg-primary/35 blur-3xl"
+        <Logo
+          className={cn(
+            "absolute top-6 left-6 z-10 text-ink-foreground",
+            !compact && "xl:top-10 xl:left-10 2xl:top-14 2xl:left-14",
+          )}
         />
-        <span
-          aria-hidden
-          className="-z-10 -right-24 -bottom-40 absolute size-[26rem] rounded-full bg-accent/15 blur-3xl"
-        />
-        <Logo className="text-ink-foreground" />
-        <Mascot
-          pose={pose}
-          size={compact ? 120 : 180}
-          priority
-          className={cn("animate-pop self-end", compact ? "my-4" : "my-8")}
-        />
-        <div className={cn("mt-auto", compact ? "space-y-6" : "space-y-8")}>
+        {/* Takes the height the words leave, up to the panel's top edge. */}
+        <div
+          className={cn(
+            "-mt-6 relative mb-4 min-h-40 flex-1",
+            !compact && "xl:-mt-10 2xl:-mt-14",
+          )}
+        >
+          <PendulumWave className="absolute inset-x-0 top-0" />
+          <Mascot
+            pose={pose}
+            size={compact ? 104 : 148}
+            priority
+            className="absolute right-0 bottom-2 animate-pop"
+          />
+        </div>
+        <div className={cn(compact ? "space-y-6" : "space-y-8")}>
           <p className="font-bold font-display text-3xl leading-[1.35] tracking-tight xl:text-4xl 2xl:text-[2.5rem]">
             <span className="block">{t.headline[0]}</span>
             <span className="block text-accent">{t.headline[1]}</span>
@@ -100,15 +106,20 @@ export function AuthScreen({
             compact ? "pb-4" : "pb-12",
           )}
         >
-          <Mascot
-            pose={pose}
-            size={120}
-            priority
+          <div
             className={cn(
-              "mb-4 animate-pop self-center lg:hidden",
+              "relative isolate mb-5 h-36 shrink-0 overflow-hidden rounded-xl bg-ink lg:hidden",
               compact && "hidden",
             )}
-          />
+          >
+            <PendulumWave small className="-z-10 absolute inset-x-0 top-0" />
+            <Mascot
+              pose={pose}
+              size={88}
+              priority
+              className="absolute right-3 bottom-2 animate-pop"
+            />
+          </div>
           {steps && <Steps current={steps} compact={compact} />}
           <div
             className={cn(
@@ -138,6 +149,50 @@ export function AuthScreen({
           {children}
         </main>
       </div>
+    </div>
+  );
+}
+
+const PENDULUMS = Array.from({ length: 15 }, (_, i) => i);
+/** Everything lines up again after this long. */
+const CYCLE_S = 36;
+
+/**
+ * A pendulum wave seen along its beam: pendulum i swings 18 + i times per
+ * cycle, so its length is (18 / (18 + i))² of the longest one (T² ∝ L).
+ * CSS transforms only, a still wave under reduced motion.
+ */
+function PendulumWave({
+  small = false,
+  className,
+}: {
+  small?: boolean;
+  className?: string;
+}) {
+  return (
+    <div
+      aria-hidden
+      className={cn("st-wave", small && "st-wave-small", className)}
+    >
+      {PENDULUMS.map((i) => {
+        const swings = 18 + i;
+        // Where each one is after 2.6 s: the still picture.
+        const phase = Math.cos((2 * Math.PI * swings * 2.6) / CYCLE_S);
+        return (
+          <span
+            key={i}
+            className="st-pendulum"
+            style={
+              {
+                "--len": `${Math.round((18 / swings) ** 2 * 1000) / 10}%`,
+                "--half": `${Math.round((CYCLE_S / swings / 2) * 10000) / 10000}s`,
+                "--still": `${Math.round(phase * 240) / 10}deg`,
+                "--mix": `${Math.round((i / 14) * 100)}%`,
+              } as React.CSSProperties
+            }
+          />
+        );
+      })}
     </div>
   );
 }

@@ -82,7 +82,9 @@ export default async function HostPage({ params }: PageProps<"/host/[id]">) {
 
   return (
     <HostScreen
-      key={state.status}
+      // Not the status: the podium plays once, and must survive the refresh
+      // that brings the report.
+      key={room.id}
       roomId={room.id}
       title={room.title}
       pin={room.pin}
@@ -102,6 +104,8 @@ export default async function HostPage({ params }: PageProps<"/host/[id]">) {
             )
           : t.settings(room.bankTypes.length, paceCopy[room.pace].name, room)
       }
+      types={room.bankTypes}
+      pace={room.pace}
       initial={state}
       report={report}
     />

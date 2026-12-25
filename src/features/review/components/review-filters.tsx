@@ -64,7 +64,7 @@ export function ReviewFilters({
       )}
       <nav
         aria-label={t.type}
-        className="flex w-fit max-w-full flex-wrap gap-1 rounded-3xl bg-muted p-1"
+        className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-muted p-1 [scrollbar-width:none] [&>*]:shrink-0"
       >
         <Link
           href={reviewHref(params, { type: null })}

@@ -2,8 +2,8 @@
 
 import "./globals.css";
 import { useEffect } from "react";
-import { stateCopy as t } from "@/lib/messages";
 import { reportClientError } from "@/lib/monitoring-bootstrap";
+import { stateCopy as t } from "@/lib/state-copy";
 
 /**
  * The root layout itself failed: its own document with the app CSS. The

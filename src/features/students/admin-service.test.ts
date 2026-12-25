@@ -486,18 +486,18 @@ describe("student queries", () => {
       );
 
     expect(await list({})).toEqual([
-      "Lê Văn Cường",
-      "Nguyễn Thị Bình",
       "Nguyễn Văn An",
+      "Nguyễn Thị Bình",
+      "Lê Văn Cường",
     ]);
     expect(await list({ q: "nguyen" })).toEqual([
-      "Nguyễn Thị Bình",
       "Nguyễn Văn An",
+      "Nguyễn Thị Bình",
     ]);
     expect(await list({ q: "van nguyen" })).toEqual(["Nguyễn Văn An"]);
     expect(await list({ q: "0912" })).toEqual([
-      "Lê Văn Cường",
       "Nguyễn Văn An",
+      "Lê Văn Cường",
     ]);
     expect(await list({ q: "+84 912 345" })).toEqual(["Nguyễn Văn An"]);
     expect(await list({ q: "100%" })).toEqual([]);

@@ -14,6 +14,7 @@ import { LessonOverviewContent } from "@/features/lessons/components/lesson-over
 import { LessonIdSchema } from "@/features/lessons/domain/lesson-params";
 import { overviewCopy } from "@/features/lessons/messages";
 import { getLessonOverview } from "@/features/lessons/queries";
+import { StudyLinks } from "@/features/materials/components/study-links";
 
 export const metadata: Metadata = { title: overviewCopy.title };
 
@@ -39,6 +40,7 @@ export default async function LessonPage({
   return (
     <LessonOverviewContent
       lesson={lesson}
+      study={<StudyLinks lesson={lesson} className="lg:col-start-1" />}
       attempts={
         <Suspense fallback={<LessonAttemptPanelSkeleton />}>
           <LessonAttemptPanel

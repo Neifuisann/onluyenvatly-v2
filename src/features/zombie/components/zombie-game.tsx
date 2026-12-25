@@ -27,7 +27,7 @@ import { Dialog } from "@/components/ui/dialog";
 import type { ZombieState, ZombieWave } from "@/db/schema";
 import type { RunnerQuestion } from "@/features/attempts/components/runner/types";
 import type { ZombieRoomInfo } from "@/features/games/types";
-import { formatScore } from "@/lib/dates";
+import { formatScore } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { artUrl, PLAY_ART, zombieKind } from "../assets";
 import { livesLeft, summary } from "../domain/engine";

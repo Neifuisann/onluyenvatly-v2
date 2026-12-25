@@ -202,9 +202,13 @@ export function CreateGameForm({ lessons }: { lessons: LessonChoice[] }) {
   const chosen = lessons.filter((l) => selected.includes(l.id));
 
   return (
-    <form action={action} className="grid gap-6 lg:grid-cols-[1fr_20rem]">
-      <div className="grid content-start gap-6">
-        <section className="grid gap-3 rounded-lg border border-border/70 bg-surface p-5 shadow-card dark:border-border">
+    <form
+      action={action}
+      // `minmax(0, …)`: a long lesson title is cut, it does not widen the page.
+      className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]"
+    >
+      <div className="grid grid-cols-1 content-start gap-6">
+        <section className="grid grid-cols-1 gap-3 rounded-lg border border-border/70 bg-surface p-5 shadow-card dark:border-border">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="heading-section">{t.lessonsLabel}</h2>
             <p className="text-muted-foreground text-sm">
@@ -254,7 +258,8 @@ export function CreateGameForm({ lessons }: { lessons: LessonChoice[] }) {
             }
             // `relative`: the hidden (`sr-only`, absolute) checkboxes stay in
             // this scroll box instead of stretching the page below the form.
-            className="relative max-h-96 overflow-y-auto rounded-md border"
+            // `min-w-0`: a fieldset is otherwise as wide as its longest title.
+            className="relative max-h-96 min-w-0 overflow-y-auto rounded-md border"
           >
             <legend className="sr-only">{t.lessonsLabel}</legend>
             {shown.length === 0 ? (
@@ -294,7 +299,7 @@ export function CreateGameForm({ lessons }: { lessons: LessonChoice[] }) {
                           {on && <Check className="size-3.5" strokeWidth={3} />}
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate font-medium">
+                          <span className="block font-medium max-sm:line-clamp-2 sm:truncate">
                             {l.title}
                           </span>
                           <span className="num block truncate text-muted-foreground text-xs">
@@ -314,7 +319,9 @@ export function CreateGameForm({ lessons }: { lessons: LessonChoice[] }) {
                         {!l.allowed && (
                           <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-muted-foreground text-xs">
                             <EyeOff aria-hidden className="size-3.5" />
-                            {t.lessonHidden}
+                            <span className="max-sm:sr-only">
+                              {t.lessonHidden}
+                            </span>
                           </span>
                         )}
                       </label>
@@ -337,8 +344,8 @@ export function CreateGameForm({ lessons }: { lessons: LessonChoice[] }) {
         </section>
       </div>
 
-      <div className="grid content-start gap-6">
-        <section className="grid gap-5 rounded-lg border border-border/70 bg-surface p-5 shadow-card lg:sticky lg:top-6 dark:border-border">
+      <div className="grid grid-cols-1 content-start gap-6">
+        <section className="grid grid-cols-1 gap-5 rounded-lg border border-border/70 bg-surface p-5 shadow-card lg:sticky lg:top-6 dark:border-border">
           <fieldset className="grid gap-2">
             <legend className="mb-2 font-medium text-sm">{t.modeLabel}</legend>
             <div className="grid grid-cols-2 gap-2">

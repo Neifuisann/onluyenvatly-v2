@@ -10,7 +10,7 @@ import { materialsCopy as t } from "../messages";
 
 /**
  * Accent-insensitive search over the theory catalog (S8-02). The catalog is
- * small (56 topics), so it runs in the browser and the index stays static.
+ * small (67 topics), so it runs in the browser and the index stays static.
  * Nothing shows until something is typed; the full list is below it.
  */
 export function TopicSearch({ catalog }: { catalog: MaterialCatalog }) {

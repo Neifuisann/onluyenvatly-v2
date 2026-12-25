@@ -40,6 +40,13 @@ test("runner: every question type, flag, navigator, list view and keys", async (
     if (/html|x-component|json/.test(type))
       bodies.push(await res.text().catch(() => ""));
   });
+  // A lesson belongs to "Lớp học" in the menu.
+  await page.goto("/lesson/e2e-runner");
+  await expect(
+    page.getByRole("link", { name: "Lớp học", exact: true }).filter({
+      visible: true,
+    }),
+  ).toHaveAttribute("aria-current", "page");
   await openTest(page, "e2e-runner");
   await expect(
     page.getByRole("progressbar", { name: "Đã làm 0/4 câu" }),
@@ -102,6 +109,24 @@ test("runner: every question type, flag, navigator, list view and keys", async (
   // List view shows every question, with submit in reach.
   await page.getByRole("button", { name: "Xem tất cả" }).click();
   await expect(page.getByRole("heading", { name: /^Câu \d ·/ })).toHaveCount(4);
+
+  // Scrolling moves the current question, so a shortcut answers the one on
+  // screen: here the last, which has no options, and never question 1.
+  const position = page.getByRole("button", { name: /^Câu \d\/4\. Mở/ });
+  await page.mouse.move(200, 400);
+  await page.mouse.wheel(0, 5000);
+  if (isMobile) await expect(position).toContainText("Câu 4/4");
+  else
+    await expect(
+      page.getByRole("button", { name: "Câu 4, đã làm" }),
+    ).toHaveAttribute("aria-current", "step");
+  await page.keyboard.press("a");
+  await expect(optionB).toHaveAttribute("aria-pressed", "true");
+  // Answering a question makes it the current one.
+  const hz = page.getByRole("button", { name: /^B\. Hz/ });
+  await hz.click();
+  await page.keyboard.press("b");
+  await expect(hz).toHaveAttribute("aria-pressed", "true");
 
   // Submit dialog summarizes; "Làm tiếp" returns to the test.
   await visible(page, "Nộp bài").click();
@@ -239,7 +264,15 @@ test("journey 2 end + 5: the server grades; a double submit gives one result", a
   await expect(
     review.getByRole("article", { name: "Câu 2 · Trắc nghiệm" }),
   ).toBeVisible();
-  await review.getByRole("button", { name: "Tất cả 4" }).click();
+  // The map leads to a question even when the filter hides it.
+  await expect(review.getByRole("region", { name: "Đúng/Sai" })).toContainText(
+    "0/1 câu đúng · 0,5/1đ",
+  );
+  await review.getByRole("link", { name: "Đến câu 1: Sai" }).click();
+  const first = review.getByRole("article", { name: "Câu 1 · Trắc nghiệm" });
+  await expect(first).toBeFocused();
+  await expect(first).toBeInViewport();
+  await expect(review.getByRole("article")).toHaveCount(4);
   for (const theme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
     await page.reload();

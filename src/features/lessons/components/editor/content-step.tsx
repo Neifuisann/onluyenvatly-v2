@@ -4,10 +4,12 @@ import {
   ChevronDown,
   CircleAlert,
   CircleCheck,
+  ClipboardPaste,
   Code,
   Columns2,
   Eye,
   FileQuestion,
+  FileText,
   ImagePlus,
   Lightbulb,
   ListOrdered,
@@ -39,7 +41,7 @@ import {
   VideoTimeChip,
 } from "@/features/video/components/video-editor-panel";
 import { videoEditorCopy } from "@/features/video/messages";
-import { formatScore } from "@/lib/dates";
+import { formatScore } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
   insertQuestion,
@@ -53,6 +55,7 @@ import { editorStats } from "../../domain/editor-stats";
 import { type ParseResult, parseLessonText } from "../../domain/parser";
 import { QUESTION_TYPES } from "../../domain/question-types";
 import { serializeLesson } from "../../domain/serializer";
+import { plainLines, tidyPaste } from "../../domain/tidy";
 import { formatVideoTime } from "../../domain/video";
 import {
   publishCopy,
@@ -64,6 +67,7 @@ import type { CodeEditorHandle } from "./code-editor";
 import { workspaceCopy as w } from "./messages";
 import { PreviewQuestion } from "./preview-question";
 import { SplitDivider, useSplit } from "./split-divider";
+import { SYMBOLS } from "./symbols";
 import {
   ToolButton,
   ToolDivider,
@@ -88,22 +92,6 @@ function EditorSkeleton() {
     </div>
   );
 }
-
-/** Formula snippets: LaTeX and the glyph shown in the menu. */
-const SYMBOLS = [
-  ["frac", "\\frac{a}{b}", "a⁄b"],
-  ["sqrt", "\\sqrt{x}", "√x"],
-  ["pow", "x^{2}", "x²"],
-  ["sub", "x_{0}", "x₀"],
-  ["vec", "\\vec{F}", "F⃗"],
-  ["delta", "\\Delta", "Δ"],
-  ["omega", "\\omega", "ω"],
-  ["lambda", "\\lambda", "λ"],
-  ["pi", "\\pi", "π"],
-  ["degree", "^{\\circ}", "°"],
-  ["times", "\\cdot", "·"],
-  ["approx", "\\approx", "≈"],
-] as const;
 
 const ZOOMS = [80, 90, 100, 110, 125, 150] as const;
 
@@ -199,6 +187,7 @@ export function ContentStep({
   const errors = errorList.length;
   const active = questionAtLine(lines, cursor.line);
   const images = useImageUpload(editor, setNote);
+  const word = useWordFile(editor, setNote);
   const [clock] = useState(createVideoClock);
 
   // The preview follows the cursor: its question's card comes into view,
@@ -584,6 +573,19 @@ export function ContentStep({
               hidden
               onChange={images.onPicked}
             />
+            <ToolButton
+              icon={FileText}
+              label={w.openWord}
+              title={w.openWordHint}
+              onClick={() => word.input.current?.click()}
+            />
+            <input
+              ref={word.input}
+              type="file"
+              accept=".docx"
+              hidden
+              onChange={word.onPicked}
+            />
             <ToolMenu icon={Sigma} label={w.formula}>
               {(close) => (
                 <>
@@ -683,6 +685,21 @@ export function ContentStep({
                     {w.renumber}
                   </ToolMenuItem>
                   <ToolMenuItem
+                    icon={ClipboardPaste}
+                    onClick={() => {
+                      close();
+                      command((h) => {
+                        const text = h.text();
+                        const r = tidyPaste(plainLines(text));
+                        if (!r) return w.tidyUnchanged;
+                        h.apply([{ from: 0, to: text.length, insert: r.text }]);
+                        return w.tidied(r.questions, r.answered, 0);
+                      });
+                    }}
+                  >
+                    {w.tidy}
+                  </ToolMenuItem>
+                  <ToolMenuItem
                     icon={WandSparkles}
                     hint={issues.length ? w.reformatBlocked : undefined}
                     disabled={issues.length > 0}
@@ -741,6 +758,13 @@ export function ContentStep({
               initialValue={initialText}
               onChange={onTextChange}
               onFiles={images.upload}
+              onDocument={(f) => void word.open(f)}
+              onTidied={(r, pictures) =>
+                setNote({
+                  text: w.tidied(r.questions, r.answered, pictures),
+                  error: false,
+                })
+              }
               onCursor={(line, col) => setCursor({ line, col })}
               label={t.editorLabel}
               handleRef={editor}
@@ -751,7 +775,7 @@ export function ContentStep({
             {/* <output> is a polite live region (role status). */}
             <output
               className={cn(
-                "min-w-0 flex-1 truncate",
+                "min-w-0 flex-1 line-clamp-3",
                 note?.error && "text-danger-text",
               )}
             >
@@ -882,6 +906,52 @@ function useImageUpload(
       const files = [...(e.target.files ?? [])];
       e.target.value = "";
       if (files.length) void upload(files);
+    },
+  };
+}
+
+/** "Mở file Word": its questions first, then its pictures one by one. */
+function useWordFile(
+  editor: React.RefObject<CodeEditorHandle | null>,
+  report: (note: Note) => void,
+) {
+  const input = useRef<HTMLInputElement>(null);
+
+  const open = async (file: File) => {
+    const h = editor.current;
+    if (!h) return;
+    report({ text: w.wordReading, error: false });
+    // Only teachers who open a file download the reader.
+    const word = await import("./open-docx").catch(() => null);
+    const opened = word ? await word.openDocx(file, h) : "unreadable";
+    if (!word || typeof opened === "string") {
+      report({
+        text: opened === "empty" ? w.wordEmpty : w.wordUnreadable,
+        error: true,
+      });
+      return;
+    }
+    const failed = await word.uploadPictures(
+      opened.pictures,
+      () => editor.current,
+      (left) => report({ text: uploadCopy.uploading(left), error: false }),
+    );
+    report({
+      text: w.wordOpened(opened.questions, opened.answered, {
+        pictures: opened.lostPictures + failed,
+        formulas: opened.lostFormulas,
+      }),
+      error: false,
+    });
+  };
+
+  return {
+    input,
+    open,
+    onPicked: (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      e.target.value = "";
+      if (file) void open(file);
     },
   };
 }

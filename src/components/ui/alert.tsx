@@ -1,9 +1,8 @@
-import { cva, type VariantProps } from "class-variance-authority";
 import { CircleAlert, CircleCheck, Info } from "lucide-react";
 import type * as React from "react";
-import { cn } from "@/lib/utils";
+import { type VariantProps, variants } from "@/lib/variants";
 
-const alertVariants = cva(
+const alertVariants = variants(
   "flex gap-3 rounded-md p-3.5 text-sm leading-relaxed [&>svg]:mt-0.5 [&>svg]:size-5 [&>svg]:shrink-0",
   {
     variants: {
@@ -13,7 +12,7 @@ const alertVariants = cva(
         success: "bg-success-soft text-success-text",
       },
     },
-    defaultVariants: { variant: "info" },
+    defaults: { variant: "info" },
   },
 );
 
@@ -31,7 +30,7 @@ export function Alert({
     <div
       data-slot="alert"
       role={variant === "danger" ? "alert" : "status"}
-      className={cn(alertVariants({ variant }), className)}
+      className={alertVariants({ variant, className })}
       {...props}
     >
       <Icon aria-hidden strokeWidth={2} />

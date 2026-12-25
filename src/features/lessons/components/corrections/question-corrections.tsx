@@ -1,6 +1,14 @@
 "use client";
 
-import { Gift, PenLine, RotateCcw, Save, Trash2 } from "lucide-react";
+import {
+  ArrowDown,
+  Gift,
+  Lightbulb,
+  PenLine,
+  RotateCcw,
+  Save,
+  Trash2,
+} from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
@@ -15,6 +23,7 @@ import { questionsCopy as t } from "../../messages";
 import type { LessonConfig, Question } from "../../schema";
 import { questionTexts, TexProvider } from "../editor/preview-math";
 import { PreviewQuestion } from "../editor/preview-question";
+import { Solution } from "./solution-editor";
 
 const iconButton =
   "flex size-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-[1.125rem]";
@@ -24,7 +33,8 @@ const iconButton =
  * a letter sets the key, a statement's pill flips it, plus points, "Tặng
  * điểm" and delete. Changes collect in a working copy; "Lưu" sends them as
  * one correction and the server regrades every attempt on the version.
- * "Sửa nội dung" opens the one-question editor.
+ * "Sửa nội dung" opens the one-question editor. Worked solutions are written
+ * under each question (B-16); saving only those regrades nothing.
  */
 export function QuestionCorrections({
   lessonId,
@@ -43,6 +53,8 @@ export function QuestionCorrections({
 }) {
   const [draft, setDraft] = useState(questions);
   const [confirm, setConfirm] = useState(false);
+  /** The question whose worked solution is being written (one at a time). */
+  const [writing, setWriting] = useState<string>();
   const [message, setMessage] = useState<{ text: string; error: boolean }>();
   const [pending, startTransition] = useTransition();
 
@@ -57,13 +69,17 @@ export function QuestionCorrections({
     [questions, draft],
   );
   const dirty = corrections.length > 0;
-  const texts = useMemo(() => questionTexts(questions), [questions]);
+  // A worked solution changes nobody's marks: nothing to confirm.
+  const marksChange = corrections.some((c) => c.kind !== "explanation");
+  // The working copy: formulas of a solution render while it is typed.
+  const texts = useMemo(() => questionTexts(draft), [draft]);
+  const live = useMemo(() => liveQuestions(draft), [draft]);
+  const solved = live.filter((q) => q.explanation?.trim()).length;
   // Points as a new attempt would get them, for the headers.
   const shown = useMemo(() => {
-    const live = liveQuestions(draft);
     const plan = pointsPlan(live, config.points);
     return new Map(live.map((q, i) => [q.id, plan[i] ?? 0]));
-  }, [draft, config.points]);
+  }, [live, config.points]);
 
   useEffect(() => {
     if (!dirty) return;
@@ -81,6 +97,7 @@ export function QuestionCorrections({
     startTransition(async () => {
       setConfirm(false);
       const result = await correctQuestions({ id: lessonId, corrections });
+      if (result.ok) setWriting(undefined);
       setMessage(
         result.ok
           ? { text: t.saved(result.data.regraded), error: false }
@@ -88,10 +105,27 @@ export function QuestionCorrections({
       );
     });
 
+  /** Opens the next question without a solution, after the one being written. */
+  const nextUnsolved = () => {
+    const from = live.findIndex((q) => q.id === writing) + 1;
+    const next = [...live.slice(from), ...live.slice(0, from)].find(
+      (q) => !q.explanation?.trim() && q.id !== writing,
+    );
+    if (!next) return;
+    setWriting(next.id);
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // After the field has opened and taken the focus.
+    setTimeout(() =>
+      document
+        .getElementById(`q-${next.id}`)
+        ?.scrollIntoView({ behavior: calm ? "auto" : "smooth" }),
+    );
+  };
+
   let n = 0;
   return (
     <TexProvider texts={texts}>
-      <div className="sticky top-0 z-20 -mx-4 flex flex-wrap items-center gap-3 border-b bg-background/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-lg sm:border sm:px-4">
+      <div className="sticky top-0 z-20 -mx-4 flex flex-wrap items-center gap-3 border-b bg-background/95 px-4 py-3 backdrop-blur max-lg:top-[6.75rem] sm:mx-0 sm:rounded-lg sm:border sm:px-4">
         <output
           aria-live="polite"
           className={cn(
@@ -116,11 +150,36 @@ export function QuestionCorrections({
         <Button
           size="sm"
           disabled={!dirty || pending || locked}
-          onClick={() => setConfirm(true)}
+          onClick={() => (marksChange ? setConfirm(true) : save())}
         >
           <Save aria-hidden />
           {pending ? t.saving : t.save}
         </Button>
+        <div className="flex min-w-0 basis-full items-center gap-2 text-sm sm:gap-3">
+          <Lightbulb aria-hidden className="size-4 shrink-0 text-accent-text" />
+          <span className="num shrink-0">
+            {t.solutionProgress(solved, live.length)}
+          </span>
+          <div
+            aria-hidden
+            className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-muted max-sm:hidden"
+          >
+            <div
+              className="h-full origin-left rounded-full bg-accent transition-transform duration-300"
+              style={{ transform: `scaleX(${solved / (live.length || 1)})` }}
+            />
+          </div>
+          {!locked && solved < live.length && (
+            <button
+              type="button"
+              onClick={nextUnsolved}
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2 font-semibold text-primary hover:bg-primary-soft max-sm:ml-auto sm:px-3"
+            >
+              <ArrowDown aria-hidden className="size-4" />
+              {t.nextUnsolved}
+            </button>
+          )}
+        </div>
       </div>
 
       <ol aria-label={t.listLabel} className="flex flex-col gap-4">
@@ -149,12 +208,17 @@ export function QuestionCorrections({
             );
           const editable = pointsEditable(config, q.type) && !locked;
           return (
-            <li key={q.id} id={`q-${q.id}`} className="scroll-mt-20">
+            <li
+              key={q.id}
+              id={`q-${q.id}`}
+              className="scroll-mt-32 max-lg:scroll-mt-60"
+            >
               <PreviewQuestion
                 question={q}
                 index={index}
                 points={shown.get(q.id) ?? 0}
                 hasIssue={false}
+                showExplanation={false}
                 onMark={
                   locked
                     ? undefined
@@ -273,6 +337,18 @@ export function QuestionCorrections({
                         {t.freeBadge}
                       </p>
                     )}
+                    <Solution
+                      number={label}
+                      type={q.type}
+                      value={q.explanation ?? ""}
+                      open={writing === q.id}
+                      locked={locked}
+                      onOpen={() => setWriting(q.id)}
+                      onDone={() => setWriting(undefined)}
+                      onChange={(explanation) =>
+                        update(q.id, (x) => ({ ...x, explanation }))
+                      }
+                    />
                   </>
                 }
               />

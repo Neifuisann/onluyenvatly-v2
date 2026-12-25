@@ -8,7 +8,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import type { GuardEvent } from "@/db/schema";
-import { formatClock } from "@/lib/dates";
+import { formatClock } from "@/lib/format";
 import { guardTimeline, type TimelineEntry } from "../../domain/guard";
 import { guardCopy as t } from "../../messages";
 

@@ -7,7 +7,9 @@ import { buttonVariants } from "@/components/ui/button";
 import { joinGameAction } from "../../actions";
 import { RACER_COLORS, RACERS, type Racer } from "../../domain/rules";
 import { colorNames, gameCopy, racerNames } from "../../messages";
-import { RACER_BG, RACER_ICONS, RacerChip } from "../racer";
+import { RACER_BG } from "../racer";
+import { RacerArt } from "../racer-art";
+import { Garage } from "./garage";
 
 const t = gameCopy.play;
 
@@ -39,15 +41,10 @@ export function JoinForm({
   );
   const failed = state && !state.ok ? state : null;
   return (
-    <form action={action} className="grid w-full gap-6">
+    <form action={action} className="grid w-full gap-5">
       <input type="hidden" name="roomId" value={roomId} />
       <div className="flex justify-center">
-        <RacerChip
-          racer={racer}
-          color={color}
-          size="xl"
-          className="animate-bob"
-        />
+        <Garage racer={racer} color={color} small />
       </div>
       <fieldset className="grid gap-3">
         <legend className="mb-3 font-semibold text-ink-muted text-sm">
@@ -55,13 +52,12 @@ export function JoinForm({
         </legend>
         <div className="grid grid-cols-4 gap-2">
           {RACERS.map((r) => {
-            const Icon = RACER_ICONS[r];
             const on = r === racer;
             return (
               <label
                 key={r}
                 className={clsx(
-                  "flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-2 text-xs transition-[background-color,border-color,transform] duration-150 active:scale-95 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent",
+                  "flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-2 text-center text-xs leading-tight transition-[background-color,border-color,transform] duration-150 active:scale-95 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent",
                   on
                     ? "border-accent bg-lane text-ink-foreground"
                     : "border-transparent bg-lane/50 text-ink-muted hover:bg-lane",
@@ -75,7 +71,7 @@ export function JoinForm({
                   onChange={() => setRacer(r)}
                   className="sr-only"
                 />
-                <Icon aria-hidden className="size-7" strokeWidth={2} />
+                <RacerArt racer={r} color={color} className="w-[64%]" />
                 {racerNames[r]}
               </label>
             );
@@ -86,7 +82,7 @@ export function JoinForm({
         <legend className="mb-3 font-semibold text-ink-muted text-sm">
           {t.colorLabel}
         </legend>
-        <div className="flex flex-wrap justify-center gap-2.5">
+        <div className="mx-auto grid w-fit grid-cols-4 gap-x-5 gap-y-2.5 sm:grid-cols-8 sm:gap-x-2">
           {Array.from({ length: RACER_COLORS }, (_, c) => {
             const on = c === color;
             return (

@@ -33,11 +33,11 @@ export function StartReviewForm({
       <input type="hidden" name="type" value={type ?? ""} />
       <fieldset className="grid gap-2">
         <legend className="mb-1 font-medium text-sm">{t.size}</legend>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-3 gap-2 sm:flex">
           {REVIEW_SIZES.map((n, i) => (
             <label
               key={n}
-              className="flex min-h-12 cursor-pointer items-center gap-2.5 rounded-full border-2 border-border bg-surface px-4 font-medium text-sm transition-colors has-checked:border-primary has-checked:bg-primary-soft"
+              className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-border bg-surface px-2 sm:px-4 font-medium text-sm transition-colors has-checked:border-primary has-checked:bg-primary-soft"
             >
               <input
                 type="radio"

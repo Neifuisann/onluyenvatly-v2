@@ -1,13 +1,20 @@
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, FlaskConical } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 import { cardClass } from "@/components/ui/card";
 import { catalog } from "@/content/ly-thuyet/catalog";
+import { labFor } from "@/features/labs/domain/topics";
+import { labFrameCopy } from "@/features/labs/messages";
 import { TopicGlyph } from "@/features/lessons/components/topic-glyph";
 import { lessonTopic } from "@/features/lessons/domain/topic";
+import { GradeMap } from "@/features/materials/components/grade-map";
 import { TopicSearch } from "@/features/materials/components/topic-search";
-import { gradeAnchor, topicHref } from "@/features/materials/domain/materials";
+import {
+  chapterAnchor,
+  gradeAnchor,
+  topicHref,
+} from "@/features/materials/domain/materials";
 import { materialsCopy as t } from "@/features/materials/messages";
 import { cn } from "@/lib/utils";
 
@@ -18,53 +25,63 @@ export const metadata: Metadata = {
 };
 
 /**
- * `/ly-thuyet` (S8-02): every theory topic by grade and chapter. Static; the
- * search runs in the browser over the same catalog.
+ * `/ly-thuyet` (S8-02): every theory topic by grade and chapter, under a map
+ * of the grade. Static; the search runs in the browser over the same catalog.
  */
 export default function TheoryIndexPage() {
   return (
-    <div className="mx-auto max-w-6xl space-y-10 px-4 py-8 sm:px-6 sm:py-12">
-      <PageHeader title={t.indexTitle} lead={t.indexLead} />
-      <nav aria-label={t.gradeNav}>
-        <ul className="flex w-fit gap-1 rounded-full bg-muted p-1">
-          {catalog.map((g) => (
-            <li key={g.grade}>
-              <a
-                href={`#${gradeAnchor(g.grade)}`}
-                className="inline-flex h-9 items-center rounded-full px-4 font-medium text-muted-foreground text-sm hover:bg-surface hover:text-foreground"
-              >
-                {t.grade(g.grade)}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+    <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 sm:py-12">
+      <PageHeader
+        title={<span className="study-title">{t.indexTitle}</span>}
+        lead={t.indexLead}
+      />
       <TopicSearch catalog={catalog} />
+      <div className="sticky top-18 z-20 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <nav
+          aria-label={t.gradeNav}
+          className="rounded-full border border-border bg-surface p-1 shadow-raised"
+        >
+          <ul className="flex gap-1">
+            {catalog.map((g) => (
+              <li key={g.grade}>
+                <a
+                  href={`#${gradeAnchor(g.grade)}`}
+                  className="inline-flex h-11 items-center rounded-full px-5 font-semibold text-sm transition-colors hover:bg-primary-soft"
+                >
+                  {t.grade(g.grade)}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+      <p className="flex items-center gap-2.5 text-muted-foreground text-sm">
+        <LabMark />
+        {t.labLegend}
+      </p>
       {catalog.map((g) => (
         <section
           key={g.grade}
           id={gradeAnchor(g.grade)}
           aria-labelledby={`${gradeAnchor(g.grade)}-title`}
-          className="scroll-mt-20 space-y-4"
+          className="scroll-mt-36 space-y-4 pb-8"
         >
-          <h2
-            id={`${gradeAnchor(g.grade)}-title`}
-            className="heading-page sm:text-[2rem]"
-          >
-            {t.grade(g.grade)}
-          </h2>
-          <ul className="grid gap-4 md:grid-cols-2">
-            {g.chapters.map((chapter) => (
+          <GradeMap grade={g} />
+          <ul className="gap-4 md:columns-2 lg:columns-3">
+            {g.chapters.map((chapter, n) => (
               <li
                 key={chapter.slug}
-                className={cn(cardClass, "flex flex-col gap-4 p-5 sm:p-6")}
+                id={chapterAnchor(g.grade, chapter.slug)}
+                className={cn(
+                  cardClass,
+                  "study-chapter mb-4 break-inside-avoid scroll-mt-36 p-4 sm:p-5",
+                )}
               >
                 <div className="flex items-start gap-3">
-                  <TopicGlyph
-                    topic={lessonTopic(chapter.title)}
-                    className="size-11 shrink-0 rounded-md"
-                  />
-                  <div className="min-w-0 space-y-0.5">
+                  <span aria-hidden className="study-chapter-no num">
+                    {n + 1}
+                  </span>
+                  <div className="min-w-0 flex-1 space-y-0.5">
                     <h3 className="heading-section">{chapter.title}</h3>
                     <p className="text-muted-foreground text-sm">
                       {t.topicCount(chapter.topics.length)}
@@ -72,25 +89,40 @@ export default function TheoryIndexPage() {
                         ` · ${chapter.description}`}
                     </p>
                   </div>
+                  <TopicGlyph
+                    topic={lessonTopic(chapter.title)}
+                    className="size-10 rounded-md"
+                  />
                 </div>
-                <ol className="grid gap-1">
-                  {chapter.topics.map((topic, i) => (
-                    <li key={topic.slug}>
-                      <Link
-                        href={topicHref(g.grade, chapter.slug, topic.slug)}
-                        prefetch={false}
-                        className="flex min-h-11 items-center gap-3 rounded-md px-2 py-1.5 hover:bg-muted"
-                      >
-                        <span className="num flex size-7 shrink-0 items-center justify-center rounded-full bg-primary-soft font-semibold text-xs">
-                          {i + 1}
-                        </span>
-                        <span className="font-medium">{topic.title}</span>
-                      </Link>
-                    </li>
-                  ))}
+                <ol className="study-line">
+                  {chapter.topics.map((topic) => {
+                    const lab = labFor(g.grade, topic.slug);
+                    return (
+                      <li key={topic.slug}>
+                        <Link
+                          href={topicHref(g.grade, chapter.slug, topic.slug)}
+                          prefetch={false}
+                        >
+                          {lab ? (
+                            <LabMark />
+                          ) : (
+                            <span aria-hidden className="study-halt" />
+                          )}
+                          <span>
+                            {topic.title}
+                            {lab && (
+                              <span className="sr-only">
+                                {` (${labFrameCopy.badge})`}
+                              </span>
+                            )}
+                          </span>
+                        </Link>
+                      </li>
+                    );
+                  })}
                 </ol>
                 {chapter.links.length > 0 && (
-                  <details className="group rounded-md border border-border/70 px-3">
+                  <details className="mt-3 rounded-md border border-border/70 px-3">
                     <summary className="flex min-h-11 cursor-pointer items-center font-medium text-sm">
                       {t.chapterLinks} ({chapter.links.length})
                     </summary>
@@ -101,7 +133,7 @@ export default function TheoryIndexPage() {
                             href={link.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex min-h-9 items-center gap-1.5 text-primary text-sm underline-offset-4 hover:underline"
+                            className="inline-flex min-h-11 items-center gap-1.5 text-primary text-sm underline-offset-4 hover:underline"
                           >
                             {link.title}
                             <ExternalLink aria-hidden className="size-3.5" />
@@ -118,5 +150,13 @@ export default function TheoryIndexPage() {
         </section>
       ))}
     </div>
+  );
+}
+
+function LabMark() {
+  return (
+    <span aria-hidden className="study-halt-lab">
+      <FlaskConical />
+    </span>
   );
 }

@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { AppShell, AppShellSkeleton } from "@/components/app-shell/app-shell";
+import { NavStrip } from "@/components/app-shell/nav-strip";
 import { requireTeacher } from "@/features/auth/guards";
 
 /**
@@ -17,7 +18,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
 async function AdminShell({ children }: { children: React.ReactNode }) {
   const user = await requireTeacher();
   return (
-    <AppShell user={user} variant="admin">
+    <AppShell user={user} variant="admin" navStrip={NavStrip}>
       {children}
     </AppShell>
   );

@@ -16,3 +16,12 @@ overrides:
   'get-uri>basic-ftp': ^6.2.1
   # GHSA-68fv-2mgg-jv7q (postcss, Tailwind, Next).
   source-map-js: ^1.2.2
+  # 2026-12-25 advisories in transitive packages: patched releases in range.
+  'ws@7': ^7.5.14
+  'ws@8': ^8.23.0
+  es-toolkit: ^1.53.1
+  vite: ^8.3.7
+  'hast-util-from-html': ^2.1.0
+  'express>body-parser': ^1.20.9
+  # LHCI's browser driver only; its 3.x range has no patched release.
+  'chromium-bidi>zod': ^4.6.6

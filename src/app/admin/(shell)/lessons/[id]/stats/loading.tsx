@@ -6,18 +6,17 @@ export default function Loading() {
     <section
       aria-busy="true"
       aria-label={t.loading}
-      className="mx-auto flex max-w-4xl flex-col gap-6"
+      className="mx-auto flex max-w-6xl flex-col gap-6"
     >
       <Skeleton className="h-8 w-64 max-w-full" />
       <Skeleton className="h-11 w-72 max-w-full" />
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {["a", "b", "c", "d"].map((key) => (
-          <Skeleton key={key} className="h-20 w-full" />
-        ))}
+      <Skeleton className="h-44 w-full rounded-lg sm:h-24" />
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <Skeleton className="h-96 w-full rounded-lg" />
+        <Skeleton className="h-96 w-full rounded-lg" />
       </div>
-      <Skeleton className="h-48 w-full" />
       {["e", "f", "g"].map((key) => (
-        <Skeleton key={key} className="h-56 w-full" />
+        <Skeleton key={key} className="h-56 w-full rounded-lg" />
       ))}
     </section>
   );

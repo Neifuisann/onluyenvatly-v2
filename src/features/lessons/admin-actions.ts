@@ -44,6 +44,7 @@ import { SettingsFormSchema } from "./domain/settings-form";
 import { parseYoutubeId } from "./domain/video";
 import { createCopy, settingsCopy } from "./messages";
 import {
+  MAX_EXPLANATION,
   MAX_QUESTIONS,
   MAX_VIDEO_SECONDS,
   MediaPathSchema,
@@ -408,6 +409,11 @@ const CorrectionInputSchema = z.discriminatedUnion("kind", [
     free: z.boolean(),
   }),
   z.strictObject({ kind: z.literal("remove"), questionId: QuestionIdSchema }),
+  z.strictObject({
+    kind: z.literal("explanation"),
+    questionId: QuestionIdSchema,
+    explanation: z.string().max(MAX_EXPLANATION),
+  }),
 ]);
 
 const CorrectSchema = z.strictObject({
@@ -415,7 +421,7 @@ const CorrectSchema = z.strictObject({
   corrections: z
     .array(CorrectionInputSchema)
     .min(1)
-    .max(MAX_QUESTIONS * 4),
+    .max(MAX_QUESTIONS * 5),
 });
 
 /** Everything a correction can change: content, counts, scores, ratings. */

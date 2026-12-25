@@ -57,50 +57,7 @@ export const fieldMessages = {
   passwordMismatch: "Hai mật khẩu chưa khớp.",
 } as const;
 
-export const authCopy = {
-  loginTitle: "Đăng nhập",
-  loginLead: "Chào mừng bạn quay lại. Đăng nhập để tiếp tục luyện đề.",
-  loginLeadCompact: "Đăng nhập để tiếp tục luyện đề.",
-  identifier: "Số điện thoại",
-  identifierHint: "Giáo viên có thể dùng tên đăng nhập.",
-  password: "Mật khẩu",
-  showPassword: "Hiện mật khẩu",
-  loginSubmit: "Đăng nhập",
-  loginPending: "Đang đăng nhập…",
-  noAccount: "Chưa có tài khoản?",
-  registerLink: "Đăng ký",
-  registerTitle: "Đăng ký tài khoản",
-  registerLead:
-    "Đăng ký xong là dùng được ngay. Giáo viên thêm bạn vào lớp bằng số điện thoại.",
-  fullName: "Họ và tên",
-  phone: "Số điện thoại",
-  dateOfBirth: "Ngày sinh",
-  grade: "Khối",
-  gradeNone: "Chọn khối",
-  className: "Lớp",
-  classNameHint: "Ví dụ 12A1 (không bắt buộc).",
-  newPassword: "Mật khẩu",
-  newPasswordHint: "Ít nhất 8 ký tự, không chỉ gồm chữ số.",
-  registerSubmit: "Đăng ký",
-  registerPending: "Đang gửi…",
-  haveAccount: "Đã có tài khoản?",
-  agreePrefix: "Khi đăng ký, bạn đồng ý với",
-  agreeTerms: "Điều khoản sử dụng",
-  agreeAnd: "và",
-  agreePrivacy: "Quyền riêng tư",
-  loginLink: "Đăng nhập",
-  logout: "Đăng xuất",
-  logoutAll: "Đăng xuất khỏi mọi thiết bị",
-  changePasswordTitle: "Đổi mật khẩu",
-  changePasswordLead: "Đặt mật khẩu mới cho tài khoản của bạn.",
-  changePasswordForced:
-    "Giáo viên đã đặt lại mật khẩu cho bạn. Hãy đặt mật khẩu mới của riêng bạn để tiếp tục.",
-  currentPassword: "Mật khẩu hiện tại",
-  currentPasswordHint: "Là mật khẩu tạm giáo viên đã đưa cho bạn.",
-  confirmPassword: "Nhập lại mật khẩu mới",
-  changePasswordSubmit: "Đổi mật khẩu",
-  changePasswordPending: "Đang lưu…",
-} as const;
+export { authCopy } from "./auth-copy";
 
 export const shellCopy = {
   appName: "Ôn Luyện Vật Lý",
@@ -111,13 +68,10 @@ export const shellCopy = {
   mainNav: "Điều hướng chính",
   adminNav: "Quản trị",
   theory: "Lý thuyết",
+  labs: "Thí nghiệm",
   login: "Đăng nhập",
   register: "Đăng ký",
   toHome: "Trang của tôi",
-  themeToggle: "Đổi giao diện sáng/tối",
-  themeLight: "Sáng",
-  themeDark: "Tối",
-  themeSystem: "Theo hệ thống",
   greeting: (name: string) => `Chào ${name}`,
   studentNav: {
     dashboard: "Trang chủ",
@@ -130,6 +84,7 @@ export const shellCopy = {
     overview: "Tổng quan",
     classes: "Lớp học",
     lessons: "Bài tập",
+    mix: "Trộn đề",
     students: "Học sinh",
     results: "Kết quả",
     explanations: "Giải thích AI",
@@ -227,14 +182,7 @@ export const inAppBrowserCopy = {
   },
 } as const;
 
-/** Error boundaries without a feature of their own (root, global, public). */
-export const stateCopy = {
-  errorTitle: "Có lỗi xảy ra",
-  errorBody:
-    "Trang chưa tải được, có thể do mất kết nối. Bạn thử lại sau giây lát nhé.",
-  retry: "Thử lại",
-  home: "Về trang chủ",
-} as const;
+export { stateCopy } from "./state-copy";
 
 export const notFoundCopy = {
   title: "Không tìm thấy trang",
@@ -248,7 +196,6 @@ export const landingCopy = {
   lead: "Đề theo cấu trúc thi mới, chấm điểm ngay khi nộp, lời giải khi giáo viên công bố, và một chỗ riêng để ôn lại những câu bạn còn sai.",
   ctaPrimary: "Tạo tài khoản",
   ctaSecondary: "Đăng nhập",
-  featuresTitle: "Mọi thứ bạn cần để luyện đề",
   howTitle: "Bắt đầu trong ba bước",
   howSteps: [
     {
@@ -264,32 +211,40 @@ export const landingCopy = {
       body: "Chọn bài, làm bài, xem điểm và ôn lại khi đáp án được công bố.",
     },
   ],
-  topicsTitle: "Theo các chủ đề của chương trình THPT",
-  topics: {
-    kinematics: "Động học",
-    dynamics: "Động lực học",
-    energy: "Năng lượng",
-    oscillation: "Dao động",
-    wave: "Sóng",
-    electric: "Điện trường",
-    current: "Dòng điện",
-    magnetic: "Từ trường",
-    optics: "Quang học",
-    thermal: "Vật lí nhiệt",
-    nuclear: "Vật lí hạt nhân",
-  },
-  closingTitle: "Sẵn sàng luyện đề chưa?",
   closingBody:
     "Tạo tài khoản, chờ giáo viên duyệt, rồi làm bài đầu tiên của bạn.",
-  preview: {
-    label: "Xem trước giao diện làm bài",
-    question: "Câu 3",
+  /** A question to try in the hero: T = 2π√(m/k) = 0,2π s. */
+  spring: {
+    label: "Làm thử một câu",
+    question: "Câu 1",
     type: "Trắc nghiệm",
+    badge: "Làm thử",
     stem: "Một con lắc lò xo có k = 100 N/m, m = 1 kg. Chu kì dao động là",
-    // T = 2π√(m/k) = 0,2π s: option B, the one shown as chosen.
-    options: ["0,1π s", "0,2π s", "2π s", "20π s"],
-    saved: "Đã lưu",
-    timer: "32:15",
+    options: [
+      { label: "0,1π s", seconds: 0.1 * Math.PI },
+      { label: "0,2π s", seconds: 0.2 * Math.PI },
+      { label: "2π s", seconds: 2 * Math.PI },
+      { label: "20π s", seconds: 20 * Math.PI },
+    ],
+    answers: "Các phương án",
+    invite: "Chọn một đáp án, con lắc sẽ tự kiểm chứng.",
+    real: "Con lắc thật",
+    yours: "Theo đáp án của bạn",
+    slow: "Chậm 3 lần",
+    verdicts: {
+      right: {
+        title: "Chính xác, trùng khít!",
+        body: "T = 2π√(m/k) = 2π√(1/100) = 0,2π s, khoảng 0,63 s.",
+      },
+      fast: {
+        title: "Nhanh hơn con lắc thật",
+        body: "Gợi ý: T = 2π√(m/k). Thử tính √(1/100) rồi chọn lại.",
+      },
+      slow: {
+        title: "Chậm hơn con lắc thật",
+        body: "Gợi ý: T = 2π√(m/k). Thử tính √(1/100) rồi chọn lại.",
+      },
+    },
   },
 } as const;
 
@@ -308,6 +263,7 @@ export const publicCopy = {
   updated: (date: string) => `Cập nhật ${date}`,
   footerLinks: {
     theory: "Lý thuyết",
+    labs: "Thí nghiệm",
     gallery: "Thư viện ảnh",
     privacy: "Quyền riêng tư",
     terms: "Điều khoản",

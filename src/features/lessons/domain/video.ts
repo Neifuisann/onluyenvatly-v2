@@ -3,7 +3,12 @@
  * the order questions are asked in. Pure; imported by relative path from the
  * text format, so no path aliases.
  */
-import { MAX_VIDEO_SECONDS } from "../schema.ts";
+
+/**
+ * 12 hours: longer than any lesson video. Here and not in `schema.ts`: the
+ * students' player imports this file, and the schema would bring Zod along.
+ */
+export const MAX_VIDEO_SECONDS = 12 * 3600;
 
 const ID = /^[A-Za-z0-9_-]{11}$/;
 const YOUTUBE_HOSTS = new Set([

@@ -3,7 +3,7 @@
 import { Check, Share2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { shareCopy as t } from "../messages";
+import { shareCopy as t } from "../share-copy";
 
 /**
  * "Chia sẻ" on a published lesson (S8-03): the system share sheet where

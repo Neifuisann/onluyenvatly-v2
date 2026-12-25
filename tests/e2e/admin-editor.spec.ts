@@ -3,6 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { normalizeV1Questions } from "../../src/features/lessons/domain/legacy.ts";
 import { serializeLesson } from "../../src/features/lessons/domain/serializer.ts";
+import { zip } from "../../src/lib/zip";
 import { loginAdminOnce } from "./admin-helpers";
 import { FAKE_DESCRIPTION } from "./fake-gemini";
 import {
@@ -143,10 +144,123 @@ async function openSettings(page: Page) {
   await expect(page.getByLabel("Tên bài")).toHaveValue("E2E – Bản nháp kín");
 }
 
+/** What Word puts on the clipboard: the key is the underlined letter. */
+const WORD_HTML = `<html><head><style>p{margin:0}</style></head><body><!--StartFragment-->
+<p class=MsoNormal><b>PHẦN I.</b> Câu trắc nghiệm nhiều phương án lựa chọn.</p>
+<p class=MsoNormal><b>Câu 1.</b> Đơn vị của gia tốc là</p>
+<p class=MsoNormal><b>A.</b> m/s.<span style='mso-tab-count:1'>&nbsp;&nbsp; </span><b><u>B</u>.</b> m/s<sup>2</sup>.<span style='mso-tab-count:1'>&nbsp;&nbsp; </span><b>C.</b> N.<span>&nbsp; </span><b>D.</b> J.</p>
+<p class=MsoNormal><b>Câu 2.</b> Mạch có <!--[if gte msEquation 12]><m:oMath><m:f><m:fPr><span><m:ctrlPr></m:ctrlPr></span></m:fPr><m:num><i><span><m:r>U</m:r></span></i></m:num><m:den><i><span><m:r>R</m:r></span></i></m:den></m:f></m:oMath><![endif]--><![if !msEquation]><span><img width=9 height=9 src="file:///C:/eq.png"></span><![endif]> như hình <img width=10 height=10 src="file:///C:/x.png"> có điện trở</p>
+<table><tr><td><p><b>A.</b> 1 Ω</p></td><td><p><b><span style='color:red'>B.</span></b> 2 Ω</p></td></tr></table>
+<!--EndFragment--></body></html>`;
+const WORD_TEXT =
+  "PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn.\r\nCâu 1. Đơn vị của gia tốc là\r\nA. m/s.\tB. m/s2.\tC. N.\tD. J.\r\nCâu 2. Mạch điện như hình  có điện trở\r\nA. 1 Ω\tB. 2 Ω\r\n";
+
+test("an exam pasted from Word is put in order, and Ctrl+Z brings the original back", async ({
+  page,
+}) => {
+  await openDraftEditor(page);
+  await paste(page, "");
+  await page.keyboard.press("Backspace");
+  const editor = page.locator(".cm-content");
+  await editor.evaluate(
+    (el, [html, text]) => {
+      const data = new DataTransfer();
+      data.setData("text/html", html ?? "");
+      data.setData("text/plain", text ?? "");
+      el.dispatchEvent(
+        new ClipboardEvent("paste", {
+          clipboardData: data,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    },
+    [WORD_HTML, WORD_TEXT],
+  );
+  await expect(editor).toContainText("*B. m/s$^{2}$.");
+  await expect(editor).toContainText("*B. 2 Ω");
+  await expect(editor).toContainText("Mạch có $\\frac{U}{R}$ như hình [Hình]");
+  await expect(editor).not.toContainText("PHẦN I");
+  await expect(
+    page.getByText(
+      "Đã sắp xếp 2 câu, câu nào cũng có đáp án, 1 hình không dán được (chỗ ghi [Hình]). Bấm “Hoàn tác” để lấy lại bản gốc.",
+    ),
+  ).toBeVisible();
+  await showPreview(page);
+  await expect(
+    page.locator("section[aria-labelledby=editor-issues]"),
+  ).toContainText("Không có lỗi.");
+  await expect(page.getByText(/^Tổng: \d+ câu/)).toHaveText(
+    "Tổng: 2 câu · 2/0/0 · 2đ",
+  );
+
+  if (isPhone(page)) await page.getByText("Soạn thảo", { exact: true }).click();
+  await editor.press("ControlOrMeta+z");
+  await expect(editor).toContainText("PHẦN I");
+});
+
+test("a Word file opens with its equations and pictures", async ({ page }) => {
+  await openDraftEditor(page);
+  await paste(page, "");
+  await page.keyboard.press("Backspace");
+  const run = (text: string) =>
+    `<w:r><w:t xml:space="preserve">${text}</w:t></w:r>`;
+  const file = await zip([
+    {
+      name: "word/document.xml",
+      data: `<w:document><w:body><w:p>${run("Câu 1. Chu kì của con lắc trong hình là ")}<m:oMath><m:r><m:t>T=2π</m:t></m:r><m:rad><m:radPr><m:degHide m:val="1"/></m:radPr><m:deg/><m:e><m:f><m:num><m:r><m:t>m</m:t></m:r></m:num><m:den><m:r><m:t>k</m:t></m:r></m:den></m:f></m:e></m:rad></m:oMath><w:r><w:drawing><a:blip r:embed="r1"/></w:drawing></w:r><w:r><w:drawing><a:blip r:embed="r2"/></w:drawing></w:r></w:p><w:p>${run("A. đúng.")}<w:r><w:tab/></w:r>${run("B. sai.")}</w:p><w:p>${run("Chọn A.")}</w:p></w:body></w:document>`,
+    },
+    {
+      name: "word/_rels/document.xml.rels",
+      data: '<Relationships><Relationship Id="r1" Target="media/a.png"/><Relationship Id="r2" Target="media/b.png"/></Relationships>',
+    },
+    { name: "word/media/a.png", data: "not a picture" },
+    {
+      name: "word/media/b.png",
+      data: Uint8Array.from(
+        Buffer.from(
+          "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+          "base64",
+        ),
+      ),
+    },
+  ]);
+  await page.locator('input[type=file][accept=".docx"]').setInputFiles({
+    name: "de.docx",
+    mimeType: "application/octet-stream",
+    buffer: Buffer.from(file),
+  });
+  const editor = page.locator(".cm-content");
+  await expect(editor).toContainText("là $T=2\\pi\\sqrt{\\frac{m}{k}}$");
+  await expect(editor).toContainText("*A. đúng.");
+  // The broken picture leaves its place marked, and the teacher is told.
+  await expect(
+    page.getByText(
+      "Đã đọc 1 câu, câu nào cũng có đáp án, 1 hình cần chèn lại (chỗ ghi [Hình]).",
+    ),
+  ).toBeVisible();
+  await expect(editor).toContainText("[Hình 1]");
+  // The good one is in Storage, where its place was.
+  await expect(editor).toContainText(/!\[\]\(media:[\w/-]+\.webp =1x1\)/);
+  await expect(editor).not.toContainText("[Hình 2]");
+  await showPreview(page);
+  await expect(page.locator(".katex-html .sqrt").first()).toBeVisible();
+
+  if (isPhone(page)) await page.getByText("Soạn thảo", { exact: true }).click();
+  await page.locator('input[type=file][accept=".docx"]').setInputFiles({
+    name: "cu.docx",
+    mimeType: "application/octet-stream",
+    buffer: Buffer.from("not a zip"),
+  });
+  await expect(page.getByText(/^Không đọc được file này/)).toBeVisible();
+});
+
 test("settings: invalid combinations are blocked with messages", async ({
   page,
 }) => {
   await openSettings(page);
+  // The "valid change" test may have a time saved on this draft right now.
+  await page.getByLabel("Thời gian làm bài (phút)").fill("");
   await page.getByLabel(/^Sau giờ làm bài chung/).check();
   await page.getByLabel("Lấy ngẫu nhiên theo tổng số câu").check();
   await page.getByLabel("Số câu mỗi lượt").fill("9");

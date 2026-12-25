@@ -18,9 +18,12 @@ import { costsLife, type MarkKind } from "../../domain/scoring";
 import { gameCopy, markCopy } from "../../messages";
 import type { AnswerOutcome, PlayerView } from "../../types";
 import { RaceTrack, StreakFlame } from "../race-track";
+import { RacerArt } from "../racer-art";
 import { StageBar } from "../stage";
+import { StartLights } from "../start-lights";
 import { clockOffset } from "../use-room-poll";
 import { AnswerTiles, ShortAnswer, TrueFalseAnswer } from "./answer-inputs";
+import { BUZZ, buzz } from "./buzz";
 
 const t = gameCopy.play;
 
@@ -37,6 +40,9 @@ type Phase = "countdown" | "question" | "sending" | "feedback";
 
 /** The right/wrong card stays at least this long, however slow the answer. */
 const MIN_FEEDBACK_MS = 1_500;
+
+/** From here the clock is loud: a red edge, a jumping number, a pulse. */
+const TENSE_MS = 5_000;
 
 const MARK_ICON: Record<MarkKind, typeof CircleCheck> = {
   correct: CircleCheck,
@@ -100,9 +106,12 @@ export function Race({
   const [streak, setStreak] = useState(initialStreak);
   const [view, setView] = useState(initialView);
   const [lives, setLives] = useState(initialLives);
+  /** Rank and points before the last answer: what the card compares with. */
+  const [before, setBefore] = useState({ rank: 0, score: initialScore });
   const [offline, setOffline] = useState(false);
   /** When the feedback card gives way to the next question (server clock). */
   const [advanceAt, setAdvanceAt] = useState(0);
+  const viewRef = useRef(initialView);
   const sending = useRef(false);
   const leaving = useRef(false);
 
@@ -113,6 +122,7 @@ export function Race({
     async (answer: AttemptAnswer) => {
       if (sending.current) return;
       sending.current = true;
+      buzz(BUZZ.tap);
       setPicked(answer);
       setPhase("sending");
       for (let attempt = 0; ; attempt++) {
@@ -140,6 +150,12 @@ export function Race({
           );
           setNow(serverTime());
           setOutcome(body.data);
+          buzz(body.data.mark.s > 0 ? BUZZ.right : BUZZ.wrong);
+          setBefore({
+            rank: viewRef.current.me?.rank ?? 0,
+            score: body.data.score - body.data.mark.s,
+          });
+          viewRef.current = body.data.view;
           setScore(body.data.score);
           setStreak(body.data.streak);
           setLives(body.data.lives);
@@ -189,6 +205,17 @@ export function Race({
     }
   }, [now, phase, shownAt, q, tf, short, outcome, advanceAt, send, router]);
 
+  // The count and the last seconds are felt in the hand, all phones at once.
+  const beat =
+    phase === "countdown"
+      ? Math.ceil((shownAt - now) / 1000)
+      : phase === "question" && remaining <= TENSE_MS
+        ? Math.ceil(remaining / 1000)
+        : 0;
+  useEffect(() => {
+    if (beat > 0) buzz(BUZZ.beat);
+  }, [beat]);
+
   // Keys 1–6 answer an mcq on a keyboard.
   useEffect(() => {
     if (phase !== "question" || q?.type !== "mcq") return;
@@ -204,15 +231,18 @@ export function Race({
   if (phase === "countdown") {
     const n = Math.ceil((shownAt - now) / 1000) - 1;
     return (
-      <main className="flex min-h-dvh flex-col items-center justify-center gap-6 px-6 text-center">
-        <p className="text-ink-muted text-lg">{t.getReady}</p>
-        <p
-          key={n}
-          aria-live="assertive"
-          className="num animate-count font-bold font-display text-[9rem] text-accent leading-none"
-        >
-          {n > 0 ? n : t.countdownGo}
-        </p>
+      <main className="flex min-h-dvh flex-col items-center justify-center gap-8 overflow-clip px-6 text-center">
+        <p className="font-semibold text-ink-muted text-xl">{t.getReady}</p>
+        <StartLights n={Math.min(3, n)} go={t.countdownGo} />
+        {view.me && (
+          <div className="gm-lineup static w-40">
+            <RacerArt
+              racer={view.me.racer}
+              color={view.me.color}
+              className="w-32"
+            />
+          </div>
+        )}
       </main>
     );
   }
@@ -222,10 +252,14 @@ export function Race({
   const disabled = phase !== "question";
   const pct = Math.max(0, Math.min(1, remaining / q.limitMs));
   const seconds = Math.max(0, Math.ceil(remaining / 1000));
+  const tense = phase === "question" && remaining <= TENSE_MS;
+  const climbed =
+    before.rank > 0 && view.me ? Math.max(0, before.rank - view.me.rank) : 0;
   const Icon = outcome ? MARK_ICON[outcome.mark.k] : null;
 
   return (
     <div className="flex min-h-dvh flex-col">
+      {tense && <div key={seconds} aria-hidden className="gm-edge" />}
       <StageBar title={title}>
         <StreakFlame streak={streak} />
         {lives !== null && <Lives lives={lives} />}
@@ -243,25 +277,24 @@ export function Race({
           </span>
           <span
             className={clsx(
-              "num inline-flex items-center gap-1 font-bold font-display text-lg",
-              seconds <= 5 && phase === "question" && "text-accent",
+              "num inline-flex min-w-14 items-center justify-end gap-1.5 font-bold font-display text-3xl leading-none",
+              tense && "text-accent",
             )}
           >
-            <Timer aria-hidden className="size-4" />
-            {phase === "question" || phase === "sending" ? seconds : "—"}
+            <Timer aria-hidden className="size-5" />
+            <span
+              key={tense ? seconds : "calm"}
+              className={clsx(tense && "gm-slam")}
+            >
+              {phase === "question" || phase === "sending" ? seconds : "—"}
+            </span>
             <span className="sr-only">{t.timeLeft(seconds)}</span>
           </span>
         </div>
-        <div
-          aria-hidden
-          className="mt-2 h-2.5 overflow-hidden rounded-full bg-lane"
-        >
-          <div
-            className={clsx(
-              "h-full rounded-full transition-[width] duration-200 ease-linear",
-              pct < 0.25 ? "bg-game-a" : "bg-accent",
-            )}
-            style={{ width: `${(outcome ? 0 : pct) * 100}%` }}
+        <div aria-hidden className="gm-fuse mt-2 h-3">
+          <span
+            className={clsx("gm-fuse-fill", pct < 0.25 && "bg-danger")}
+            style={{ transform: `scaleX(${outcome ? 0 : pct.toFixed(4)})` }}
           />
         </div>
       </div>
@@ -270,12 +303,13 @@ export function Race({
         <section
           key={index}
           aria-label={t.position(index + 1, total)}
-          className="animate-pop rounded-xl bg-surface p-5 text-foreground shadow-raised sm:p-6"
+          className="gm-deal rounded-xl bg-surface p-5 text-foreground shadow-raised sm:p-6"
         >
           <div className="text-stem sm:text-[1.1875rem]">{q.stem}</div>
         </section>
         {q.type === "mcq" && (
           <AnswerTiles
+            key={`tiles-${index}`}
             options={q.options ?? []}
             picked={picked}
             expected={revealed}
@@ -315,14 +349,21 @@ export function Race({
       {outcome && Icon && (
         <section
           aria-live="polite"
-          className="sticky bottom-0 animate-rise rounded-t-2xl border-lane border-t-4 bg-ink px-4 pt-4 pb-6 shadow-popover"
+          className={clsx(
+            "gm-sheet sticky bottom-0 rounded-t-2xl border-t-4 bg-ink px-4 pt-4 pb-6 shadow-popover",
+            outcome.mark.k === "correct"
+              ? "border-success"
+              : outcome.mark.k === "partial"
+                ? "border-accent"
+                : "border-danger",
+          )}
         >
           <div className="mx-auto flex max-w-3xl flex-col gap-3">
             <div className="flex items-center gap-3">
               <Icon
                 aria-hidden
                 className={clsx(
-                  "size-10 shrink-0",
+                  "gm-slam size-12 shrink-0",
                   outcome.mark.k === "correct"
                     ? "text-success"
                     : outcome.mark.k === "partial"
@@ -337,7 +378,7 @@ export function Race({
                   : markCopy[outcome.mark.k]}
               </p>
               {outcome.mark.s > 0 && (
-                <p className="num animate-pop font-bold font-display text-3xl text-accent">
+                <p className="num gm-points font-bold font-display text-5xl text-accent leading-none">
                   {t.plusPoints(outcome.mark.s)}
                 </p>
               )}
@@ -354,6 +395,11 @@ export function Race({
               </p>
             )}
             <p className="text-ink-muted text-sm">
+              {climbed > 0 && !outcome.eliminated && (
+                <span className="num mr-2 inline-block rounded-full bg-accent px-2.5 py-0.5 font-bold text-accent-foreground">
+                  {t.climbed(climbed)}
+                </span>
+              )}
               {outcome.eliminated
                 ? t.eliminatedBody
                 : view.me?.rank === 1
@@ -366,6 +412,7 @@ export function Race({
               players={standingsAroundMe(view)}
               questionCount={total}
               meId={view.me?.id ?? null}
+              meFrom={before.score}
               label={t.standingsLabel}
             />
           </div>

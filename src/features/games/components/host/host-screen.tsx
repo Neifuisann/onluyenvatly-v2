@@ -1,21 +1,13 @@
 "use client";
 
-import {
-  AlarmClock,
-  Check,
-  Copy,
-  Flag,
-  Play,
-  RotateCcw,
-  Users,
-  X,
-} from "lucide-react";
+import { AlarmClock, Check, Copy, Flag, Play, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { useEffect, useState, useTransition } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import type { QuestionType } from "@/features/lessons/schema";
 import { formatClock, formatDateTime } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import {
@@ -24,15 +16,18 @@ import {
   replayGameAction,
   startGameAction,
 } from "../../admin-actions";
+import type { Pace } from "../../domain/rules";
 import type { Standing } from "../../domain/standings";
 import { gameCopy } from "../../messages";
 import type { RoomState } from "../../types";
 import { Confetti, Podium } from "../podium";
-import { RaceTrack } from "../race-track";
-import { RacerChip } from "../racer";
 import { StageBar } from "../stage";
 import { useCountdown } from "../use-countdown";
 import { useRoomPoll } from "../use-room-poll";
+import { ClassClock } from "./class-clock";
+import { StageTrack } from "./stage-track";
+import { StartCountdown } from "./start-countdown";
+import { StartingGrid } from "./starting-grid";
 
 const t = gameCopy.host;
 
@@ -51,6 +46,8 @@ export function HostScreen({
   joinHost,
   qr,
   settings,
+  types,
+  pace,
   initial,
   report,
 }: {
@@ -62,6 +59,9 @@ export function HostScreen({
   joinHost: string;
   qr: ReactNode;
   settings: string;
+  /** The bank's question types and pace: the class clock's only input. */
+  types: readonly QuestionType[];
+  pace: Pace;
   initial: RoomState;
   /** Server-rendered once the race is over. */
   report: ReactNode;
@@ -72,7 +72,9 @@ export function HostScreen({
     initial,
     enabled: initial.status !== "finished",
   });
-  const room = state ?? initial;
+  // Ending the race refreshes the page, which can beat the last poll and then
+  // stops polling: a finished page is the final word.
+  const room = initial.status === "finished" ? initial : (state ?? initial);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [confirmEnd, setConfirmEnd] = useState(false);
@@ -109,7 +111,9 @@ export function HostScreen({
 
   return (
     <div className="flex min-h-dvh flex-col">
-      {room.status === "finished" && <Confetti />}
+      {room.status === "finished" && room.players.length > 0 && (
+        <Confetti delayMs={4000} />
+      )}
       <StageBar title={title} className="border-lane border-b">
         {room.status !== "lobby" && (
           <span className="num hidden rounded-full bg-lane px-3 py-1 font-bold font-display sm:inline">
@@ -122,6 +126,7 @@ export function HostScreen({
             size="lg"
             disabled={pending || room.players.length === 0}
             onClick={() => run(() => startGameAction(roomId))}
+            className={cn(room.players.length > 0 && !pending && "gm-ready")}
           >
             <Play aria-hidden className="fill-current" />
             {pending ? t.starting : room.scheduledAt ? t.startNow : t.start}
@@ -145,93 +150,98 @@ export function HostScreen({
       )}
 
       {room.status === "lobby" && (
-        <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 py-6 sm:px-8 sm:py-10">
-          <section className="grid animate-rise items-center gap-6 rounded-2xl bg-lane p-6 sm:p-8 lg:grid-cols-[1fr_auto]">
-            <div className="min-w-0 space-y-4">
-              <p className="text-ink-muted text-lg sm:text-xl">
-                {t.joinAt}{" "}
-                <strong className="font-semibold text-ink-foreground">
-                  {joinHost}
-                </strong>
+        <main className="gm-lobby">
+          <section className="gm-ticket">
+            <p className="text-ink-muted text-lg sm:text-2xl">
+              {t.joinAt}{" "}
+              <strong className="whitespace-nowrap font-semibold text-ink-foreground">
+                {joinHost}
+              </strong>
+            </p>
+            <div>
+              <p className="text-ink-muted">{t.pinLabel}</p>
+              <p
+                data-pin={pin}
+                className="num gm-pin font-bold font-display text-accent"
+              >
+                {pin.slice(0, 3)}
+                <span className="ml-[0.18em]">{pin.slice(3)}</span>
               </p>
-              <div>
-                <p className="text-ink-muted">{t.pinLabel}</p>
-                <p
-                  data-pin={pin}
-                  className="num font-bold font-display text-7xl text-accent tracking-wider sm:text-8xl lg:text-9xl"
-                >
-                  {pin.slice(0, 3)}
-                  <span className="ml-[0.2em]">{pin.slice(3)}</span>
-                </p>
-              </div>
-              <CopyLink url={joinUrl} />
-              {room.scheduledAt && left !== null && (
-                <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <span className="inline-flex items-center gap-2 font-semibold text-lg">
-                    <AlarmClock aria-hidden className="size-5 text-accent" />
-                    {t.scheduledFor(formatDateTime(new Date(room.scheduledAt)))}
-                  </span>
-                  <span className="num font-bold font-display text-3xl text-accent tabular-nums">
-                    {t.startsIn} {formatClock(left)}
-                  </span>
-                </p>
-              )}
-              <p className="text-ink-muted text-sm">{settings}</p>
             </div>
-            <div className="mx-auto w-48 rounded-xl bg-ink-foreground p-3 text-ink sm:w-60 lg:w-72">
+            <div className="gm-qr rounded-xl bg-ink-foreground p-3 text-ink">
               {qr}
+            </div>
+            {room.scheduledAt && left !== null && (
+              <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className="inline-flex items-center gap-2 font-semibold text-lg">
+                  <AlarmClock aria-hidden className="size-5 text-accent" />
+                  {t.scheduledFor(formatDateTime(new Date(room.scheduledAt)))}
+                </span>
+                <span className="num font-bold font-display text-4xl text-accent tabular-nums">
+                  {t.startsIn} {formatClock(left)}
+                </span>
+              </p>
+            )}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <CopyLink url={joinUrl} />
+              <p className="min-w-0 flex-1 basis-40 text-ink-muted text-sm">
+                {settings}
+              </p>
             </div>
           </section>
 
-          <section aria-labelledby="host-players" className="space-y-4">
-            <h2
-              id="host-players"
-              className="flex items-center gap-2 font-display font-semibold text-xl"
-            >
-              <Users aria-hidden className="size-5" />
-              <span className="num">{t.playerCount(room.players.length)}</span>
-            </h2>
-            {room.players.length === 0 ? (
-              <p className="flex items-center gap-3 text-ink-muted text-lg">
+          <section
+            aria-labelledby="host-players"
+            className="flex min-h-0 min-w-0 flex-col gap-4"
+          >
+            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+              <h2
+                id="host-players"
+                className="font-bold font-display text-3xl sm:text-5xl"
+              >
                 <span
-                  aria-hidden
-                  className="size-2.5 animate-pulse rounded-full bg-accent"
-                />
-                {t.waiting}
-              </p>
-            ) : (
-              <ul className="flex flex-wrap gap-3">
-                {room.players.map((p) => (
-                  <li key={p.id} className="animate-pop">
-                    <button
-                      type="button"
-                      onClick={() => setRemoving(p)}
-                      aria-label={t.remove(p.name)}
-                      className="group flex items-center gap-2.5 rounded-full bg-lane py-1.5 pr-4 pl-1.5 text-lg transition-colors hover:bg-danger hover:text-danger-foreground"
-                    >
-                      <RacerChip racer={p.racer} color={p.color} size="md" />
-                      <span className="max-w-48 truncate font-semibold">
-                        {p.name}
-                      </span>
-                      <X
-                        aria-hidden
-                        className="size-4 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
-                      />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
+                  key={room.players.length}
+                  className="num inline-block animate-pop"
+                >
+                  {t.playerCount(room.players.length)}
+                </span>
+              </h2>
+              {room.players.length === 0 && (
+                <p className="flex items-center gap-3 text-ink-muted text-lg sm:text-xl">
+                  <span
+                    aria-hidden
+                    className="size-2.5 animate-pulse rounded-full bg-accent"
+                  />
+                  {t.waiting}
+                </p>
+              )}
+            </div>
+            <StartingGrid players={room.players} onRemove={setRemoving} />
           </section>
         </main>
       )}
 
       {room.status === "running" && (
-        <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 px-4 py-6 sm:px-8">
-          <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <main className="mx-auto flex w-full max-w-[120rem] flex-1 flex-col gap-3 px-4 py-4 sm:px-8">
+          {!survival && room.startedAt && (
+            <StartCountdown
+              startedAt={room.startedAt}
+              serverNow={room.serverNow}
+              players={room.players}
+            />
+          )}
+          <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
             <h1 className="font-bold font-display text-2xl">
               {survival ? t.zombieTrack : t.track}
             </h1>
+            {!survival && room.settings.sameQuestion && room.startedAt && (
+              <ClassClock
+                startedAt={room.startedAt}
+                serverNow={room.serverNow}
+                types={types}
+                pace={pace}
+              />
+            )}
             <output className="num text-ink-muted text-lg">
               {survival ? (
                 <span className="font-bold font-display text-2xl text-accent">
@@ -245,22 +255,25 @@ export function HostScreen({
               )}
             </output>
           </div>
-          <RaceTrack
+          <StageTrack
             players={room.players}
             questionCount={room.questionCount}
             waves={waves}
-            size="stage"
+            fill
             label={t.leaderboard}
           />
         </main>
       )}
 
       {room.status === "finished" && (
-        <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 px-4 py-8 sm:px-8">
-          <section aria-labelledby="host-podium" className="space-y-6">
+        <main className="mx-auto flex w-full max-w-[100rem] flex-1 flex-col gap-10 px-4 py-6 sm:px-8">
+          <section
+            aria-labelledby="host-podium"
+            className="flex min-h-[calc(100dvh-7.5rem)] flex-col justify-between gap-4"
+          >
             <h1
               id="host-podium"
-              className="text-center font-bold font-display text-3xl sm:text-4xl"
+              className="text-center font-bold font-display text-3xl sm:text-5xl"
             >
               {t.podium}
             </h1>
@@ -269,6 +282,7 @@ export function HostScreen({
                 players={room.players}
                 label={t.podium}
                 survival={survival}
+                stage
               />
             ) : (
               <p className="text-center text-ink-muted">{t.nobody}</p>
@@ -282,11 +296,10 @@ export function HostScreen({
               >
                 {t.leaderboard}
               </h2>
-              <RaceTrack
+              <StageTrack
                 players={room.players}
                 questionCount={room.questionCount}
                 waves={waves}
-                size="stage"
                 label={t.leaderboard}
               />
             </section>

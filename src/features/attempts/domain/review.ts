@@ -97,6 +97,36 @@ export function buildReview(
   });
 }
 
+export type ReviewPart = {
+  type: Question["type"];
+  items: { index: number; outcome: Outcome }[];
+  right: number;
+  earned: number;
+  max: number;
+};
+
+/** The review by question type, in the order the types first appear. */
+export function reviewParts(entries: readonly ReviewEntry[]): ReviewPart[] {
+  const parts = new Map<Question["type"], ReviewPart>();
+  for (const { question, index, outcome, earned, item } of entries) {
+    const { type } = question;
+    const part = parts.get(type) ?? {
+      type,
+      items: [],
+      right: 0,
+      earned: 0,
+      max: 0,
+    };
+    part.items.push({ index, outcome });
+    if (outcome === "correct") part.right++;
+    // Cents: a sum of decimal marks would drift.
+    part.earned = (toCents(part.earned) + toCents(earned)) / 100;
+    part.max = (toCents(part.max) + toCents(item.p)) / 100;
+    parts.set(type, part);
+  }
+  return [...parts.values()];
+}
+
 export type ReviewFilter = "all" | "wrong" | "right";
 
 /** "Sai" lists anything short of full marks, blanks included. */

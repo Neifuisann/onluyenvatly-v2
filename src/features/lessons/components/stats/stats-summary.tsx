@@ -1,12 +1,17 @@
-import { formatScore } from "@/lib/dates";
+import { cardClass } from "@/components/ui/card";
+import { formatScore } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import type { LessonStats } from "../../domain/stats";
 import { statsCopy as t } from "../../messages";
+import { chartCopy as c } from "./copy";
 
-function Tile({ label, value }: { label: string; value: string }) {
+function Figure({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex flex-col gap-1 rounded-lg border border-border/70 bg-surface p-5 shadow-card dark:border-border">
+    <div className="flex flex-col gap-1.5 bg-surface px-5 py-4 sm:px-6">
       <dt className="text-muted-foreground text-sm">{label}</dt>
-      <dd className="num font-semibold text-2xl tabular-nums">{value}</dd>
+      <dd className="font-semibold text-3xl leading-none tracking-tight">
+        {value}
+      </dd>
     </div>
   );
 }
@@ -15,65 +20,115 @@ function Tile({ label, value }: { label: string; value: string }) {
 export function StatsSummary({ stats }: { stats: LessonStats }) {
   const score = (x: number | null) => (x === null ? "–" : formatScore(x));
   return (
-    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-      <Tile label={t.attempts} value={String(stats.attempts)} />
-      <Tile label={t.students} value={String(stats.students)} />
-      <Tile label={t.average} value={score(stats.average)} />
-      <Tile label={t.median} value={score(stats.median)} />
+    <dl
+      className={cn(
+        cardClass,
+        // The gaps show the card's border colour as hairlines.
+        "grid grid-cols-2 gap-px overflow-hidden bg-border/70 sm:grid-cols-4 dark:bg-border",
+      )}
+    >
+      <Figure label={t.attempts} value={String(stats.attempts)} />
+      <Figure label={t.students} value={String(stats.students)} />
+      <Figure label={t.average} value={score(stats.average)} />
+      <Figure label={t.median} value={score(stats.median)} />
     </dl>
   );
 }
 
 /**
- * Score distribution as server-rendered CSS columns (no chart JS): the count
- * above each column is the text, the column only illustrates it.
+ * Score distribution as server-rendered CSS columns on a true 0–10 axis,
+ * with the average marked where it falls. The sentence in each item is the
+ * text; the column only draws it.
  */
 export function ScoreHistogram({
   distribution,
+  average,
 }: {
   distribution: readonly number[];
+  average: number | null;
 }) {
   const max = Math.max(1, ...distribution);
+  const at = average === null ? 0 : average * 10;
   return (
     <section
       aria-labelledby="histogram-heading"
-      className="flex flex-col gap-3 rounded-lg border border-border/70 bg-surface p-5 shadow-card dark:border-border"
+      className={cn(cardClass, "flex min-w-0 flex-col gap-4 p-5 sm:p-6")}
     >
-      <h2 id="histogram-heading" className="font-semibold">
-        {t.distribution}
-      </h2>
-      <ol className="grid grid-cols-10 items-end gap-1">
-        {distribution.map((n, i) => {
-          const last = i === distribution.length - 1;
-          const label = last ? `${i}–10` : `${i}–${i + 1}`;
-          return (
-            // biome-ignore lint/suspicious/noArrayIndexKey: fixed buckets 0–9
-            <li key={i} className="flex flex-col items-center gap-1">
-              <span className="sr-only">{t.bucket(i, last, n)}</span>
-              <span
-                aria-hidden
-                className="num text-muted-foreground text-xs tabular-nums"
+      <div className="space-y-1">
+        <h2 id="histogram-heading" className="heading-section">
+          {t.distribution}
+        </h2>
+        <p className="text-muted-foreground text-sm">{c.scoreAxis}</p>
+      </div>
+      <div className="relative mt-auto px-2 pt-7">
+        <ol className="flex border-input border-b">
+          {distribution.map((n, i) => {
+            const last = i === distribution.length - 1;
+            return (
+              <li
+                // biome-ignore lint/suspicious/noArrayIndexKey: fixed buckets 0–9
+                key={i}
+                title={t.bucket(i, last, n)}
+                className="flex h-44 flex-1 lg:h-60 flex-col items-center justify-end px-px transition-colors duration-100 hover:bg-muted/70"
               >
-                {n}
-              </span>
-              <div aria-hidden className="flex h-28 w-full items-end">
-                <div
-                  className="w-full rounded-t-sm bg-primary"
-                  style={{
-                    height: n ? `${Math.max(2, (n / max) * 100)}%` : "0",
-                  }}
-                />
-              </div>
-              <span
-                aria-hidden
-                className="w-full border-t pt-1 text-center text-[0.65rem] text-muted-foreground tabular-nums sm:text-xs"
-              >
-                {label}
-              </span>
-            </li>
-          );
-        })}
-      </ol>
+                <span className="sr-only">{t.bucket(i, last, n)}</span>
+                {n > 0 && (
+                  <>
+                    <span
+                      aria-hidden
+                      className="num pb-0.5 font-semibold text-xs"
+                    >
+                      {n}
+                    </span>
+                    <span
+                      aria-hidden
+                      className="teacher-grow w-full rounded-t-[4px] bg-primary"
+                      style={
+                        {
+                          // The count above takes the last 10 % of the height.
+                          height: `${(n / max) * 88}%`,
+                          "--i": i,
+                        } as React.CSSProperties
+                      }
+                    />
+                  </>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+        {average !== null && (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-2 top-0 h-51 lg:h-67"
+          >
+            <span
+              className="absolute top-6 bottom-0 border-muted-foreground border-l-[1.5px] border-dashed"
+              style={{ left: `${at}%` }}
+            />
+            <span
+              className="num absolute top-0 whitespace-nowrap font-semibold text-xs leading-6"
+              style={{ left: `${at}%`, translate: `${-at}% 0` }}
+            >
+              {c.mean(formatScore(average))}
+            </span>
+          </div>
+        )}
+        <div
+          aria-hidden
+          className="num relative mt-1.5 h-4 text-muted-foreground text-xs"
+        >
+          {[0, 2, 4, 6, 8, 10].map((s) => (
+            <span
+              key={s}
+              className="-translate-x-1/2 absolute"
+              style={{ left: `${s * 10}%` }}
+            >
+              {s}
+            </span>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }

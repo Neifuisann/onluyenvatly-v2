@@ -1,4 +1,5 @@
 import { catalog } from "@/content/ly-thuyet/catalog";
+import { LAB_IDS, labHref } from "@/features/labs/domain/topics";
 import { allTopics } from "@/features/materials/domain/materials";
 
 /**
@@ -8,8 +9,10 @@ import { allTopics } from "@/features/materials/domain/materials";
 export const PUBLIC_PATHS: readonly string[] = [
   "/",
   "/ly-thuyet",
+  "/thi-nghiem",
   "/gallery",
   "/privacy",
   "/terms",
+  ...LAB_IDS.map(labHref),
   ...allTopics(catalog).map((r) => r.href),
 ];

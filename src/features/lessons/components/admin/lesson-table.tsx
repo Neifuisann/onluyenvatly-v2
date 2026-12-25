@@ -11,6 +11,7 @@ import {
   GripVertical,
   PenLine,
   Share2,
+  Shuffle,
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
@@ -25,6 +26,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { cardClass } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
+import { mixerCopy } from "@/features/mixer/messages";
 import type { Result } from "@/lib/result";
 import { cn } from "@/lib/utils";
 import {
@@ -85,7 +87,8 @@ function DateCell({ value }: { value: string }) {
 /**
  * `/admin/lessons` table (S5-01, S5-07), one page at a time, Azota-style:
  * one column per fact (status, questions, attempts, dates) and arrows on the
- * sortable headers; on phones the facts fold under the title. In the manual
+ * sortable headers; the counts fold under the title until there is room for
+ * their columns, and on phones every fact does. In the manual
  * order (`order` given), reorder by dragging
  * the handle (mouse or touch, pointer events) within the page, or with ↑/↓
  * on the focused handle, which also crosses to the neighbouring page. Every
@@ -260,13 +263,13 @@ export function LessonTable({
               </th>
               <th
                 scope="col"
-                className="hidden px-3 py-2.5 text-right font-semibold lg:table-cell"
+                className="hidden px-3 py-2.5 text-right font-semibold min-[90rem]:table-cell"
               >
                 {t.columns.questions}
               </th>
               <th
                 scope="col"
-                className="hidden px-3 py-2.5 text-right font-semibold lg:table-cell"
+                className="hidden px-3 py-2.5 text-right font-semibold min-[90rem]:table-cell"
               >
                 {t.columns.attempts}
               </th>
@@ -349,7 +352,7 @@ export function LessonTable({
                               .join(" · ")}
                           </span>
                         )}
-                        <span className="num lg:hidden">
+                        <span className="num min-[90rem]:hidden">
                           {t.questions(row.questionCount)} ·{" "}
                           {t.attempts(row.attemptCount)}
                         </span>
@@ -368,10 +371,10 @@ export function LessonTable({
                     )}
                   </div>
                 </td>
-                <td className="num hidden px-3 py-3 text-right lg:table-cell">
+                <td className="num hidden px-3 py-3 text-right min-[90rem]:table-cell">
                   {row.questionCount}
                 </td>
-                <td className="num hidden px-3 py-3 text-right lg:table-cell">
+                <td className="num hidden px-3 py-3 text-right min-[90rem]:table-cell">
                   {row.attemptCount}
                 </td>
                 <td className="num hidden whitespace-nowrap px-3 py-3 xl:table-cell">
@@ -400,6 +403,18 @@ export function LessonTable({
                     >
                       <ChartColumn aria-hidden />
                     </Link>
+                    {row.questionCount > 0 && (
+                      // Phones reach it from the menu: three icons a row there.
+                      <Link
+                        href={`/admin/mix/${row.id}`}
+                        prefetch={false}
+                        aria-label={mixerCopy.linkFor(row.title)}
+                        title={mixerCopy.linkFor(row.title)}
+                        className={cn(iconButtonClass, "max-sm:hidden")}
+                      >
+                        <Shuffle aria-hidden />
+                      </Link>
+                    )}
                     <Link
                       href={editHref(row.id, row.hasPublished)}
                       prefetch={false}
@@ -509,8 +524,9 @@ export function LessonTable({
   );
 }
 
+/** 44 px for fingers; smaller for a mouse, which leaves the title its room. */
 const iconButtonClass =
-  "flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50 [&_svg]:size-[1.125rem]";
+  "flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors lg:pointer-fine:size-9 hover:bg-muted hover:text-foreground disabled:opacity-50 [&_svg]:size-[1.125rem]";
 
 function IconButton({
   label,

@@ -47,6 +47,14 @@ describe("renderMathText", () => {
     expect(html("$$v = \\omega A$$")).toContain("katex-display");
   });
 
+  it("keeps the punctuation after a short formula on its line", () => {
+    const out = html("Từ $V_1$. Đến $V_2$ (m).");
+    expect(out).toMatch(/whitespace-nowrap.*<\/span>\.<\/span> Đến /);
+    expect(out.match(/whitespace-nowrap/g)).toHaveLength(1);
+    const long = `$${"x+".repeat(30)}1$.`;
+    expect(html(long)).not.toContain("whitespace-nowrap");
+  });
+
   it("escapes HTML in text", () => {
     const out = html('<script>alert(1)</script><img src=x onerror="y">');
     expect(out).not.toContain("<script");

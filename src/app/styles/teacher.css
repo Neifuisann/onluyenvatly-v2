@@ -1,0 +1,205 @@
+/* Motion and drawing for the teacher screens; colours come from the tokens in globals.css. */
+@layer components {
+  /* ── Trộn đề: the threads, and the set of papers ── */
+  .teacher-weave {
+    opacity: 0.4;
+  }
+
+  .teacher-trace path {
+    stroke-dasharray: 100;
+    animation: teacher-draw 900ms var(--ease-out-soft) 200ms backwards;
+  }
+
+  @keyframes teacher-draw {
+    from {
+      stroke-dashoffset: 100;
+    }
+  }
+
+  .teacher-sheet {
+    transform-origin: 50% 160%;
+    transform: translateX(calc(-50% + var(--i) * 1.5px));
+    transition: transform 520ms var(--ease-out-soft) calc(var(--i) * 45ms);
+    animation: teacher-riffle 900ms ease-in-out calc(var(--i) * 90ms) infinite;
+  }
+
+  .teacher-fan[data-done] .teacher-sheet {
+    animation: none;
+    transform: translate(calc(-50% + var(--at) * 5.75rem), 0)
+      rotate(calc(var(--at) * 22deg));
+  }
+
+  .teacher-tick {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+
+  .teacher-fan[data-done] .teacher-tick {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 160ms ease-out 480ms,
+      transform 320ms var(--ease-out-soft) 480ms;
+  }
+
+  @keyframes teacher-riffle {
+    0%,
+    60%,
+    100% {
+      translate: 0 0;
+    }
+    30% {
+      translate: 0 -5px;
+    }
+  }
+
+  /* ── Thống kê ── */
+  /* Bars rise from their baseline, left to right, once. */
+  .teacher-grow {
+    transform-origin: 50% 100%;
+    animation: teacher-grow 420ms var(--ease-out-soft) calc(var(--i) * 18ms)
+      backwards;
+  }
+
+  @keyframes teacher-grow {
+    from {
+      transform: scaleY(0);
+    }
+  }
+
+  /* Left blank: a texture, so it is told from "wrong" without colour. */
+  .teacher-hatch {
+    background: repeating-linear-gradient(
+      135deg,
+      var(--muted-foreground) 0 1.5px,
+      transparent 1.5px 4px
+    );
+  }
+
+  /* The card a chart column led to. */
+  .teacher-question:target {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 1px var(--primary);
+  }
+
+  /* The table's crosshair: the row is lit by the row, the column by this. */
+  .teacher-matrix tbody tr:hover > td {
+    background: color-mix(in oklab, var(--muted) 60%, transparent);
+  }
+
+  @media (hover: hover) {
+    .teacher-cross {
+      position: relative;
+    }
+
+    .teacher-cross:hover::after {
+      content: "";
+      position: absolute;
+      inset: -200vh 0;
+      background: color-mix(in oklab, var(--foreground) 5%, transparent);
+      pointer-events: none;
+    }
+  }
+}
+
+/*: the shell's responsive utilities sit in a later layer. */
+@media print {
+  body:has(.teacher-report) {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    background: none;
+
+    aside,
+    header:has(nav),
+    form {
+      display: none;
+    }
+
+    div:has(> main),
+    div:has(> div > main) {
+      padding: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
+    }
+
+    main {
+      padding: 0;
+    }
+
+    /* Everything folded away is printed too. */
+    main details::details-content {
+      content-visibility: visible;
+      block-size: auto;
+    }
+
+    .teacher-question,
+    section[aria-labelledby="difficulty-heading"],
+    section[aria-labelledby="histogram-heading"] {
+      break-inside: avoid;
+      box-shadow: none;
+    }
+
+    .teacher-question {
+      zoom: 0.75;
+    }
+
+    section[aria-labelledby="difficulty-heading"] a {
+      min-width: 0;
+    }
+
+    /* Every question across one landscape page. */
+    .teacher-matrix {
+      page: teacher-wide;
+      max-height: none;
+      overflow: visible;
+      box-shadow: none;
+      font-size: 0.5625rem;
+    }
+
+    .teacher-matrix table {
+      font-size: inherit;
+    }
+
+    .teacher-matrix :is(th, td) {
+      position: static;
+      padding: 1px;
+    }
+
+    .teacher-matrix thead th {
+      white-space: normal;
+    }
+
+    .teacher-matrix tbody th {
+      min-width: 0;
+      white-space: nowrap;
+    }
+
+    .teacher-matrix [role="img"],
+    .teacher-matrix thead span span {
+      width: 0.9rem;
+      min-width: 0;
+      height: 0.9rem;
+      padding: 0;
+      font-size: 0.5rem;
+    }
+
+    .teacher-matrix [role="img"].num {
+      width: fit-content;
+      min-width: 0.9rem;
+      padding: 0 2px;
+    }
+
+    .teacher-matrix tfoot td > span {
+      min-width: 0;
+    }
+
+    .teacher-matrix tr {
+      break-inside: avoid;
+    }
+  }
+}
+
+@page teacher-wide {
+  size: A4 landscape;
+}

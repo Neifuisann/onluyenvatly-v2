@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
  */
 export function PublicHeader() {
   return (
-    <header className="sticky top-0 z-30 border-border/60 border-b bg-background/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-border/60 border-b bg-background/95 backdrop-blur-xl">
       <a
         href="#main"
         className="sr-only z-50 rounded-full bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
@@ -28,16 +28,22 @@ export function PublicHeader() {
           aria-label={shellCopy.mainNav}
           className="ml-auto flex items-center gap-1"
         >
-          <Link
-            href="/ly-thuyet"
-            prefetch={false}
-            className={cn(
-              buttonVariants({ variant: "ghost", size: "sm" }),
-              "hidden sm:inline-flex",
-            )}
-          >
-            {shellCopy.theory}
-          </Link>
+          {[
+            { href: "/ly-thuyet", label: shellCopy.theory },
+            { href: "/thi-nghiem", label: shellCopy.labs },
+          ].map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              prefetch={false}
+              className={cn(
+                buttonVariants({ variant: "ghost", size: "sm" }),
+                "hidden sm:inline-flex",
+              )}
+            >
+              {l.label}
+            </Link>
+          ))}
           {/* The cookie read is a dynamic hole: the rest stays static. */}
           <Suspense fallback={null}>
             <AccountLinks />

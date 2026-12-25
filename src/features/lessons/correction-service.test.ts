@@ -272,6 +272,27 @@ describe("correctLesson (B-10)", () => {
     });
   });
 
+  it("saves a worked solution without touching any attempt (B-16)", async () => {
+    const { id } = await addLesson();
+    const student = await addUser();
+    const taken = await take(student, id, PERFECT, 0);
+    const before = await attempt(taken);
+    const r = await correctLesson(admin, id, [
+      { kind: "explanation", questionId: "q_mcq", explanation: "Vì $a$." },
+    ]);
+    expect(r).toMatchObject({
+      ok: true,
+      data: { changed: 1, regraded: 0, rated: false },
+    });
+    expect(await attempt(taken)).toEqual(before);
+    const [version] = await tdb
+      .select({ q: lessonVersions.questions, text: lessonVersions.sourceText })
+      .from(lessonVersions)
+      .where(eq(lessonVersions.lessonId, id));
+    expect((version?.q as Question[])[0]?.explanation).toBe("Vì $a$.");
+    expect(version?.text).toContain("Giải thích: Vì $a$.");
+  });
+
   it("refuses while a draft exists, and a change of shape", async () => {
     const { id } = await addLesson();
     const [draft] = await tdb

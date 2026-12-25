@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { Input } from "@/components/ui/input";
-import { authCopy } from "@/lib/messages";
+import { fieldCopy } from "@/lib/field-copy";
 
 /** Password input with a "show password" checkbox (helps on phones). */
 export function PasswordInput(
@@ -24,7 +24,7 @@ export function PasswordInput(
           checked={visible}
           onChange={(e) => setVisible(e.target.checked)}
         />
-        {authCopy.showPassword}
+        {fieldCopy.showPassword}
       </label>
     </>
   );

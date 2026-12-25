@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import {
   MobileNav,
   type NavBadges,
+  type NavStripComponent,
   type ShellVariant,
   SidebarNav,
 } from "./nav";
@@ -23,6 +24,7 @@ export function AppShell({
   variant,
   announcement,
   badges,
+  navStrip,
   children,
 }: {
   user: ShellUser;
@@ -30,6 +32,8 @@ export function AppShell({
   announcement?: string | null;
   /** Counts next to nav items, keyed by `href`. */
   badges?: NavBadges | undefined;
+  /** The admin's phone menu (`NavStrip`). */
+  navStrip?: NavStripComponent;
   children: React.ReactNode;
 }) {
   const home = variant === "admin" ? "/admin" : "/dashboard";
@@ -79,10 +83,10 @@ export function AppShell({
               <UserMenu user={user} variant={variant} compact />
             </div>
           </div>
-          {variant === "admin" && (
+          {navStrip && (
             <nav aria-label={navLabel}>
               <MobileNav
-                variant="admin"
+                strip={navStrip}
                 isAdmin={user.role === "admin"}
                 badges={badges}
               />
@@ -107,7 +111,7 @@ export function AppShell({
             tabIndex={-1}
             className={cn(
               "flex-1 px-4 pt-5 pb-8 outline-none sm:px-6 lg:px-10 lg:pt-8 lg:pb-10",
-              variant === "student" && "pb-32 lg:pb-10",
+              variant === "student" && "st-pages pb-32 lg:pb-10",
             )}
           >
             {children}
@@ -120,7 +124,7 @@ export function AppShell({
           aria-label={navLabel}
           className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto max-w-md lg:hidden"
         >
-          <MobileNav variant="student" isAdmin={false} />
+          <MobileNav />
         </nav>
       )}
     </div>

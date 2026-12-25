@@ -13,8 +13,8 @@ import {
 import type { Racer } from "../domain/rules";
 
 /*
- * Game components on phones use `clsx`, not `cn`: tailwind-merge alone is
- * 8 KB of the 150 KB student budget (S9-02). Conflicting classes are chosen
+ * Game components on phones use `clsx`, not `cn`: the class merger is 2 KB
+ * of the 150 KB student budget (S9-02). Conflicting classes are chosen
  * with props and ternaries instead of overrides.
  */
 
@@ -42,6 +42,8 @@ export const RACER_BG = [
 ] as const;
 
 const SIZES = {
+  /** Follows the lane's type size on the projector. */
+  em: "size-[1.75em] [&>svg]:size-[1em]",
   sm: "size-7 [&>svg]:size-4",
   md: "size-10 [&>svg]:size-5",
   lg: "size-16 [&>svg]:size-8",

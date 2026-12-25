@@ -3,7 +3,7 @@
 import { Play } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { startCopy as t } from "../messages";
+import { startCopy as t } from "../start-copy";
 import { useOpenRunner } from "./use-open-runner";
 
 /** How the lesson is taken: a test, a game (B-11) or a video lesson. */

@@ -1,4 +1,10 @@
-import { ChartColumn, FilePenLine, Settings, Users } from "lucide-react";
+import {
+  ChartColumn,
+  FilePenLine,
+  Settings,
+  Shuffle,
+  Users,
+} from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -15,6 +21,7 @@ import {
   LessonConfigSchema,
   QuestionsSchema,
 } from "@/features/lessons/schema";
+import { mixerCopy } from "@/features/mixer/messages";
 
 export const metadata: Metadata = { title: t.metaTitle };
 
@@ -62,6 +69,14 @@ export default async function LessonQuestionsPage({
             >
               <ChartColumn aria-hidden />
               {t.stats}
+            </Link>
+            <Link
+              href={`/admin/mix/${lesson.id}`}
+              prefetch={false}
+              className={action}
+            >
+              <Shuffle aria-hidden />
+              {mixerCopy.link}
             </Link>
             <Link href={editHref} prefetch={false} className={action}>
               <FilePenLine aria-hidden />

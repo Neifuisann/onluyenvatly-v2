@@ -1,10 +1,28 @@
 import "server-only";
-import { and, asc, desc, eq, gte, lt, type SQL, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gte,
+  isNull,
+  lt,
+  type SQL,
+  sql,
+} from "drizzle-orm";
 import { db } from "@/db/client";
-import { attempts, lessons, users } from "@/db/schema";
+import {
+  attempts,
+  classes,
+  classLessons,
+  classMembers,
+  lessons,
+  users,
+} from "@/db/schema";
 import { type Owner, ownedBy } from "@/features/lessons/ownership";
 import type { ResultCsvRow } from "./domain/csv";
 import type { LessonStudent } from "./domain/lesson-results";
+import type { AssignedStudent } from "./domain/missing";
 import {
   EXPORT_LIMIT,
   nameTerms,
@@ -186,6 +204,43 @@ export async function getLessonStudents(
     )
     .groupBy(attempts.userId, users.fullName, users.className, users.grade)
     .limit(LESSON_STUDENTS_LIMIT);
+}
+
+/**
+ * Every active student of the open classes that have the lesson, and whether
+ * they submitted it: "Chưa nộp" on the results page (B-16). A lesson is only
+ * ever given to its owner's classes; call after the owner check. One read
+ * through `class_lessons_lesson_idx` and `attempts_lesson_submitted_idx`.
+ */
+export async function getAssignedStudents(
+  lessonId: number,
+): Promise<AssignedStudent[]> {
+  const tried = (status: "submitted" | "in_progress") =>
+    sql<boolean>`exists (select 1 from ${attempts} a where a.lesson_id = ${lessonId} and a.user_id = ${users.id} and a.status = ${status})`;
+  return db
+    .select({
+      classId: classes.id,
+      className: classes.name,
+      userId: users.id,
+      fullName: users.fullName,
+      submitted: tried("submitted"),
+      started: tried("in_progress"),
+    })
+    .from(classLessons)
+    .innerJoin(classes, eq(classes.id, classLessons.classId))
+    .innerJoin(classMembers, eq(classMembers.classId, classes.id))
+    .innerJoin(users, eq(users.id, classMembers.userId))
+    .where(
+      and(
+        eq(classLessons.lessonId, lessonId),
+        isNull(classes.archivedAt),
+        eq(classMembers.status, "active"),
+        eq(users.status, "active"),
+        eq(users.role, "student"),
+      ),
+    )
+    .orderBy(asc(classes.name), asc(classes.id))
+    .limit(LESSON_STUDENTS_LIMIT * 2);
 }
 
 export type LessonStudentAttempt = {

@@ -18,6 +18,19 @@ export const materialsCopy = {
     "Tóm tắt lý thuyết, công thức và ví dụ có lời giải cho chương trình Vật lý 10, 11 và 12. Đọc tự do, không cần tài khoản.",
   gradeNav: "Chọn lớp",
   topicCount: (n: number) => `${n} bài`,
+  gradeCount: (chapters: number, topics: number) =>
+    `${chapters} chương · ${topics} bài`,
+  /** What the grade's map is a drawing of. */
+  mapCaption: {
+    10: "Quỹ đạo vật ném xiên: hai chương cạnh nhau cách nhau cùng một khoảng thời gian.",
+    11: "Sóng hình sin: hai chương cạnh nhau cách nửa bước sóng nên dao động ngược pha.",
+    12: "Đường phân rã: qua mỗi chương là một chu kì bán rã, lượng còn lại giảm một nửa.",
+  },
+  mapNav: (g: number) => `Các chương lớp ${g}`,
+  labLegend: "Bài có thí nghiệm để tự làm",
+  contents: "Mục lục",
+  position: (i: number, n: number, chapter: string) =>
+    `${chapter} · Bài ${i}/${n}`,
   chapterLinks: "Tài liệu tham khảo",
   searchLabel: "Tìm bài lý thuyết",
   searchPlaceholder: "Ví dụ: con lắc đơn, dao dong…",
@@ -34,4 +47,5 @@ export const materialsCopy = {
   practiceBody:
     "Làm bài tập theo chương để nhớ lâu hơn và biết mình còn sai ở đâu.",
   practiceCta: "Luyện đề",
+  studyTitle: "Lý thuyết của bài này",
 } as const;

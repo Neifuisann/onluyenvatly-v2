@@ -1,7 +1,9 @@
 import {
   BookOpen,
+  BookOpenText,
   ClipboardList,
   Flag,
+  FlaskConical,
   House,
   LayoutDashboard,
   type LucideIcon,
@@ -10,10 +12,12 @@ import {
   School,
   ScrollText,
   Settings,
+  Shuffle,
   Trophy,
   User,
   Users,
 } from "lucide-react";
+import type { ComponentType, ReactNode } from "react";
 import { shellCopy } from "@/lib/messages";
 import { cn } from "@/lib/utils";
 import { NavLink } from "./nav-link";
@@ -25,8 +29,12 @@ type NavItem = {
   label: string;
   icon: LucideIcon;
   exact?: boolean;
+  /** Pages elsewhere that belong to it: a lesson is opened from its class. */
+  also?: string;
   /** Platform pages: admins only, hidden from teachers (B-03). */
   adminOnly?: boolean;
+  /** Sidebar only: the phone's tab bar has room for five. */
+  sidebarOnly?: boolean;
 };
 
 const s = shellCopy.studentNav;
@@ -36,15 +44,28 @@ const a = shellCopy.adminNavItems;
 export const NAV: Record<ShellVariant, NavItem[]> = {
   student: [
     { href: "/dashboard", label: s.dashboard, icon: House },
-    { href: "/classes", label: s.lessons, icon: School },
+    { href: "/classes", label: s.lessons, icon: School, also: "/lessons/" },
     { href: "/review", label: s.review, icon: Repeat },
     { href: "/leaderboard", label: s.leaderboard, icon: Trophy },
     { href: "/profile", label: s.profile, icon: User },
+    {
+      href: "/ly-thuyet",
+      label: shellCopy.theory,
+      icon: BookOpenText,
+      sidebarOnly: true,
+    },
+    {
+      href: "/thi-nghiem",
+      label: shellCopy.labs,
+      icon: FlaskConical,
+      sidebarOnly: true,
+    },
   ],
   admin: [
     { href: "/admin", label: a.overview, icon: LayoutDashboard, exact: true },
     { href: "/admin/classes", label: a.classes, icon: School },
     { href: "/admin/lessons", label: a.lessons, icon: BookOpen },
+    { href: "/admin/mix", label: a.mix, icon: Shuffle },
     { href: "/admin/students", label: a.students, icon: Users },
     { href: "/admin/results", label: a.results, icon: ClipboardList },
     { href: "/admin/games", label: a.games, icon: Flag },
@@ -68,6 +89,9 @@ export const NAV: Record<ShellVariant, NavItem[]> = {
 function navItems(variant: ShellVariant, isAdmin: boolean): NavItem[] {
   return NAV[variant].filter((item) => isAdmin || !item.adminOnly);
 }
+
+/** Passed in by the admin layout, so its script is not sent to students. */
+export type NavStripComponent = ComponentType<{ children: ReactNode }>;
 
 /** Counts shown next to nav items, keyed by `href` (only zero-free ones). */
 export type NavBadges = Readonly<Record<string, number>>;
@@ -111,6 +135,7 @@ export function SidebarNav({
             <NavLink
               href={item.href}
               exact={item.exact}
+              also={item.also}
               label={itemLabel(item, badges?.[item.href])}
               className={cn(
                 "group flex min-h-11 items-center gap-3 rounded-md px-3 font-medium text-[0.9375rem] transition-[background-color,color,box-shadow] duration-150",
@@ -138,17 +163,18 @@ export function SidebarNav({
  * for admins.
  */
 export function MobileNav({
-  variant,
-  isAdmin,
+  isAdmin = false,
   badges,
+  strip: Strip,
 }: {
-  variant: ShellVariant;
-  isAdmin: boolean;
+  isAdmin?: boolean;
   badges?: NavBadges | undefined;
+  /** The admin's scrolling list; without it, the student tab bar. */
+  strip?: NavStripComponent | undefined;
 }) {
-  if (variant === "admin") {
+  if (Strip) {
     return (
-      <ul className="flex gap-1 overflow-x-auto px-2 pb-2 [scrollbar-width:none]">
+      <Strip>
         {navItems("admin", isAdmin).map((item) => {
           return (
             <li key={item.href} className="shrink-0">
@@ -169,33 +195,36 @@ export function MobileNav({
             </li>
           );
         })}
-      </ul>
+      </Strip>
     );
   }
   return (
     <ul className="grid grid-cols-5 rounded-[1.75rem] border border-border/70 bg-surface/95 p-1.5 shadow-raised backdrop-blur-xl dark:border-border">
-      {NAV.student.map((item) => {
-        return (
-          <li key={item.href}>
-            <NavLink
-              href={item.href}
-              label={itemLabel(item, badges?.[item.href])}
-              className={cn(
-                "flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[1.375rem] text-[0.6875rem] transition-colors duration-150",
-                "text-muted-foreground active:bg-muted",
-              )}
-              selectedClassName="group flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[1.375rem] bg-primary-soft font-semibold text-[0.6875rem] text-foreground transition-colors duration-150"
-            >
-              <item.icon
-                aria-hidden
-                className="size-[1.375rem] group-aria-[current=page]:text-primary group-aria-[current=page]:[stroke-width:2.25]"
-                strokeWidth={1.75}
-              />
-              {item.label}
-            </NavLink>
-          </li>
-        );
-      })}
+      {NAV.student
+        .filter((item) => !item.sidebarOnly)
+        .map((item) => {
+          return (
+            <li key={item.href}>
+              <NavLink
+                href={item.href}
+                also={item.also}
+                label={itemLabel(item, badges?.[item.href])}
+                className={cn(
+                  "flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[1.375rem] text-[0.6875rem] transition-colors duration-150",
+                  "text-muted-foreground active:bg-muted",
+                )}
+                selectedClassName="group flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[1.375rem] bg-primary-soft font-semibold text-[0.6875rem] text-foreground transition-colors duration-150"
+              >
+                <item.icon
+                  aria-hidden
+                  className="size-[1.375rem] group-aria-[current=page]:text-primary group-aria-[current=page]:[stroke-width:2.25]"
+                  strokeWidth={1.75}
+                />
+                {item.label}
+              </NavLink>
+            </li>
+          );
+        })}
     </ul>
   );
 }

@@ -13,6 +13,18 @@ export type RenderMath = (
   key: string,
 ) => React.ReactNode;
 
+/** Formulas longer than this may need to wrap on a 360 px screen. */
+const SHORT_TEX = 40;
+
+/**
+ * The punctuation after a short formula. Browsers may break a line between
+ * the two, leaving a full stop alone at the start of the next line.
+ */
+function closing(n: Inline | undefined, next: Inline | undefined): string {
+  if (n?.t !== "math" || n.display || n.tex.length > SHORT_TEX) return "";
+  return next?.t === "text" ? (/^[.,;:!?)\]%]+/.exec(next.v)?.[0] ?? "") : "";
+}
+
 function renderInline(
   nodes: Inline[],
   keyPrefix: string,
@@ -22,15 +34,23 @@ function renderInline(
     const key = `${keyPrefix}${i}`;
     switch (n.t) {
       case "text":
-        return n.v;
+        return n.v.slice(closing(nodes[i - 1], n).length);
       case "br":
         return <br key={key} />;
       case "strong":
         return <strong key={key}>{renderInline(n.c, `${key}.`, math)}</strong>;
       case "em":
         return <em key={key}>{renderInline(n.c, `${key}.`, math)}</em>;
-      case "math":
-        return math(n.tex, n.display, key);
+      case "math": {
+        const end = closing(n, nodes[i + 1]);
+        if (!end) return math(n.tex, n.display, key);
+        return (
+          <span key={key} className="whitespace-nowrap">
+            {math(n.tex, n.display, `${key}m`)}
+            {end}
+          </span>
+        );
+      }
       case "image": {
         const src = mediaUrl(n.path);
         if (!src)

@@ -7,7 +7,7 @@ import { gameCopy } from "../../messages";
 import type { RoomState } from "../../types";
 import { Confetti, Podium } from "../podium";
 import { RaceTrack } from "../race-track";
-import { RacerChip } from "../racer";
+import { RacerArt } from "../racer-art";
 import { StageBar, StageMessage } from "../stage";
 import { useRoomPoll } from "../use-room-poll";
 
@@ -51,7 +51,7 @@ export function Finish({
 
   return (
     <div className="flex min-h-dvh flex-col">
-      {over && <Confetti />}
+      {over && <Confetti delayMs={1400} />}
       <StageBar title={title} />
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-4 pt-2 pb-12">
         <section className="flex animate-pop flex-col items-center gap-2 text-center">
@@ -62,7 +62,10 @@ export function Finish({
               {knockedOut ? (
                 <HeartCrack aria-hidden className="size-10 text-danger" />
               ) : (
-                <Flag aria-hidden className="size-10 fill-accent text-accent" />
+                <Flag
+                  aria-hidden
+                  className="gm-slam size-14 fill-accent text-accent"
+                />
               )}
               <h1 className="font-bold font-display text-4xl">
                 {survival
@@ -107,9 +110,13 @@ export function Finish({
             aria-label={t.you}
             className="flex items-center gap-4 rounded-xl bg-lane p-4"
           >
-            <RacerChip racer={me.racer} color={me.color} size="lg" />
+            <RacerArt
+              racer={me.racer}
+              color={me.color}
+              className="w-24 shrink-0"
+            />
             <div className="min-w-0 flex-1">
-              <p className="num font-bold font-display text-2xl text-accent">
+              <p className="num font-bold font-display text-4xl text-accent">
                 {t.finalRank(me.rank)}
                 <span className="font-normal text-base text-ink-muted">
                   {" "}

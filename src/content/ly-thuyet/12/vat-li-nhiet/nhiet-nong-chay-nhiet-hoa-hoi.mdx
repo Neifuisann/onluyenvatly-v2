@@ -1,0 +1,124 @@
+{/* Written for the 2018 programme (B-17); to be reviewed by the teacher. */}
+
+Khi nước đá đang tan hoặc nước đang sôi, vật vẫn nhận nhiệt nhưng nhiệt độ không đổi. Nhiệt lượng ấy tính theo khối lượng chất đã chuyển thể.
+
+## 1. Nhiệt nóng chảy riêng
+
+Nhiệt lượng cần để làm nóng chảy hoàn toàn khối lượng $m$ của một chất ở nhiệt độ nóng chảy:
+
+<Formula>
+
+$$
+Q = \lambda m
+$$
+
+</Formula>
+
+<Callout kind="definition">
+
+**Nhiệt nóng chảy riêng** $\lambda$ (J/kg) là nhiệt lượng cần để làm 1 kg chất đó nóng chảy hoàn toàn ở nhiệt độ nóng chảy mà không làm thay đổi nhiệt độ.
+
+</Callout>
+
+Với nước đá: $\lambda \approx 3{,}34\cdot10^5$ J/kg. Khi đông đặc, chất tỏa ra đúng nhiệt lượng này.
+
+## 2. Nhiệt hóa hơi riêng
+
+Nhiệt lượng cần để làm hóa hơi hoàn toàn khối lượng $m$ chất lỏng ở nhiệt độ xác định:
+
+<Formula>
+
+$$
+Q = Lm
+$$
+
+</Formula>
+
+<Callout kind="definition">
+
+**Nhiệt hóa hơi riêng** $L$ (J/kg) là nhiệt lượng cần để làm 1 kg chất lỏng hóa hơi hoàn toàn ở nhiệt độ xác định. Với nước ở 100 °C: $L \approx 2{,}26\cdot10^6$ J/kg.
+
+</Callout>
+
+Khi ngưng tụ, hơi tỏa ra đúng nhiệt lượng này. Vì thế bỏng hơi nước ở 100 °C nặng hơn bỏng nước ở 100 °C.
+
+## 3. Bài toán nhiều giai đoạn
+
+Chia quá trình thành từng đoạn rồi cộng nhiệt lượng:
+
+- Đoạn **đổi nhiệt độ:** $Q = mc\,\Delta T$, với $c$ của thể tương ứng.
+- Đoạn **chuyển thể:** $Q = \lambda m$ hoặc $Q = Lm$.
+
+<Callout kind="example">
+
+#### Ví dụ 1
+
+Tính nhiệt lượng để biến 0,5 kg nước đá ở −20 °C thành hơi hoàn toàn ở 100 °C. Cho nhiệt dung riêng của nước đá 2 100 J/kg.K, của nước 4 200 J/kg.K, $\lambda = 3{,}34\cdot10^5$ J/kg, $L = 2{,}26\cdot10^6$ J/kg.
+
+**Giải:**
+
+- Nước đá từ −20 °C lên 0 °C: $Q_1 = 0{,}5\cdot2100\cdot20 = 21\,000$ J
+- Nước đá tan ở 0 °C: $Q_2 = 0{,}5\cdot3{,}34\cdot10^5 = 167\,000$ J
+- Nước từ 0 °C lên 100 °C: $Q_3 = 0{,}5\cdot4200\cdot100 = 210\,000$ J
+- Nước hóa hơi ở 100 °C: $Q_4 = 0{,}5\cdot2{,}26\cdot10^6 = 1\,130\,000$ J
+
+$$
+Q = Q_1 + Q_2 + Q_3 + Q_4 = 1\,528\,000\ \text{J} \approx 1{,}53\ \text{MJ}
+$$
+
+Riêng giai đoạn hóa hơi đã chiếm khoảng 74%.
+
+</Callout>
+
+<Callout kind="example">
+
+#### Ví dụ 2: nước đá có tan hết không?
+
+Thả 0,1 kg nước đá ở 0 °C vào 0,4 kg nước ở 30 °C. Bỏ qua trao đổi nhiệt với bên ngoài. Tìm nhiệt độ cuối.
+
+**Giải:** Kiểm tra trước: để tan hết, nước đá cần $0{,}1\cdot3{,}34\cdot10^5 = 33\,400$ J. Nước nguội xuống 0 °C tỏa tối đa $0{,}4\cdot4200\cdot30 = 50\,400$ J. Vì $50\,400 > 33\,400$ nên nước đá tan hết. Khi đó
+
+$$
+0{,}4\cdot4200\,(30 - t) = 33400 + 0{,}1\cdot4200\,t
+$$
+
+$$
+50400 - 1680t = 33400 + 420t \Rightarrow t \approx 8{,}1\ ^\circ\text{C}
+$$
+
+</Callout>
+
+## 4. Đo nhiệt nóng chảy riêng và nhiệt hóa hơi riêng
+
+Dùng dây nung công suất $P$ trong thời gian $\tau$, cân khối lượng $m$ nước đá đã tan (hoặc nước đã hóa hơi) ở nhiệt độ chuyển thể:
+
+<Formula>
+
+$$
+\lambda = \frac{P\,\tau}{m}
+$$
+
+$$
+L = \frac{P\,\tau}{m}
+$$
+
+</Formula>
+
+<Callout kind="warning">
+
+### Những điều cần nhớ:
+
+- Đang chuyển thể: dùng $\lambda m$ hoặc $Lm$, **không** dùng $mc\,\Delta T$.
+- Bài trộn nước đá với nước: luôn kiểm tra nước đá có tan hết không trước khi lập phương trình.
+- Đông đặc và ngưng tụ là hai quá trình **tỏa** nhiệt.
+
+</Callout>
+
+<Callout kind="related">
+
+### Bài viết liên quan:
+
+- [Cấu trúc của chất và sự chuyển thể](/ly-thuyet/12/vat-li-nhiet/cau-truc-chat-su-chuyen-the)
+- [Nhiệt dung riêng](/ly-thuyet/12/vat-li-nhiet/nhiet-dung-rieng)
+
+</Callout>

@@ -2,14 +2,13 @@
 
 import { useRef, useState, useTransition } from "react";
 import { FormField, fieldA11y } from "@/components/form-field";
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
 import { useFocusError } from "@/features/auth/components/use-focus-error";
-import { authCopy } from "@/lib/messages";
+import { fieldCopy } from "@/lib/field-copy";
 import type { Result } from "@/lib/result";
 import { updateMyProfile } from "../actions";
-import { accountCopy as t } from "../messages";
+import { accountFormCopy as t } from "../form-copy";
 
 export type ProfileDefaults = {
   fullName: string;
@@ -41,11 +40,16 @@ export function ProfileForm({ defaults }: { defaults: ProfileDefaults }) {
       }}
     >
       {failed && !failed.fieldErrors && (
-        <Alert variant="danger" tabIndex={-1} data-form-error>
+        <p
+          role="alert"
+          tabIndex={-1}
+          data-form-error
+          className="rounded-md bg-danger-soft p-3.5 text-danger-text text-sm"
+        >
           {failed.message}
-        </Alert>
+        </p>
       )}
-      <FormField id="fullName" label={authCopy.fullName} error={fe.fullName}>
+      <FormField id="fullName" label={fieldCopy.fullName} error={fe.fullName}>
         <Input
           {...fieldA11y("fullName", fe.fullName)}
           name="fullName"
@@ -56,7 +60,7 @@ export function ProfileForm({ defaults }: { defaults: ProfileDefaults }) {
       </FormField>
       <FormField
         id="dateOfBirth"
-        label={authCopy.dateOfBirth}
+        label={fieldCopy.dateOfBirth}
         error={fe.dateOfBirth}
       >
         <Input
@@ -69,13 +73,13 @@ export function ProfileForm({ defaults }: { defaults: ProfileDefaults }) {
         />
       </FormField>
       <div className="grid grid-cols-2 gap-3">
-        <FormField id="grade" label={authCopy.grade} error={fe.grade}>
+        <FormField id="grade" label={fieldCopy.grade} error={fe.grade}>
           <Select
             {...fieldA11y("grade", fe.grade)}
             name="grade"
             defaultValue={defaults.grade}
           >
-            <option value="">{authCopy.gradeNone}</option>
+            <option value="">{fieldCopy.gradeNone}</option>
             <option value="10">10</option>
             <option value="11">11</option>
             <option value="12">12</option>
@@ -83,12 +87,12 @@ export function ProfileForm({ defaults }: { defaults: ProfileDefaults }) {
         </FormField>
         <FormField
           id="className"
-          label={authCopy.className}
-          hint={authCopy.classNameHint}
+          label={fieldCopy.className}
+          hint={fieldCopy.classNameHint}
           error={fe.className}
         >
           <Input
-            {...fieldA11y("className", fe.className, authCopy.classNameHint)}
+            {...fieldA11y("className", fe.className, fieldCopy.classNameHint)}
             name="className"
             autoCapitalize="characters"
             placeholder="12A1"

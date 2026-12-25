@@ -11,6 +11,7 @@ import {
 } from "@/db/schema";
 import type { Role } from "@/features/auth/core/login-policy";
 import type { Owner } from "@/features/lessons/ownership";
+import { byGivenName } from "@/lib/names";
 
 /** The classes `owner` may manage: their own; every class for an admin. */
 const managedBy = (owner: Owner) =>
@@ -123,13 +124,13 @@ export type ClassMemberRow = {
 };
 
 /**
- * A class's students and requests in accent-free name order. Call after the
- * owner check.
+ * A class's students and requests in class-register order (by given name).
+ * Call after the owner check.
  */
 export async function getClassMembers(
   classId: number,
 ): Promise<ClassMemberRow[]> {
-  return db
+  const rows = await db
     .select({
       userId: users.id,
       fullName: users.fullName,
@@ -143,7 +144,8 @@ export async function getClassMembers(
     .from(classMembers)
     .innerJoin(users, eq(users.id, classMembers.userId))
     .where(eq(classMembers.classId, classId))
-    .orderBy(sql`lower(immutable_unaccent(${users.fullName}))`, asc(users.id));
+    .orderBy(asc(users.id));
+  return rows.sort((a, b) => byGivenName(a.fullName, b.fullName));
 }
 
 /** The ids of the lessons given to a class. Call after the owner check. */

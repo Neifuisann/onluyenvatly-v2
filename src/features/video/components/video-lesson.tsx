@@ -33,7 +33,7 @@ import {
 } from "@/features/attempts/domain/runner-state";
 import { summarize } from "@/features/grading/domain/grade";
 import { formatVideoTime } from "@/features/lessons/domain/video";
-import { formatScore } from "@/lib/dates";
+import { formatScore } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
   answerCue,

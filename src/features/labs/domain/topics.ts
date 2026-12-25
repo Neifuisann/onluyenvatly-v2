@@ -1,0 +1,55 @@
+/** Which experiment opens on which theory page: `grade/topic slug`. */
+export type LabId =
+  | "spring"
+  | "pendulum"
+  | "ripple"
+  | "string"
+  | "young"
+  | "decay"
+  | "collision"
+  | "fall"
+  | "gas"
+  | "phase";
+
+const TOPICS: Record<string, LabId> = {
+  "10/roi-tu-do": "fall",
+  "10/bao-toan-dong-luong": "collision",
+  "10/va-cham": "collision",
+  "11/bai-1-dao-dong-dieu-hoa": "spring",
+  "11/bai-2-con-lac-lo-xo": "spring",
+  "11/bai-3-con-lac-don": "pendulum",
+  "11/bai-2-giao-thoa-song": "ripple",
+  "11/giao-thoa-anh-sang": "young",
+  "11/bai-3-song-dung": "string",
+  "12/cau-truc-chat-su-chuyen-the": "phase",
+  "12/nhiet-nong-chay-nhiet-hoa-hoi": "phase",
+  "12/dinh-luat-boyle-charles": "gas",
+  "12/phuong-trinh-trang-thai": "gas",
+  "12/ap-suat-dong-nang-phan-tu": "gas",
+  "12/bai-3-phong-xa": "decay",
+};
+
+export const labTopics = Object.keys(TOPICS);
+
+export const labFor = (grade: number, slug: string): LabId | undefined =>
+  TOPICS[`${grade}/${slug}`];
+
+/** Every experiment, in the order of the programme: grade 10 to 12. */
+export const LAB_IDS: readonly LabId[] = [...new Set(Object.values(TOPICS))];
+
+export const isLabId = (id: string): id is LabId =>
+  (LAB_IDS as readonly string[]).includes(id);
+
+export const labHref = (id: LabId) => `/thi-nghiem/${id}`;
+
+/** The grade whose theory first uses it. */
+export const labGrade = (id: LabId): number =>
+  Number(labTopics.find((k) => TOPICS[k] === id)?.split("/")[0]);
+
+/** `n` experiments for a student: their grade's first, then the others. */
+export function labsForGrade(grade: number | null, n: number): LabId[] {
+  const own = (id: LabId) => (labGrade(id) === grade ? 0 : 1);
+  // The newest programme's first when the grade is unknown.
+  const order = grade === null ? [...LAB_IDS].reverse() : [...LAB_IDS];
+  return order.sort((a, b) => own(a) - own(b)).slice(0, n);
+}

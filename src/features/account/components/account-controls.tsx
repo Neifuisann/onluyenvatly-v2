@@ -1,20 +1,13 @@
 "use client";
 
-import { LogOut } from "lucide-react";
-import { useRef, useState, useTransition } from "react";
-import { FormField, fieldA11y } from "@/components/form-field";
-import { Alert } from "@/components/ui/alert";
+import { type ReactNode, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
-import { PasswordInput } from "@/features/auth/components/password-input";
-import type { Result } from "@/lib/result";
 import {
   cancelAccountDeletion,
-  requestAccountDeletion,
   revokeMySession,
   setMyPrivacy,
 } from "../actions";
-import { accountCopy as t } from "../messages";
+import { accountFormCopy as t } from "../form-copy";
 
 /** "Chỉ hiện tên viết tắt": saved as soon as it is toggled. */
 export function PrivacyToggle({ initial }: { initial: boolean }) {
@@ -68,13 +61,15 @@ export function PrivacyToggle({ initial }: { initial: boolean }) {
   );
 }
 
-/** "Đăng xuất" for one of my other devices. */
+/** "Đăng xuất" for one of my other devices; `icon` comes from the server. */
 export function RevokeSessionButton({
   handle,
   device,
+  icon,
 }: {
   handle: string;
   device: string;
+  icon: ReactNode;
 }) {
   const [error, setError] = useState<string>();
   const [pending, start] = useTransition();
@@ -93,7 +88,7 @@ export function RevokeSessionButton({
           })
         }
       >
-        <LogOut aria-hidden />
+        {icon}
         {t.revoke}
       </Button>
       {error && (
@@ -105,117 +100,55 @@ export function RevokeSessionButton({
   );
 }
 
-/** The deletion request: password + confirm, or the pending request. */
-export function DeletionPanel({
-  requestedAt,
-  isAdmin,
-}: {
-  /** Already formatted in Vietnam time, or null when none is pending. */
-  requestedAt: string | null;
-  isAdmin: boolean;
-}) {
-  const [confirming, setConfirming] = useState(false);
-  const [state, setState] = useState<Result<unknown> | null>(null);
+/**
+ * The deletion request: a button to the dialog that asks for the password
+ * (loaded when it opens), or to take a pending request back.
+ */
+export function DeletionPanel({ requested }: { requested: boolean }) {
+  const [dialog, setDialog] = useState<ReactNode>(null);
+  const [message, setMessage] = useState<{ ok: boolean; text: string }>();
   const [pending, start] = useTransition();
-  const formRef = useRef<HTMLFormElement>(null);
-  const failed = state && !state.ok ? state : null;
-  const fieldError = failed?.fieldErrors?.password;
 
-  if (isAdmin) return <p className="text-muted-foreground">{t.deleteAdmin}</p>;
-
-  if (requestedAt)
-    return (
-      <div className="space-y-3">
-        <Alert>{t.deleteRequested(requestedAt)}</Alert>
-        <Button
-          type="button"
-          variant="secondary"
-          disabled={pending}
-          onClick={() =>
-            start(async () => setState(await cancelAccountDeletion()))
-          }
-        >
-          {t.deleteCancel}
-        </Button>
-        {failed && (
-          <p role="alert" className="text-danger-text text-sm">
-            {failed.message}
-          </p>
-        )}
-      </div>
-    );
-
-  const submit = () => {
-    setConfirming(false);
-    const form = formRef.current;
-    if (!form) return;
-    const password = String(new FormData(form).get("password") ?? "");
+  const open = () =>
     start(async () => {
-      const r = await requestAccountDeletion({ password });
-      setState(r);
-      if (!r.ok)
-        form.querySelector<HTMLInputElement>("#deletePassword")?.focus();
+      setMessage(undefined);
+      const loaded = await import("./deletion-dialog").catch(() => null);
+      if (loaded)
+        setDialog(<loaded.DeletionDialog onClose={() => setDialog(null)} />);
+      else setMessage({ ok: false, text: t.deleteOpenFailed });
     });
-  };
+  const cancel = () =>
+    start(async () => {
+      const r = await cancelAccountDeletion();
+      setMessage(
+        r.ok
+          ? { ok: true, text: t.deleteCancelled }
+          : { ok: false, text: r.message },
+      );
+    });
 
   return (
-    <form
-      ref={formRef}
-      noValidate
-      className="grid gap-4"
-      onSubmit={(e) => {
-        e.preventDefault();
-        setConfirming(true);
-      }}
-    >
-      {state?.ok && <Alert variant="success">{t.deleteCancelled}</Alert>}
-      {failed && !fieldError && (
-        <Alert variant="danger">{failed.message}</Alert>
-      )}
-      <FormField
-        id="deletePassword"
-        label={t.deletePassword}
-        error={fieldError}
+    <div className="space-y-3">
+      <Button
+        type="button"
+        variant="secondary"
+        className={requested ? undefined : "text-danger-text"}
+        disabled={pending}
+        onClick={requested ? cancel : open}
       >
-        <PasswordInput
-          {...fieldA11y("deletePassword", fieldError)}
-          name="password"
-          autoComplete="current-password"
-          required
-        />
-      </FormField>
-      <div>
-        <Button
-          type="submit"
-          variant="danger"
-          disabled={pending}
-          aria-disabled={pending}
-        >
-          {pending ? t.deleteSubmitting : t.deleteSubmit}
-        </Button>
-      </div>
-      <Dialog
-        open={confirming}
-        onClose={() => setConfirming(false)}
-        title={t.deleteTitle}
-        closeLabel={t.close}
-        footer={
-          <>
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => setConfirming(false)}
-            >
-              {t.deleteKeep}
-            </Button>
-            <Button type="button" variant="danger" onClick={submit}>
-              {t.deleteSubmit}
-            </Button>
-          </>
+        {requested ? t.deleteCancel : t.deleteOpen}
+      </Button>
+      <p
+        aria-live="polite"
+        className={
+          message?.ok === false
+            ? "text-danger-text text-sm"
+            : "text-muted-foreground text-sm"
         }
       >
-        <p>{t.deleteConfirm}</p>
-      </Dialog>
-    </form>
+        {message?.text}
+      </p>
+      {!requested && dialog}
+    </div>
   );
 }

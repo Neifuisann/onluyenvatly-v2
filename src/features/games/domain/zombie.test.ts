@@ -228,6 +228,14 @@ describe("same-question rooms (B-15)", () => {
     expect(late.waves[0]?.e).toBeUndefined();
   });
 
+  it("joining after the last wave closed ends the game with no misses", () => {
+    const after = clock + 4 * STEP;
+    expect(catchUp(begin(shared(), clock), after, after, key)).toMatchObject({
+      over: "won",
+      misses: 0,
+    });
+  });
+
   it("the last life lost to the clock ends the game", () => {
     const s = begin(shared(1), clock);
     expect(catchUp(s, clock + 3 * STEP, 0, key)).toMatchObject({

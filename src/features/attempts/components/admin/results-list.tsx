@@ -33,13 +33,16 @@ export function ResultsList({ rows }: { rows: readonly ResultRow[] }) {
         const when = r.submittedAt ? formatDateTime(r.submittedAt) : "";
         const klass = t.class(r.className, r.grade);
         return (
-          <li key={r.id} className="flex items-center gap-3 px-4 py-3">
+          <li
+            key={r.id}
+            className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40 lg:py-2"
+          >
             <Avatar
               name={r.fullName}
               className="hidden size-10 bg-primary-soft text-primary sm:flex"
             />
-            <div className="min-w-0 flex-1 space-y-0.5">
-              <div className="flex flex-wrap items-baseline gap-x-2">
+            <div className="grid min-w-0 flex-1 gap-x-6 gap-y-0.5 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)_minmax(0,6fr)] lg:items-center">
+              <div className="flex flex-wrap items-baseline gap-x-2 lg:flex-col">
                 <Link
                   href={`/admin/students/${r.userId}`}
                   prefetch={false}
@@ -65,10 +68,10 @@ export function ResultsList({ rows }: { rows: readonly ResultRow[] }) {
                 )}
               </p>
             </div>
-            <div className="flex shrink-0 flex-col items-end gap-1">
+            <div className="flex shrink-0 flex-col items-end gap-1 lg:flex-row-reverse lg:items-center">
               <span
                 className={cn(
-                  "num min-w-12 rounded-full px-3 py-1 text-center font-bold font-display text-lg leading-tight",
+                  "num min-w-14 rounded-full px-3 py-1 text-center font-bold font-display text-lg leading-tight",
                   scoreTone(r.score10),
                 )}
               >

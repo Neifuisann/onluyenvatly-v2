@@ -13,6 +13,7 @@ import { RacerChip } from "../racer";
 import { StageBar, StageMessage } from "../stage";
 import { useCountdown } from "../use-countdown";
 import { useRoomPoll } from "../use-room-poll";
+import { Garage } from "./garage";
 import { JoinForm } from "./join-form";
 
 const t = gameCopy.play;
@@ -89,15 +90,8 @@ export function Lobby({
         ) : (
           <>
             <section className="flex animate-pop flex-col items-center gap-3 text-center">
-              {me && (
-                <RacerChip
-                  racer={me.racer}
-                  color={me.color}
-                  size="xl"
-                  className="animate-bob"
-                />
-              )}
-              <h1 className="font-bold font-display text-3xl">
+              {me && <Garage racer={me.racer} color={me.color} />}
+              <h1 className="font-bold font-display text-4xl">
                 {t.lobbyTitle}
               </h1>
               <p className="font-semibold text-lg">{me?.name}</p>

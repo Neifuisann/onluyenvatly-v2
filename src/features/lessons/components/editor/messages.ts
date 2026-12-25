@@ -1,3 +1,10 @@
+const arranged = (verb: string, questions: number, answered: number) => [
+  `Đã ${verb} ${questions} câu`,
+  answered === questions
+    ? "câu nào cũng có đáp án"
+    : `${questions - answered} câu chưa có đáp án`,
+];
+
 /**
  * Toolbars and commands of the full-screen editor (07 §5.6). Kept out of
  * `../../messages.ts`, which student pages import, so they don't ship it
@@ -45,6 +52,35 @@ export const workspaceCopy = {
   renumber: "Sửa số thứ tự câu",
   renumbered: (n: number) =>
     n ? `Đã sửa số thứ tự ${n} câu.` : "Số thứ tự câu đã đúng.",
+  tidy: "Sắp xếp đề dán từ Word",
+  tidied: (questions: number, answered: number, pictures: number) =>
+    `${[
+      ...arranged("sắp xếp", questions, answered),
+      pictures && `${pictures} hình không dán được (chỗ ghi [Hình])`,
+    ]
+      .filter(Boolean)
+      .join(", ")}. Bấm “Hoàn tác” để lấy lại bản gốc.`,
+  openWord: "File Word",
+  openWordHint:
+    "Đọc đề từ file .docx, kể cả hình và công thức. Hoặc kéo thả file vào trình soạn thảo.",
+  wordReading: "Đang đọc file Word…",
+  wordUnreadable:
+    "Không đọc được file này. File phải có đuôi .docx (mở file .doc bằng Word rồi lưu lại) và dưới 30 MB.",
+  wordEmpty: "Không thấy câu hỏi nào trong file (cần có “Câu 1”, “Câu 2”…).",
+  wordOpened: (
+    questions: number,
+    answered: number,
+    lost: { pictures: number; formulas: number },
+  ) =>
+    `${[
+      ...arranged("đọc", questions, answered),
+      lost.pictures && `${lost.pictures} hình cần chèn lại (chỗ ghi [Hình])`,
+      lost.formulas &&
+        `${lost.formulas} công thức MathType cần gõ lại (chỗ ghi [Công thức])`,
+    ]
+      .filter(Boolean)
+      .join(", ")}.`,
+  tidyUnchanged: "Không có gì cần sắp xếp.",
   reformat: "Định dạng lại toàn bộ",
   reformatBlocked: "Sửa hết lỗi và cảnh báo trước khi định dạng lại.",
   reformatted: "Đã định dạng lại nội dung. Nhấn Ctrl+Z để hoàn tác.",
@@ -57,7 +93,10 @@ export const workspaceCopy = {
     ["*a) … b) …", "Đúng/Sai a–h, dấu * trước mệnh đề đúng."],
     ["Answer: 0,63 ± 0,01", "Trả lời ngắn, có thể kèm sai số."],
     ["[0.5 pts]", "Điểm của câu (mặc định 1 điểm)."],
-    ["Giải thích: …", "Lời giải, hiện sau khi nộp bài."],
+    [
+      "Giải thích: …",
+      "Lời giải, hiện sau khi nộp bài. “Hướng dẫn giải:” hay “Lời giải:” cũng được.",
+    ],
     [
       "[Video 1:23]",
       "Bài học qua video: hỏi câu này khi video chạy tới 1:23. Không có thì hỏi cuối video.",

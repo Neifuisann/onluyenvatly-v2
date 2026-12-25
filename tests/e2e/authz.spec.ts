@@ -22,6 +22,10 @@ const ADMIN_PAGES = [
   `/admin/lessons/1/results/${UUID}`,
   "/admin/lessons/1/questions",
   "/admin/lessons/1/questions/q_1",
+  // The exam mixer (B-16) prints answer keys.
+  "/admin/mix",
+  "/admin/mix/1",
+  "/admin/lessons/1/stats?view=students",
   "/admin/students",
   `/admin/students/${UUID}`,
   "/admin/settings",

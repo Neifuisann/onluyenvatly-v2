@@ -6,7 +6,7 @@ import { useDeferredValue, useMemo, useState } from "react";
 import { Avatar } from "@/components/app-shell/user-menu";
 import { cardClass } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { formatScore } from "@/lib/dates";
+import { formatScore } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
   filterStudents,

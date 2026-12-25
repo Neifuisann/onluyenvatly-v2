@@ -21,10 +21,10 @@ import {
   getDashboardStats,
 } from "@/features/dashboard/queries";
 import { JoinBanner } from "@/features/games/components/join-banner";
-import {
-  cardGridClass,
-  LessonCard,
-} from "@/features/lessons/components/lesson-card";
+import { LabTiles } from "@/features/labs/components/lab-tiles";
+import { labsForGrade } from "@/features/labs/domain/topics";
+import { labFrameCopy } from "@/features/labs/messages";
+import { LessonCard } from "@/features/lessons/components/lesson-card";
 import { DEFAULT_FILTERS, MAX_PAGE } from "@/features/lessons/domain/catalog";
 import { getCatalog } from "@/features/lessons/queries";
 import { leaderboardView } from "@/features/rating/domain/leaderboard";
@@ -32,6 +32,10 @@ import { getLeaderboard } from "@/features/rating/queries";
 import { shellCopy } from "@/lib/messages";
 
 export const metadata: Metadata = { title: shellCopy.studentNav.dashboard };
+
+/** Phones swipe along one shelf (styles/student.css); a grid from `sm`. */
+const shelfClass =
+  "st-shelf flex gap-3 sm:grid sm:grid-cols-2 sm:gap-4 xl:grid-cols-3";
 
 /** Classes whose lessons feed the recommendations (the first ones by name). */
 const RECOMMEND_CLASSES = 4;
@@ -83,6 +87,67 @@ export default async function DashboardPage() {
         ? t.leadWelcome
         : t.leadDefault;
 
+  const recommendations = (
+    <section aria-labelledby="recommended-heading" className="space-y-4">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id="recommended-heading" className="heading-section">
+          {t.recommended}
+        </h2>
+        <Link
+          href="/classes"
+          prefetch={false}
+          className="shrink-0 font-semibold text-primary text-sm hover:underline"
+        >
+          {t.seeAll}
+        </Link>
+      </div>
+      {recommended.length ? (
+        <>
+          {featured && <NextLessonCard lesson={featured} />}
+          {others.length > 0 && (
+            <div className={shelfClass}>
+              {others.map((lesson) => (
+                <LessonCard key={lesson.id} lesson={lesson} />
+              ))}
+            </div>
+          )}
+        </>
+      ) : lessons.length ? (
+        <EmptyState
+          mascot="all-clear"
+          title={t.allDoneTitle}
+          description={t.allDoneBody}
+          action={
+            <Link
+              href="/classes"
+              className={buttonVariants({ variant: "secondary" })}
+              prefetch={false}
+            >
+              {t.seeAll}
+            </Link>
+          }
+        />
+      ) : (
+        <EmptyState
+          mascot={classes.length ? "studying" : "waiting"}
+          title={classes.length ? t.noLessonsTitle : t.noClassTitle}
+          description={classes.length ? t.noLessonsBody : t.noClassBody}
+          action={
+            classes.length ? undefined : (
+              <Link
+                href="/classes"
+                className={buttonVariants({ variant: "secondary" })}
+                prefetch={false}
+              >
+                {t.seeClasses}
+              </Link>
+            )
+          }
+        />
+      )}
+    </section>
+  );
+
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6 sm:gap-8">
       <header className="space-y-1">
@@ -97,8 +162,10 @@ export default async function DashboardPage() {
           summary={continueSummary(open.answers, open.deadlineAt, new Date())}
         />
       )}
+      {/* The one next step comes first: the test left open, else a new one. */}
+      {!open && recommendations}
       <div className="grid animate-rise grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
-        <div className="col-span-2 flex lg:col-span-1 [&>*]:flex-1">
+        <div className="col-span-2 flex lg:row-span-2 [&>*]:flex-1">
           <RatingCard rating={stats.rating} recent={stats.recent} />
         </div>
         <StatTiles
@@ -108,63 +175,22 @@ export default async function DashboardPage() {
         />
       </div>
       <JoinBanner />
-      <section aria-labelledby="recommended-heading" className="space-y-4">
+      {open && recommendations}
+      <section aria-labelledby="labs-heading" className="space-y-4">
         <div className="flex items-baseline justify-between gap-3">
-          <h2 id="recommended-heading" className="heading-section">
-            {t.recommended}
+          <h2 id="labs-heading" className="heading-section">
+            {labFrameCopy.dashboardTitle}
           </h2>
           <Link
-            href="/classes"
+            href="/thi-nghiem"
             prefetch={false}
+            aria-label={`${labFrameCopy.seeAll}: ${labFrameCopy.dashboardTitle}`}
             className="shrink-0 font-semibold text-primary text-sm hover:underline"
           >
-            {t.seeAll}
+            {labFrameCopy.seeAll}
           </Link>
         </div>
-        {recommended.length ? (
-          <>
-            {featured && <NextLessonCard lesson={featured} />}
-            {others.length > 0 && (
-              <div className={cardGridClass}>
-                {others.map((lesson) => (
-                  <LessonCard key={lesson.id} lesson={lesson} />
-                ))}
-              </div>
-            )}
-          </>
-        ) : lessons.length ? (
-          <EmptyState
-            mascot="all-clear"
-            title={t.allDoneTitle}
-            description={t.allDoneBody}
-            action={
-              <Link
-                href="/classes"
-                className={buttonVariants({ variant: "secondary" })}
-                prefetch={false}
-              >
-                {t.seeAll}
-              </Link>
-            }
-          />
-        ) : (
-          <EmptyState
-            mascot={classes.length ? "studying" : "waiting"}
-            title={classes.length ? t.noLessonsTitle : t.noClassTitle}
-            description={classes.length ? t.noLessonsBody : t.noClassBody}
-            action={
-              classes.length ? undefined : (
-                <Link
-                  href="/classes"
-                  className={buttonVariants({ variant: "secondary" })}
-                  prefetch={false}
-                >
-                  {t.seeClasses}
-                </Link>
-              )
-            }
-          />
-        )}
+        <LabTiles ids={labsForGrade(user.grade, 4)} short />
       </section>
     </div>
   );

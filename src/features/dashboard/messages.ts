@@ -13,7 +13,7 @@ export const dashboardCopy = {
   mistakes: (n: number) => `${n} câu sai`,
   mistakesSub: "cần ôn",
   noMistakes: "Không có câu sai",
-  noMistakesSub: "cần ôn lúc này",
+  noMistakesSub: "Chưa có gì cần ôn",
   rank: (n: number) => `Hạng #${n}`,
   rankSub: (className: string | null) => className ?? "chưa vào lớp",
   notRanked: "Chưa xếp hạng",

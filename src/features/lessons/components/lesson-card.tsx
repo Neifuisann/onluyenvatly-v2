@@ -8,9 +8,9 @@ import { cn } from "@/lib/utils";
 import { lessonTopic } from "../domain/topic";
 import { catalogCopy, formatDuration } from "../messages";
 import type { CatalogItem } from "../queries";
-import { TopicGlyph } from "./topic-glyph";
+import { TopicScene } from "./topic-scene";
 
-/** 07 §4: topic glyph (or the teacher's cover), title, "28 câu · 50 phút". */
+/** 07 §4: the topic's experiment (or the teacher's cover), title, "28 câu · 50 phút". */
 export function LessonCard({
   lesson,
   priority = false,
@@ -35,29 +35,32 @@ export function LessonCard({
         className,
       )}
     >
-      {cover && (
-        // Lesson media skip next/image to save the optimization quota (ADR-006).
-        // biome-ignore lint/performance/noImgElement: see ADR-006
-        <img
-          src={cover}
-          alt=""
-          loading={priority ? "eager" : "lazy"}
-          fetchPriority={priority ? "high" : "auto"}
-          decoding="async"
-          className="h-32 w-full object-cover"
-        />
-      )}
+      <span className="relative block">
+        {cover ? (
+          // Lesson media skip next/image to save the optimization quota (ADR-006).
+          // biome-ignore lint/performance/noImgElement: see ADR-006
+          <img
+            src={cover}
+            alt=""
+            loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : "auto"}
+            decoding="async"
+            className="aspect-[8/3] w-full object-cover"
+          />
+        ) : (
+          <TopicScene
+            topic={lessonTopic(lesson.chapter, lesson.title)}
+            seed={lesson.id}
+            className="aspect-[8/3]"
+          />
+        )}
+        {lesson.grade && (
+          <span className="absolute top-3 right-3 rounded-full bg-surface px-2.5 py-1 font-semibold text-surface-foreground text-xs shadow-card">
+            {catalogCopy.grade(lesson.grade)}
+          </span>
+        )}
+      </span>
       <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
-        <div className="flex items-start justify-between gap-3">
-          {!cover && (
-            <TopicGlyph topic={lessonTopic(lesson.chapter, lesson.title)} />
-          )}
-          {lesson.grade && (
-            <span className="ml-auto rounded-full bg-muted px-2.5 py-1 font-semibold text-muted-foreground text-xs">
-              {catalogCopy.grade(lesson.grade)}
-            </span>
-          )}
-        </div>
         <div className="space-y-1">
           <h2 className="line-clamp-2 font-display font-semibold text-[1.0625rem] leading-snug tracking-[-0.01em]">
             {lesson.title}
@@ -103,14 +106,13 @@ export function LessonCard({
 
 export function LessonCardSkeleton() {
   return (
-    <div className={cn(cardClass, "flex flex-col gap-3 p-5")}>
-      <div className="flex justify-between">
-        <Skeleton className="size-12 rounded-[0.875rem]" />
-        <Skeleton className="h-6 w-14 rounded-full" />
+    <div className={cn(cardClass, "overflow-hidden")}>
+      <Skeleton className="aspect-[8/3] rounded-none" />
+      <div className="flex flex-col gap-3 p-5">
+        <Skeleton className="h-5 w-full" />
+        <Skeleton className="h-4 w-1/2" />
+        <Skeleton className="mt-2 h-4 w-40" />
       </div>
-      <Skeleton className="h-5 w-full" />
-      <Skeleton className="h-4 w-1/2" />
-      <Skeleton className="mt-2 h-4 w-40" />
     </div>
   );
 }

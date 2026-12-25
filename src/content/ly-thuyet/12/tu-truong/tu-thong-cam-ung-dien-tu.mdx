@@ -1,0 +1,113 @@
+{/* Written for the 2018 programme (B-17); to be reviewed by the teacher. */}
+
+Dòng điện sinh ra từ trường, vậy từ trường có sinh ra dòng điện không? Năm 1831 Faraday trả lời: có, miễn là từ trường qua mạch **thay đổi**.
+
+## 1. Từ thông
+
+Từ thông qua khung dây diện tích $S$ gồm $N$ vòng đặt trong từ trường đều:
+
+<Formula>
+
+$$
+\Phi = NBS\cos\alpha
+$$
+
+</Formula>
+
+với $\alpha$ là góc giữa $\vec{B}$ và vectơ pháp tuyến $\vec{n}$ của mặt phẳng khung. Đơn vị: vêbe (Wb), 1 Wb = 1 T.m².
+
+<Callout kind="note">
+
+Đề thường cho góc giữa $\vec{B}$ và **mặt phẳng khung** là $\beta$. Khi đó $\alpha = 90^\circ - \beta$.
+
+</Callout>
+
+## 2. Hiện tượng cảm ứng điện từ
+
+<Callout kind="definition">
+
+Khi từ thông qua mạch kín **biến thiên** thì trong mạch xuất hiện dòng điện cảm ứng. Hiện tượng chỉ tồn tại trong khoảng thời gian từ thông biến thiên.
+
+</Callout>
+
+Từ thông biến thiên khi $B$, $S$ hoặc $\alpha$ thay đổi: đưa nam châm lại gần, bóp méo khung dây, quay khung.
+
+## 3. Định luật Lenz: chiều dòng điện cảm ứng
+
+Dòng điện cảm ứng có chiều sao cho từ trường của nó **chống lại sự biến thiên từ thông** sinh ra nó.
+
+- Từ thông **tăng**: từ trường cảm ứng ngược chiều từ trường ban đầu.
+- Từ thông **giảm**: từ trường cảm ứng cùng chiều từ trường ban đầu.
+
+Mẹo nhớ: nam châm lại gần thì vòng dây đẩy ra, nam châm ra xa thì vòng dây hút lại.
+
+## 4. Định luật Faraday: độ lớn suất điện động
+
+<Formula>
+
+$$
+e_c = -\frac{\Delta\Phi}{\Delta t}
+$$
+
+$$
+|e_c| = \left|\frac{\Delta\Phi}{\Delta t}\right|
+$$
+
+</Formula>
+
+Dấu trừ thể hiện định luật Lenz. Với thanh dẫn dài $\ell$ chuyển động tốc độ $v$ vuông góc với đường sức từ và với chính nó: $|e_c| = B\ell v$.
+
+Nếu mạch kín có điện trở tổng cộng $R$ thì $i_c = \dfrac{|e_c|}{R}$.
+
+## 5. Ví dụ
+
+<Callout kind="example">
+
+#### Ví dụ 1
+
+Khung dây 100 vòng, diện tích 50 cm² đặt vuông góc với từ trường đều. Cảm ứng từ giảm đều từ 0,4 T về 0 trong 0,02 s. Tính độ lớn suất điện động cảm ứng.
+
+**Giải:** Mặt phẳng khung vuông góc với đường sức từ nên $\alpha = 0$.
+
+$$
+|e_c| = \frac{NS\,|\Delta B|}{\Delta t} = \frac{100\cdot50\cdot10^{-4}\cdot0{,}4}{0{,}02} = 10\ \text{V}
+$$
+
+</Callout>
+
+<Callout kind="example">
+
+#### Ví dụ 2
+
+Thanh kim loại dài 0,5 m chuyển động 4 m/s vuông góc với từ trường 0,2 T trên hai ray, mạch có điện trở 0,8 Ω. Tính dòng điện cảm ứng.
+
+$$
+|e_c| = B\ell v = 0{,}2\cdot0{,}5\cdot4 = 0{,}4\ \text{V} \Rightarrow i_c = \frac{0{,}4}{0{,}8} = 0{,}5\ \text{A}
+$$
+
+</Callout>
+
+## 6. Ứng dụng
+
+- **Máy phát điện:** khung dây quay trong từ trường, từ thông biến thiên điều hòa sinh ra suất điện động xoay chiều.
+- **Máy biến áp**, sạc không dây, đàn ghi ta điện, micro điện động.
+- **Bếp từ và phanh điện từ** dùng dòng điện xoáy (dòng Foucault) xuất hiện trong khối kim loại đặt trong từ trường biến thiên. Ở lõi máy biến áp dòng này có hại, nên lõi được ghép từ nhiều lá thép mỏng cách điện.
+
+<Callout kind="warning">
+
+### Những điều cần nhớ:
+
+- Từ thông lớn nhưng **không đổi** thì không có dòng điện cảm ứng.
+- $|e_c|$ phụ thuộc **tốc độ biến thiên** của từ thông, không phụ thuộc độ lớn từ thông.
+- Định luật Lenz là hệ quả của định luật bảo toàn năng lượng.
+
+</Callout>
+
+<Callout kind="related">
+
+### Bài viết liên quan:
+
+- [Đại cương về dòng điện xoay chiều](/ly-thuyet/12/tu-truong/dai-cuong-dong-dien-xoay-chieu)
+- [Lực từ và cảm ứng từ](/ly-thuyet/12/tu-truong/luc-tu-cam-ung-tu)
+
+</Callout>

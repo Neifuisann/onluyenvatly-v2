@@ -8,7 +8,7 @@ test.describe.configure({ mode: "default" });
 let storageState: Awaited<
   ReturnType<import("@playwright/test").BrowserContext["storageState"]>
 >;
-test.beforeAll(async ({ browser }) => {
+test.beforeAll(async ({ browser }, info) => {
   const context = await browser.newContext();
   const page = await context.newPage();
   await page.setExtraHTTPHeaders({
@@ -16,10 +16,12 @@ test.beforeAll(async ({ browser }) => {
   });
   await page.goto("/lessons?tag=e2e");
   await expect(page).toHaveURL(/\/login\?next=/);
-  await page.getByLabel("Số điện thoại").fill(e2eStudent("active3").phone);
+  const key = info.project.name === "mobile" ? "catalog2" : "catalog";
+  await page.getByLabel("Số điện thoại").fill(e2eStudent(key).phone);
   await page.getByLabel("Mật khẩu", { exact: true }).fill(E2E_PASSWORD);
   await page.getByRole("button", { name: "Đăng nhập", exact: true }).click();
-  await expect(page).toHaveURL(/\/lessons\?tag=e2e$/);
+  // `/lessons` passes a student with one class straight on to it (B-03).
+  await expect(page).toHaveURL(/\/(lessons|classes\/\d+)\?tag=e2e$/);
   storageState = await context.storageState();
   await context.close();
 });

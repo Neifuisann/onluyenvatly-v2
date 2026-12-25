@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import type { AttemptAnswer } from "@/db/schema";
 import { type ItemMark, summarize } from "@/features/grading/domain/grade";
-import { formatScore } from "@/lib/dates";
+import { formatScore } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { previewCopy as t } from "../../messages";
 import { useRunner, useRunnerApi } from "./store";

@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cardClass } from "@/components/ui/card";
-import { formatScore } from "@/lib/dates";
+import { formatScore } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { EditorStats } from "../../domain/editor-stats";
 import { editorCopy, settingsCopy, publishCopy as t } from "../../messages";

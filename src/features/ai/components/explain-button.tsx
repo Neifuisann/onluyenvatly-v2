@@ -4,7 +4,7 @@ import { Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
-import { explainCopy as t } from "../messages";
+import { explainFormCopy as t } from "../explain-copy";
 
 type State =
   | { kind: "idle" }

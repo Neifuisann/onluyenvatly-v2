@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { questionTypeLabels } from "@/features/lessons/messages";
 import type { AccuracyEntry } from "../domain/profile";
 import { profileCopy as t } from "../messages";
@@ -38,8 +39,8 @@ export function AccuracyBars<K extends string>({
               className="h-2 overflow-hidden rounded-full bg-muted"
             >
               <div
-                className="h-full rounded-full bg-primary"
-                style={{ width: percent(e.accuracy) }}
+                className="st-tier-fill h-full rounded-full bg-primary"
+                style={{ "--from": 0, "--to": e.accuracy } as CSSProperties}
               />
             </div>
           </li>

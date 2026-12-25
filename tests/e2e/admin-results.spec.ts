@@ -291,3 +291,33 @@ test("deleting an attempt removes it and replays the rating", async ({
   await expect(rating).toContainText(/Bài tính điểm\s*2/);
   expect(await rating.innerText()).not.toBe(before);
 });
+
+test("a lesson's results name who hasn't handed it in, with a reminder to paste", async ({
+  page,
+  context,
+}, info) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto(`/admin/lessons?q=${encodeURIComponent(RUNNER)}`);
+  await page.getByRole("link", { name: RUNNER, exact: true }).first().click();
+  const missing = page.getByRole("region", { name: "Chưa nộp bài" });
+  const names = missing.getByRole("list", {
+    name: "Học sinh chưa nộp của Lớp E2E",
+    exact: true,
+  });
+  // The racers only ever play games; each project has one of this name.
+  const racer = e2eStudent("gameA").fullName;
+  await expect(names.getByRole("link", { name: racer }).first()).toBeVisible();
+  await expect(
+    names.getByRole("link", { name: mine(info.project.name).fullName }),
+  ).toHaveCount(0);
+  await expectAccessible(page);
+
+  await missing
+    .getByRole("button", { name: "Sao chép lời nhắc cho Lớp E2E", exact: true })
+    .click();
+  await expect(missing.getByText("Đã sao chép")).toBeVisible();
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  expect(text).toContain(`Bài: ${RUNNER}\nLớp E2E\nCác bạn chưa nộp (`);
+  expect(text).toContain(`. ${racer}\n`);
+  expect(text).toMatch(/\/lessons\/\d+$/);
+});

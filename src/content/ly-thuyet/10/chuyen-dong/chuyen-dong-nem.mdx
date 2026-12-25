@@ -1,0 +1,142 @@
+{/* Written for the 2018 programme (B-17); to be reviewed by the teacher. */}
+
+Từ cùng độ cao, một viên bi được thả rơi và một viên bi được ném ngang cùng lúc sẽ chạm đất cùng lúc. Chuyển động theo hai phương không ảnh hưởng lẫn nhau.
+
+## 1. Nguyên tắc: tách thành hai thành phần
+
+Bỏ qua sức cản không khí, vật chỉ chịu trọng lực nên:
+
+- **Phương ngang (Ox):** chuyển động thẳng đều.
+- **Phương thẳng đứng (Oy):** chuyển động thẳng biến đổi đều với gia tốc $g$ hướng xuống.
+
+## 2. Chuyển động ném ngang
+
+Vật được ném ngang với vận tốc $v_0$ từ độ cao $h$. Chọn gốc tại vị trí ném, Oy hướng xuống:
+
+<Formula>
+
+$$
+x = v_0t
+$$
+
+$$
+y = \frac{1}{2}gt^2
+$$
+
+$$
+y = \frac{g}{2v_0^2}\,x^2
+$$
+
+</Formula>
+
+Quỹ đạo là một nhánh parabol. Thời gian rơi và tầm xa:
+
+<Formula>
+
+$$
+t = \sqrt{\frac{2h}{g}}
+$$
+
+$$
+L = v_0\sqrt{\frac{2h}{g}}
+$$
+
+</Formula>
+
+Thời gian rơi **không phụ thuộc** $v_0$. Vận tốc khi chạm đất: $v = \sqrt{v_0^2 + 2gh}$.
+
+## 3. Chuyển động ném xiên
+
+Vật được ném từ mặt đất với vận tốc $v_0$ hợp với phương ngang góc $\alpha$. Phân tích vận tốc đầu:
+
+$$
+v_{0x} = v_0\cos\alpha
+$$
+
+$$
+v_{0y} = v_0\sin\alpha
+$$
+
+Tầm cao, thời gian bay và tầm xa (điểm rơi cùng độ cao với điểm ném):
+
+<Formula>
+
+$$
+H = \frac{v_0^2\sin^2\alpha}{2g}
+$$
+
+$$
+t = \frac{2v_0\sin\alpha}{g}
+$$
+
+$$
+L = \frac{v_0^2\sin2\alpha}{g}
+$$
+
+</Formula>
+
+- Tầm xa lớn nhất khi $\alpha = 45^\circ$.
+- Hai góc ném phụ nhau (30° và 60°) cho cùng tầm xa.
+- Ở điểm cao nhất, vận tốc không bằng 0 mà bằng $v_0\cos\alpha$, theo phương ngang.
+
+## 4. Ví dụ
+
+<Callout kind="example">
+
+#### Ví dụ 1
+
+Ném ngang quả bóng với tốc độ 15 m/s từ độ cao 20 m. Lấy $g = 10$ m/s². Tính thời gian rơi, tầm xa và tốc độ khi chạm đất.
+
+$$
+t = \sqrt{\frac{2\cdot20}{10}} = 2\ \text{s}
+$$
+
+$$
+L = 15\cdot2 = 30\ \text{m}
+$$
+
+$$
+v = \sqrt{15^2 + 2\cdot10\cdot20} = 25\ \text{m/s}
+$$
+
+</Callout>
+
+<Callout kind="example">
+
+#### Ví dụ 2
+
+Một cầu thủ sút bóng từ mặt sân với tốc độ 20 m/s, góc 30° so với phương ngang. Lấy $g = 10$ m/s². Tính tầm cao và tầm xa.
+
+$$
+H = \frac{20^2\cdot\sin^2 30^\circ}{2\cdot10} = 5\ \text{m}
+$$
+
+$$
+L = \frac{20^2\cdot\sin60^\circ}{10} \approx 34{,}6\ \text{m}
+$$
+
+</Callout>
+
+<Callout kind="note">
+
+Khi có sức cản không khí, quỹ đạo không còn là parabol, tầm xa ngắn hơn và góc ném xa nhất nhỏ hơn 45°.
+
+</Callout>
+
+<Callout kind="warning">
+
+### Những điều cần nhớ:
+
+- Hai thành phần chuyển động có **cùng thời gian**: tìm $t$ từ phương thẳng đứng rồi dùng cho phương ngang.
+- Độ cao quyết định thời gian rơi; tốc độ ném ngang chỉ ảnh hưởng tầm xa.
+
+</Callout>
+
+<Callout kind="related">
+
+### Bài viết liên quan:
+
+- [Sự rơi tự do](/ly-thuyet/10/chuyen-dong/roi-tu-do)
+- [Chuyển động thẳng biến đổi đều](/ly-thuyet/10/chuyen-dong/chuyen-dong-bien-doi-deu)
+
+</Callout>

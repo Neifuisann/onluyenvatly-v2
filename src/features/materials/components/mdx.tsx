@@ -1,11 +1,21 @@
+import {
+  BookMarked,
+  Check,
+  Link2,
+  type LucideIcon,
+  NotebookPen,
+  PencilRuler,
+  Pin,
+  TriangleAlert,
+} from "lucide-react";
 import Link from "next/link";
 import type * as React from "react";
 import { materialsCopy as t } from "@/features/materials/messages";
 
 /**
- * The components the converted theory pages use (S8-02). Deliberately
- * unstyled: semantic markup and labels only, with `data-*` hooks for the
- * visual design. The MDX files use nothing else, so restyling happens here.
+ * The components the converted theory pages use (S8-02): semantic markup and
+ * labels, with `data-*` hooks for the visual design (`.theory-content` in
+ * globals.css). The MDX files use nothing else, so restyling happens here.
  */
 
 export type CalloutKind =
@@ -17,6 +27,16 @@ export type CalloutKind =
   | "solution"
   | "related";
 
+const ICONS: Record<CalloutKind, LucideIcon> = {
+  definition: BookMarked,
+  example: PencilRuler,
+  note: Pin,
+  warning: TriangleAlert,
+  practice: NotebookPen,
+  solution: Check,
+  related: Link2,
+};
+
 /** A labelled box (definition, example, note, …). */
 export function Callout({
   kind = "note",
@@ -25,17 +45,22 @@ export function Callout({
   kind?: CalloutKind;
   children: React.ReactNode;
 }) {
+  const Icon = ICONS[kind] ?? Pin;
   return (
     <aside data-callout={kind} aria-label={t.callout[kind] ?? t.callout.note}>
       {children}
+      {/* Last, so the text's own first line stays the box's first child. */}
+      <span aria-hidden data-mark>
+        <Icon />
+      </span>
     </aside>
   );
 }
 
-/** A key formula (text or KaTeX). */
+/** A key formula (text or KaTeX), on a blackboard in both themes. */
 export function Formula({ children }: { children: React.ReactNode }) {
   return (
-    <figure data-formula aria-label={t.callout.formula}>
+    <figure data-formula className="dark" aria-label={t.callout.formula}>
       {children}
     </figure>
   );

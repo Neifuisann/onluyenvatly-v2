@@ -1,0 +1,812 @@
+/*
+ * The landing film. Scrolling is time: every motion below runs on a scroll
+ * timeline, never on its own. The plain rules draw each scene complete; the
+ * motion is added only where the browser has scroll timelines and the reader
+ * accepts motion. Colours come from the tokens in globals.css.
+ */
+@layer components {
+  .ld-headline,
+  .ld-title,
+  .ld-subtitle,
+  .ld-finale,
+  .ld-count {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .ld-headline {
+    font-size: clamp(2.5rem, 0.9rem + 7.2vw, 5rem);
+    line-height: 1.16;
+  }
+
+  .ld-title {
+    font-size: clamp(2.125rem, 1.2rem + 3.9vw, 4.25rem);
+    line-height: 1.14;
+  }
+
+  .ld-subtitle {
+    font-size: clamp(1.5rem, 1.1rem + 1.7vw, 2.5rem);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .ld-finale {
+    font-size: clamp(3.25rem, 0.4rem + 15.4vw, 13rem);
+    line-height: 1.12;
+    letter-spacing: -0.045em;
+  }
+
+  .ld-count {
+    font-size: clamp(7rem, 3rem + 17vw, 15rem);
+    line-height: 0.8;
+    letter-spacing: -0.06em;
+    color: var(--primary);
+  }
+
+  /* The yellow ball as a full stop. */
+  .ld-stop {
+    display: inline-block;
+    width: 0.2em;
+    height: 0.2em;
+    margin-left: 0.07em;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  /* It falls behind the text. */
+  .ld-stop-falls {
+    position: relative;
+    z-index: -1;
+  }
+
+  /* Graph paper, fading out before the text of the next scene. */
+  .ld-paper {
+    --ld-line: color-mix(in oklab, var(--border) 70%, transparent);
+  }
+
+  .ld-paper::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(var(--ld-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--ld-line) 1px, transparent 1px);
+    background-size: 2.5rem 2.5rem;
+    background-position: center top;
+    mask-image: linear-gradient(to bottom, black 55%, transparent);
+  }
+
+  /* The thread's column, and the text beside it. */
+  .ld-thread {
+    --ld-column: 1.5rem;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0.5rem;
+    width: var(--ld-column);
+    view-timeline-name: --ld-thread;
+    view-timeline-axis: block;
+    /* The pen writes on a line 60 % down the screen. */
+    view-timeline-inset: 0px 40%;
+  }
+
+  .ld-beside {
+    padding-left: 1.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .ld-thread {
+      --ld-column: 3.5rem;
+      left: 1rem;
+    }
+
+    .ld-beside {
+      padding-left: 4rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .ld-thread {
+      --ld-column: 7rem;
+      left: 1.5rem;
+    }
+
+    .ld-beside {
+      padding-left: 10rem;
+    }
+  }
+
+  .ld-thread path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .ld-thread :is(.ld-thread-axis, .ld-thread-ghost) {
+    stroke: var(--input);
+  }
+
+  .ld-thread .ld-thread-axis {
+    opacity: 0.45;
+  }
+
+  .ld-thread .ld-thread-ghost {
+    stroke-dasharray: 2 5;
+    opacity: 0.8;
+  }
+
+  .ld-thread .ld-thread-drawn use {
+    stroke: var(--primary);
+    stroke-width: 3;
+    stroke-linejoin: round;
+  }
+
+  .ld-thread-pen {
+    display: none;
+    position: sticky;
+    top: 60%;
+    height: 0;
+  }
+
+  .ld-thread-pen > span {
+    position: absolute;
+    top: -0.5625rem;
+    left: calc(50% - 0.5625rem);
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--background);
+  }
+
+  .bg-ink .ld-thread-pen > span {
+    box-shadow: 0 0 0 3px var(--ink);
+  }
+
+  .ld-thread-caption {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .ld-thread-caption {
+      display: block;
+      position: absolute;
+      top: 8.75rem;
+      right: 100%;
+      margin-right: 0.25rem;
+      writing-mode: vertical-rl;
+      rotate: 180deg;
+      white-space: nowrap;
+      font-size: 0.8125rem;
+      color: var(--muted-foreground);
+    }
+  }
+
+  /* The line from the hero's card into the thread; drawn once on arrival. */
+  .ld-lead {
+    position: relative;
+    height: 6rem;
+    margin-left: 0.25rem;
+  }
+
+  .ld-lead path {
+    stroke: var(--primary);
+    stroke-width: 3;
+    stroke-linejoin: round;
+  }
+
+  .ld-lead svg {
+    animation: ld-lead 2.4s linear 0.4s both;
+  }
+
+  .ld-lead p {
+    display: none;
+  }
+
+  @media (min-width: 640px) {
+    .ld-lead {
+      margin-left: 1.25rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .ld-lead {
+      height: 8rem;
+      margin-left: 3.5rem;
+    }
+
+    .ld-lead p {
+      display: block;
+      position: absolute;
+      bottom: 0.25rem;
+      left: 6.5rem;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--muted-foreground);
+    }
+  }
+
+  /* One mode of the string at a time; the third when nothing moves. */
+  .ld-mode {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+
+  .ld-mode[data-loops="3"] {
+    opacity: 1;
+  }
+
+  .ld-dial {
+    border-bottom: 2px solid var(--ink-muted);
+  }
+
+  .ld-needle {
+    position: absolute;
+    inset: -0.5rem 0 -0.5rem 0;
+    transform: translateX(66.667%);
+  }
+
+  .ld-needle::before {
+    content: "";
+    position: absolute;
+    left: -0.1875rem;
+    width: 0.5rem;
+    height: 100%;
+    border-radius: 0.25rem;
+    background: var(--accent);
+  }
+
+  /* The wave machine: one bar per theory page. */
+  .ld-machine {
+    gap: clamp(1.5px, 0.35vw, 5px);
+  }
+
+  .ld-bar {
+    --ld-swing: 2rem;
+    flex: 1;
+    height: 60%;
+    min-width: 0;
+    transform: translateY(calc(var(--ld-y) * var(--ld-swing)));
+  }
+
+  @media (min-width: 640px) {
+    .ld-bar {
+      --ld-swing: 2.75rem;
+    }
+  }
+}
+
+@layer components {
+  @supports (animation-timeline: view()) and
+    (animation-range: entry 0% exit 0%) {
+    @media (prefers-reduced-motion: no-preference) {
+      /* The thread: the trace is uncovered exactly where the pen is. */
+      .ld-thread-pen {
+        display: block;
+        opacity: 0;
+        animation-name: ld-pen-on;
+        animation-timing-function: step-end;
+        animation-duration: auto;
+        animation-timeline: --ld-thread;
+        animation-range: entry-crossing 0% entry-crossing 100%;
+      }
+
+      .ld-thread-pen > span {
+        animation-name: ld-swing;
+        animation-timing-function: var(--ld-motion);
+        animation-duration: auto;
+        animation-fill-mode: both;
+        animation-timeline: --ld-thread;
+        animation-range: entry-crossing 0% entry-crossing 100%;
+      }
+
+      /* 42 of the drawing's 100 units, as in the path. */
+      .ld-thread-pen > span {
+        --ld-reach: calc(var(--ld-column) * 0.42);
+      }
+
+      .ld-thread-drawn {
+        animation-name: ld-uncover;
+        animation-timing-function: linear;
+        animation-duration: auto;
+        animation-fill-mode: both;
+        animation-timeline: --ld-thread;
+        animation-range: entry-crossing 0% entry-crossing 100%;
+      }
+
+      /* Free fall: y = ½gt², the headline's full stop drops out. */
+      .ld-stop-falls {
+        animation-name: ld-fall;
+        animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33);
+        animation-duration: auto;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root block);
+        animation-range: 0px 60vh;
+      }
+
+      /* Answers land on the sample paper. */
+      .ld-kind {
+        view-timeline-name: --ld-kind;
+        view-timeline-axis: block;
+      }
+
+      .ld-chosen,
+      .ld-typed {
+        animation-duration: auto;
+        animation-timing-function: var(--ease-out-soft);
+        animation-fill-mode: both;
+        animation-timeline: --ld-kind;
+        animation-range: cover calc(34% + var(--ld-i, 0) * 4%) cover
+          calc(42% + var(--ld-i, 0) * 4%);
+      }
+
+      .ld-chosen {
+        animation-name: ld-land;
+      }
+
+      .ld-typed {
+        animation-name: ld-type;
+        animation-timing-function: steps(4, end);
+      }
+
+      /* Mistakes fade: the graph is drawn from left to right. */
+      .ld-fade {
+        view-timeline-name: --ld-fade;
+        view-timeline-axis: block;
+      }
+
+      .ld-fade-curve {
+        animation-name: ld-trace;
+        animation-timing-function: linear;
+        animation-duration: auto;
+        animation-fill-mode: both;
+        animation-timeline: --ld-fade;
+        animation-range: cover 22% cover 62%;
+      }
+
+      /* The travelling wave: each bar a little later than the last. */
+      .ld-machine {
+        view-timeline-name: --ld-machine;
+        view-timeline-axis: block;
+      }
+
+      .ld-bar {
+        animation-name: ld-bar;
+        animation-timing-function: cubic-bezier(0.364, 0, 0.636, 1);
+        animation-duration: auto;
+        animation-fill-mode: both;
+        animation-direction: alternate;
+        animation-iteration-count: 9;
+        animation-timeline: --ld-machine;
+        animation-range: cover calc(-112% + var(--ld-i) * 1.6667%) cover
+          calc(113% + var(--ld-i) * 1.6667%);
+      }
+
+      /* The race. */
+      .ld-race {
+        view-timeline-name: --ld-race;
+        view-timeline-axis: block;
+      }
+
+      .ld-racer {
+        animation-name: ld-race;
+        animation-timing-function: var(--ld-pace);
+        animation-duration: auto;
+        animation-fill-mode: both;
+        animation-timeline: --ld-race;
+        animation-range: cover 18% cover 72%;
+      }
+
+      /* The ending: dropped from above, it bounces and comes to rest. */
+      .ld-closing {
+        view-timeline-name: --ld-closing;
+        view-timeline-axis: block;
+      }
+
+      .ld-stop-lands {
+        animation-name: ld-drop;
+        animation-timing-function: var(--ld-bounce);
+        animation-duration: auto;
+        animation-fill-mode: both;
+        animation-timeline: --ld-closing;
+        animation-range: entry 35% entry 100%;
+      }
+
+      .ld-rocket {
+        animation-name: ld-launch;
+        animation-timing-function: var(--ease-out-soft);
+        animation-duration: auto;
+        animation-fill-mode: both;
+        animation-timeline: --ld-closing;
+        animation-range: entry 30% entry 100%;
+      }
+    }
+
+    /* Scenes that hold still while they play; not on very short screens. */
+    @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) and (
+        min-height: 560px
+      ),
+      (prefers-reduced-motion: no-preference) and (min-height: 700px) {
+      .ld-pin {
+        height: 230svh;
+        view-timeline-name: --ld-pin;
+        view-timeline-axis: block;
+      }
+
+      .ld-pin-long {
+        height: 340svh;
+      }
+
+      .ld-hold {
+        position: sticky;
+        top: 0;
+        min-height: 100svh;
+      }
+
+      .ld-ring,
+      .ld-row,
+      .ld-step {
+        animation-duration: auto;
+        animation-timing-function: var(--ease-out-soft);
+        animation-fill-mode: both;
+        animation-timeline: --ld-pin;
+      }
+
+      .ld-ring {
+        animation-name: ld-ring;
+        animation-timing-function: linear;
+        animation-range: contain 5% contain 70%;
+      }
+
+      .ld-score {
+        animation-name: ld-show;
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --ld-pin;
+        animation-range: contain 62% contain 72%;
+      }
+
+      .ld-row {
+        animation-name: ld-row;
+        animation-range: contain calc(5% + var(--ld-i) * 22%) contain
+          calc(20% + var(--ld-i) * 22%);
+      }
+
+      .ld-step {
+        transform-origin: bottom;
+        animation-name: ld-grow;
+        animation-range: contain calc(var(--ld-i) * 14%) contain
+          calc(16% + var(--ld-i) * 14%);
+      }
+
+      /* The frequency runs from 10 to 40 Hz; the string answers at each 10. */
+      .ld-mode,
+      .ld-swell,
+      .ld-tuned,
+      .ld-needle,
+      .ld-vibrate {
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-timeline: --ld-pin;
+      }
+
+      .ld-mode[data-loops] {
+        opacity: 0;
+        animation-name: ld-mode-on;
+      }
+
+      .ld-swell {
+        animation-name: ld-swell;
+        animation-fill-mode: both;
+      }
+
+      .ld-tuned {
+        animation-name: ld-tuned;
+        animation-fill-mode: both;
+      }
+
+      .ld-mode[data-loops="1"],
+      .ld-mode[data-loops="1"] :is(.ld-swell, .ld-tuned) {
+        animation-fill-mode: backwards;
+        animation-range: contain 0% contain 16.667%;
+      }
+
+      .ld-mode[data-loops="1"] .ld-swell {
+        animation-name: ld-swell-out;
+      }
+
+      .ld-mode[data-loops="1"] .ld-tuned {
+        animation-name: ld-tuned-out;
+      }
+
+      .ld-mode[data-loops="2"],
+      .ld-mode[data-loops="2"] :is(.ld-swell, .ld-tuned) {
+        animation-range: contain 16.667% contain 50%;
+      }
+
+      .ld-mode[data-loops="3"],
+      .ld-mode[data-loops="3"] :is(.ld-swell, .ld-tuned) {
+        animation-range: contain 50% contain 83.333%;
+      }
+
+      .ld-mode[data-loops="4"],
+      .ld-mode[data-loops="4"] :is(.ld-swell, .ld-tuned) {
+        animation-fill-mode: forwards;
+        animation-range: contain 83.333% contain 100%;
+      }
+
+      .ld-mode[data-loops="4"] .ld-swell {
+        animation-name: ld-swell-in;
+      }
+
+      .ld-mode[data-loops="4"] .ld-tuned {
+        animation-name: ld-tuned-in;
+      }
+
+      .ld-vibrate {
+        transform-origin: 0 100px;
+        animation-name: ld-vibrate;
+        animation-timing-function: cubic-bezier(0.364, 0, 0.636, 1);
+        animation-fill-mode: both;
+        animation-direction: alternate;
+        animation-iteration-count: 30;
+        animation-range: cover 0% cover 100%;
+      }
+
+      .ld-needle {
+        animation-name: ld-needle;
+        animation-fill-mode: both;
+        animation-range: contain 0% contain 100%;
+      }
+    }
+  }
+}
+
+@keyframes ld-pen-on {
+  from,
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ld-swing {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(var(--ld-reach));
+  }
+}
+
+@keyframes ld-uncover {
+  from {
+    clip-path: inset(0 -1rem 100% -1rem);
+  }
+  to {
+    clip-path: inset(0 -1rem 0 -1rem);
+  }
+}
+
+@keyframes ld-trace {
+  from {
+    clip-path: inset(-1rem 100% -1rem 0);
+  }
+  to {
+    clip-path: inset(-1rem 0 -1rem 0);
+  }
+}
+
+@keyframes ld-fall {
+  99% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(150vh);
+    opacity: 0;
+  }
+}
+
+@keyframes ld-lead {
+  from {
+    clip-path: inset(-6rem 0 -1rem 100%);
+  }
+  to {
+    clip-path: inset(-6rem 0 -1rem -1rem);
+  }
+}
+
+@keyframes ld-show {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Readings appear only where the string is in tune. */
+@keyframes ld-tuned {
+  0%,
+  15%,
+  85%,
+  100% {
+    opacity: 0;
+  }
+  24%,
+  76% {
+    opacity: 1;
+  }
+}
+
+@keyframes ld-tuned-out {
+  0%,
+  52% {
+    opacity: 1;
+  }
+  70%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes ld-tuned-in {
+  0%,
+  30% {
+    opacity: 0;
+  }
+  48%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes ld-land {
+  from {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes ld-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes ld-bar {
+  from {
+    transform: translateY(var(--ld-swing));
+  }
+  to {
+    transform: translateY(calc(-1 * var(--ld-swing)));
+  }
+}
+
+@keyframes ld-race {
+  from {
+    transform: translateX(calc(-100% + 3rem));
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes ld-drop {
+  from {
+    transform: translateY(-90vh);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes ld-launch {
+  from {
+    transform: translate(-6rem, 70%) rotate(12deg);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes ld-ring {
+  from {
+    stroke-dashoffset: var(--ld-len);
+  }
+}
+
+@keyframes ld-row {
+  from {
+    transform: translateY(0.75rem);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes ld-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes ld-mode-on {
+  from,
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ld-swell {
+  0%,
+  100% {
+    transform: scaleY(0.04);
+  }
+  14%,
+  86% {
+    transform: scaleY(0.4);
+  }
+  27%,
+  73% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes ld-swell-out {
+  0%,
+  46% {
+    transform: scaleY(1);
+  }
+  72% {
+    transform: scaleY(0.4);
+  }
+  100% {
+    transform: scaleY(0.04);
+  }
+}
+
+@keyframes ld-swell-in {
+  0% {
+    transform: scaleY(0.04);
+  }
+  28% {
+    transform: scaleY(0.4);
+  }
+  54%,
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes ld-vibrate {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(-1);
+  }
+}
+
+@keyframes ld-needle {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}

@@ -19,28 +19,32 @@ export default async function AdminClassesPage() {
   const active = rows.filter((c) => !c.archivedAt);
   const archived = rows.filter((c) => c.archivedAt);
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-6">
+    <div className="mx-auto flex max-w-6xl flex-col gap-6">
       <PageHeader title={t.title} lead={t.lead} />
-      <SectionCard id="class-new" title={t.newClassTitle}>
-        <ClassForm />
-      </SectionCard>
-      {active.length === 0 ? (
-        <EmptyState
-          mascot="teacher"
-          title={t.emptyTitle}
-          description={t.emptyBody}
-        />
-      ) : (
-        <ClassList rows={active} showOwner={user.role === "admin"} />
-      )}
-      {archived.length > 0 && (
-        <details className="group space-y-3">
-          <summary className="min-h-11 cursor-pointer py-2 font-medium text-muted-foreground">
-            {t.showArchived(archived.length)}
-          </summary>
-          <ClassList rows={archived} showOwner={user.role === "admin"} />
-        </details>
-      )}
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="flex min-w-0 flex-col gap-6">
+          {active.length === 0 ? (
+            <EmptyState
+              mascot="teacher"
+              title={t.emptyTitle}
+              description={t.emptyBody}
+            />
+          ) : (
+            <ClassList rows={active} showOwner={user.role === "admin"} />
+          )}
+          {archived.length > 0 && (
+            <details className="group space-y-3">
+              <summary className="min-h-11 cursor-pointer py-2 font-medium text-muted-foreground">
+                {t.showArchived(archived.length)}
+              </summary>
+              <ClassList rows={archived} showOwner={user.role === "admin"} />
+            </details>
+          )}
+        </div>
+        <SectionCard id="class-new" title={t.newClassTitle}>
+          <ClassForm />
+        </SectionCard>
+      </div>
     </div>
   );
 }

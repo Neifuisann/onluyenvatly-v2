@@ -5,8 +5,8 @@ import { AiExplanation } from "@/features/ai/components/ai-explanation";
 import { needsAi, questionHash } from "@/features/ai/domain/explain";
 import { getReviewExplanations } from "@/features/ai/queries";
 import { ChoiceItem } from "@/features/attempts/components/result/choice-item";
-import { DeleteAttempt } from "@/features/attempts/components/result/delete-attempt";
 import { GuardTimeline } from "@/features/attempts/components/result/guard-timeline";
+import { QuestionMap } from "@/features/attempts/components/result/question-map";
 import { ReviewItem } from "@/features/attempts/components/result/review-item";
 import { ReviewList } from "@/features/attempts/components/result/review-list";
 import { ScoreHero } from "@/features/attempts/components/result/score-hero";
@@ -19,20 +19,23 @@ import {
   buildReview,
   type Reveal,
   revealFor,
+  reviewParts,
 } from "@/features/attempts/domain/review";
 import { revealAt } from "@/features/attempts/domain/schedule";
-import { resultCopy, reviewCopy } from "@/features/attempts/messages";
+import { resultCopy } from "@/features/attempts/messages";
 import { getAttemptForResult } from "@/features/attempts/queries";
+import { reviewListCopy } from "@/features/attempts/review-list-copy";
 import { AttemptIdSchema } from "@/features/attempts/schemas";
 import { requireStudent } from "@/features/auth/guards";
 import { withOptionOrder } from "@/features/lessons/domain/public-question";
 import { teachesLesson } from "@/features/lessons/ownership";
 import { getLessonOverview } from "@/features/lessons/queries";
+import { StudyLinks } from "@/features/materials/components/study-links";
 import { reviewCopy as practiceCopy } from "@/features/review/messages";
 import { getSettings } from "@/features/settings/queries";
-import { VideoReplay } from "@/features/video/components/video-replay";
 import { videoCopy } from "@/features/video/messages";
 import { formatDateTime } from "@/lib/dates";
+import { DeleteAttempt, VideoReplay } from "./extras";
 
 export const metadata: Metadata = {
   title: resultCopy.title,
@@ -138,6 +141,7 @@ export default async function AttemptResultPage({
       )}
       {entries ? (
         <ReviewList
+          map={<QuestionMap parts={reviewParts(entries)} />}
           items={entries.map((entry, i) => {
             const hash = hashes?.[i];
             return {
@@ -166,7 +170,7 @@ export default async function AttemptResultPage({
           className="flex flex-col gap-4"
         >
           <h2 id="choices-heading" className="heading-section">
-            {reviewCopy.heading}
+            {reviewListCopy.heading}
           </h2>
           <p className="flex items-start gap-2 rounded-lg border border-border/70 bg-surface p-5 shadow-card dark:border-border text-sm">
             <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
@@ -191,6 +195,7 @@ export default async function AttemptResultPage({
           })}
         </section>
       )}
+      {lesson && <StudyLinks lesson={lesson} />}
       {teacher && (
         <>
           <GuardTimeline events={attempt.guardEvents} />

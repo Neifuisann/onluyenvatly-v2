@@ -1,6 +1,6 @@
 /** Vietnamese copy for taking tests (07 §5.2, §6). */
 
-import { formatScore } from "@/lib/dates";
+import { formatScore } from "@/lib/format";
 
 export const questionTypeNames = {
   mcq: "Trắc nghiệm",
@@ -113,13 +113,6 @@ export const resultCopy = {
 
 /** Per-question review on the result page (07 §4 `ReviewItem`). */
 export const reviewCopy = {
-  heading: "Xem lại từng câu",
-  filterLabel: "Lọc câu hỏi",
-  all: (n: number) => `Tất cả ${n}`,
-  wrong: (n: number) => `Sai ${n}`,
-  right: (n: number) => `Đúng ${n}`,
-  emptyWrong: "Không có câu sai nào. Làm tốt lắm!",
-  emptyRight: "Chưa có câu nào đúng hoàn toàn. Xem lại các câu bên dưới nhé.",
   outcome: {
     correct: "Đúng",
     partial: "Đúng một phần",
@@ -128,6 +121,9 @@ export const reviewCopy = {
   },
   itemHeading: (i: number, type: string) => `Câu ${i} · ${type}`,
   marks: (earned: string, max: string) => `${earned}/${max}đ`,
+  mapItem: (n: number, outcome: string) => `Đến câu ${n}: ${outcome}`,
+  partScore: (right: number, of: number, earned: string, max: string) =>
+    `${right}/${of} câu đúng · ${earned}/${max}đ`,
   yourChoice: "Bạn chọn",
   correctAnswer: "Đáp án",
   noAnswer: "Bạn chưa trả lời",
@@ -162,38 +158,7 @@ export const submitCopy = {
   failed: "Chưa nộp được bài. Bạn thử lại nhé.",
 } as const;
 
-/** The start/continue panel on a lesson overview. */
-export const startCopy = {
-  heading: "Làm bài",
-  start: "Bắt đầu làm bài",
-  starting: "Đang chuẩn bị đề…",
-  failed: "Chưa mở được bài. Kiểm tra mạng rồi thử lại.",
-  continue: "Tiếp tục làm bài",
-  play: "Chơi ngay",
-  playing: "Đang gọi zombie…",
-  continueGame: "Chơi tiếp",
-  gameInProgress: "Bạn đang chơi dở. Zombie vẫn chờ ở đợt bạn dừng.",
-  watch: "Bắt đầu xem",
-  opening: "Đang mở video…",
-  continueVideo: "Xem tiếp",
-  videoInProgress: "Bạn đang xem dở. Video sẽ chạy tiếp từ chỗ bạn dừng.",
-  inProgress: "Bạn đang làm dở bài này.",
-  timeRunning: (when: string) =>
-    `Thời gian vẫn đang chạy, hết giờ lúc ${when}. Hết giờ, bài sẽ tự nộp với các câu đã lưu.`,
-  timeUp: "Đã hết giờ làm bài. Bài được nộp với các câu đã lưu.",
-  used: (used: number, max: number) => `Đã dùng ${used}/${max} lượt làm bài.`,
-  noneLeft: "Bạn đã dùng hết lượt làm bài này.",
-  startsAt: (when: string) => `Giờ bắt đầu: ${when}`,
-  answersAt: (when: string) => `Công bố đáp án và đóng bài: ${when}`,
-  notOpen: (when: string) => `Bài chưa mở. Bạn có thể bắt đầu từ ${when}.`,
-  closed: "Bài đã đóng vì đáp án đã được công bố.",
-  extra: (n: number) => `Giáo viên cho bạn thêm ${n} lượt làm bài.`,
-  history: "Các lần làm của bạn",
-  historyEmpty: "Bạn chưa làm bài này lần nào.",
-  score: (score: string) => `${score} điểm`,
-  viewResult: "Xem kết quả",
-  loading: "Đang tải lượt làm bài",
-} as const;
+export { startCopy } from "./start-copy";
 
 /** The editor's "Xem trước" tab: the runner in preview mode (S5-06). */
 export const previewCopy = {
@@ -235,17 +200,7 @@ export const guardCopy = {
   },
 } as const;
 
-/** "Xóa bài làm" on the result page, admins only (S6-04). */
-export const deleteAttemptCopy = {
-  section: "Quản trị bài làm",
-  button: "Xóa bài làm",
-  title: "Xóa bài làm này?",
-  body: "Bài làm bị xóa vĩnh viễn. Nếu bài tính điểm xếp hạng, điểm của học sinh được tính lại như chưa từng làm bài này. Lỗi sai đã ghi trong mục Ôn tập được giữ nguyên.",
-  confirm: "Xóa vĩnh viễn",
-  cancel: "Hủy",
-  close: "Đóng",
-  deleting: "Đang xóa…",
-} as const;
+export { deleteAttemptCopy } from "./delete-copy";
 
 /** `/admin/results` (S6-04). */
 export const resultsCopy = {
@@ -341,6 +296,20 @@ export const lessonResultsCopy = {
   emptyTitle: "Chưa có học sinh nộp bài",
   emptyBody: "Khi học sinh nộp bài này, danh sách sẽ hiện ở đây.",
   limited: (n: number) => `Chỉ hiển thị ${n} học sinh đầu tiên.`,
+  missing: {
+    heading: "Chưa nộp bài",
+    count: (missing: number, total: number) =>
+      missing ? `${missing}/${total} học sinh chưa nộp` : `${total} học sinh`,
+    all: "Cả lớp đã nộp bài này.",
+    started: "đang làm",
+    listLabel: (name: string) => `Học sinh chưa nộp của ${name}`,
+    copy: "Sao chép lời nhắc",
+    copyFor: (name: string) => `Sao chép lời nhắc cho ${name}`,
+    copied: "Đã sao chép",
+    failed: "Không sao chép được",
+    reminderLesson: (title: string) => `Bài: ${title}`,
+    reminderHeading: (n: number) => `Các bạn chưa nộp (${n}):`,
+  },
   // One student's tries.
   studentMeta: "Các lần làm bài",
   studentBack: "Danh sách học sinh",

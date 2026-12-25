@@ -39,7 +39,9 @@ export const TRAILING_POINTS =
 const FREE = /^\[\s*(?:tặng điểm|free)\s*\]$/iu;
 /** Video lessons: `[Video 1:23]`, when the question is asked. */
 const VIDEO = /^\[\s*video\s*:?\s*([^\]]*?)\s*\]$/iu;
-const EXPLANATION = /^giải thích\s*:\s*(.*)$/iu;
+/** Papers say it in many ways; the serializer always writes `Giải thích:`. */
+const EXPLANATION =
+  /^(?:giải thích|hướng dẫn giải|lời giải(?: chi tiết)?)\s*:\s*(.*)$/iu;
 const IMAGE =
   /^!\[([^\]\n]*)\]\(media:([A-Za-z0-9][A-Za-z0-9/_.-]*)(?:\s+=(\d+)x(\d+))?\)$/u;
 
@@ -108,6 +110,15 @@ export function unescapeLine(line: string, context: Context): string | null {
 /** Serializer side. */
 export function escapeLine(line: string, context: Context): string {
   return isSpecial(line, context) ? `\\${line}` : line;
+}
+
+/** An explanation as the parser would read it back: NFC, lines trimmed. */
+export function normalizeExplanation(text: string): string {
+  return normalizeInput(text)
+    .split("\n")
+    .map((l) => l.trim())
+    .join("\n")
+    .trim();
 }
 
 /** `1,5` → 1.5; null when it isn't a plain decimal number. */

@@ -6,11 +6,14 @@ import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import {
+  getAssignedStudents,
   getLessonStudents,
   LESSON_STUDENTS_LIMIT,
 } from "@/features/attempts/admin-queries";
 import { LessonStudents } from "@/features/attempts/components/admin/lesson-students";
+import { MissingStudents } from "@/features/attempts/components/admin/missing-students";
 import { summarizeStudents } from "@/features/attempts/domain/lesson-results";
+import { missingByClass } from "@/features/attempts/domain/missing";
 import { lessonResultsCopy as t } from "@/features/attempts/messages";
 import { requireTeacher } from "@/features/auth/guards";
 import { editHref, LessonIdSchema } from "@/features/lessons/domain/admin-list";
@@ -39,12 +42,21 @@ export default async function LessonResultsPage({
   const user = await requireTeacher();
   const id = LessonIdSchema.safeParse((await params).id);
   if (!id.success) notFound();
-  const [lesson, rows] = await Promise.all([
+  const [lesson, rows, assigned] = await Promise.all([
     getStatsLesson(user, id.data),
     getLessonStudents(id.data),
+    getAssignedStudents(id.data),
   ]);
   if (!lesson) notFound();
   const summary = summarizeStudents(rows);
+  const classes = missingByClass(assigned);
+  const missing = classes.length > 0 && (
+    <MissingStudents
+      lessonId={lesson.id}
+      lessonTitle={lesson.title}
+      classes={classes}
+    />
+  );
   const actionClass = buttonVariants({ variant: "secondary" });
 
   return (
@@ -96,6 +108,7 @@ export default async function LessonResultsPage({
               {t.limited(LESSON_STUDENTS_LIMIT)}
             </p>
           )}
+          {missing}
           <LessonStudents
             lessonId={lesson.id}
             rows={rows.map((r) => ({
@@ -111,11 +124,14 @@ export default async function LessonResultsPage({
           />
         </>
       ) : (
-        <EmptyState
-          mascot="laptop"
-          title={t.emptyTitle}
-          description={t.emptyBody}
-        />
+        <>
+          <EmptyState
+            mascot="laptop"
+            title={t.emptyTitle}
+            description={t.emptyBody}
+          />
+          {missing}
+        </>
       )}
     </div>
   );

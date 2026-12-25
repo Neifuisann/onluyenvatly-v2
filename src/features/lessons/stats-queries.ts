@@ -11,6 +11,7 @@ import {
   STATS_ATTEMPT_CAP,
   type StatsVersion,
 } from "./domain/stats";
+import { type StudentMatrix, studentMatrix } from "./domain/stats-matrix";
 import { type Owner, ownedBy } from "./ownership";
 import { getLessonWithAnswers } from "./queries";
 import type { Question } from "./schema";
@@ -115,6 +116,8 @@ export type StatsQuestion = Question extends infer Q
 
 export type LessonStatsData = {
   stats: LessonStats;
+  /** "Theo học sinh": every student's latest attempt. */
+  matrix: StudentMatrix;
   questions: StatsQuestion[];
   /** More than `STATS_ATTEMPT_CAP` attempts: only the latest were read. */
   capped: boolean;
@@ -123,7 +126,7 @@ export type LessonStatsData = {
 /**
  * Statistics of one version: its questions WITH ANSWERS (admin page only,
  * never a student route) and the latest 2,000 submitted attempts of
- * students, reduced by the pure `computeLessonStats`. Only the result is
+ * students, reduced by the pure `computeLessonStats` and `studentMatrix`. Only the result is
  * cached, not the attempts.
  */
 export async function getLessonStats(
@@ -158,13 +161,10 @@ export async function getLessonStats(
   ]);
   if (!questions) return null;
   const capped = rows.length > STATS_ATTEMPT_CAP;
-  const stats = computeLessonStats(
-    questions,
-    rows.slice(0, STATS_ATTEMPT_CAP),
-    tfScoring,
-  );
+  const read = rows.slice(0, STATS_ATTEMPT_CAP);
   return {
-    stats,
+    stats: computeLessonStats(questions, read, tfScoring),
+    matrix: studentMatrix(questions, read, tfScoring),
     questions: questions.map(({ explanation: _, ...q }) => q),
     capped,
   };

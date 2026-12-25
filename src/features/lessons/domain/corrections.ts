@@ -17,7 +17,7 @@ import {
 } from "../schema.ts";
 import { parseLessonText } from "./parser.ts";
 import { liveQuestions } from "./summary.ts";
-import { canonicalShortAnswer } from "./text-format.ts";
+import { canonicalShortAnswer, normalizeExplanation } from "./text-format.ts";
 
 export type Correction =
   | { kind: "mcq-answer"; questionId: string; answer: number }
@@ -26,6 +26,8 @@ export type Correction =
   | { kind: "points"; questionId: string; points: number }
   | { kind: "free"; questionId: string; free: boolean }
   | { kind: "remove"; questionId: string }
+  /** The worked solution (B-16); empty removes it. Marks never change. */
+  | { kind: "explanation"; questionId: string; explanation: string }
   | { kind: "content"; question: Question };
 
 export type CorrectionResult =
@@ -34,6 +36,8 @@ export type CorrectionResult =
       questions: Question[];
       /** Ids whose stored JSON changed. */
       changed: string[];
+      /** Of those, the ones whose marks may change: not just a solution. */
+      regrade: string[];
       /** New item points per question id (only where they change). */
       points: Map<string, number>;
     }
@@ -59,6 +63,13 @@ export function sameShape(a: Question, b: Question): boolean {
   if (a.type === "tf" && b.type === "tf")
     return a.statements.length === b.statements.length;
   return true;
+}
+
+/** The question with this worked solution; none when it is blank. */
+export function withExplanation(q: Question, text: string): Question {
+  const { explanation: _, ...rest } = q;
+  const explanation = normalizeExplanation(text);
+  return (explanation ? { ...rest, explanation } : rest) as Question;
 }
 
 function apply(q: Question, c: Correction): Question | string {
@@ -89,6 +100,8 @@ function apply(q: Question, c: Correction): Question | string {
     }
     case "remove":
       return { ...q, removed: true };
+    case "explanation":
+      return withExplanation(q, c.explanation);
     case "content":
       if (!sameShape(q, c.question)) return M.shapeChanged;
       // Same id; a corrected question is live.
@@ -146,15 +159,20 @@ export function applyCorrections(
     };
 
   const changed: string[] = [];
+  const regrade: string[] = [];
   const points = new Map<string, number>();
   valid.data.forEach((after, i) => {
     const before = questions[i] as Question;
     if (canonical(before) === canonical(after)) return;
     changed.push(after.id);
+    const solution = after.explanation ?? "";
+    if (canonical(withExplanation(before, solution)) === canonical(after))
+      return;
+    regrade.push(after.id);
     const p = newItemPoints(before, after, config);
     if (p !== undefined) points.set(after.id, p);
   });
-  return { ok: true, questions: valid.data, changed, points };
+  return { ok: true, questions: valid.data, changed, regrade, points };
 }
 
 /**
@@ -209,6 +227,9 @@ export function diffCorrections(
       out.push({ kind: "points", questionId, points: a.points });
     if (Boolean(a.free) !== Boolean(b.free))
       out.push({ kind: "free", questionId, free: Boolean(a.free) });
+    const explanation = normalizeExplanation(a.explanation ?? "");
+    if (explanation !== normalizeExplanation(b.explanation ?? ""))
+      out.push({ kind: "explanation", questionId, explanation });
   });
   return out;
 }
