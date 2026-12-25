@@ -135,23 +135,6 @@ export const onboardingCopy = {
   },
   stepsLabel: "Các bước bắt đầu",
   steps: ["Đăng ký", "Vào lớp", "Luyện đề"],
-  welcomeTitle: "Bắt đầu thế nào?",
-  welcomeLead: "Ba bước để làm quen với Ôn Luyện Vật Lý:",
-  welcomeSteps: [
-    {
-      title: "Chọn lớp của bạn",
-      body: "Vào mục Lớp học, chọn lớp giáo viên đã thêm bạn vào để thấy các bài.",
-    },
-    {
-      title: "Làm và nộp bài",
-      body: "Bài làm tự lưu. Nộp xong là có điểm; lời giải theo lịch giáo viên công bố.",
-    },
-    {
-      title: "Ôn lại câu sai",
-      body: "Mục Ôn tập gom các câu bạn làm sai để luyện lại.",
-    },
-  ],
-  welcomeCta: "Xem lớp của tôi",
 } as const;
 
 /** Page opened inside Zalo, Messenger… (`InAppBrowserPrompt`). */

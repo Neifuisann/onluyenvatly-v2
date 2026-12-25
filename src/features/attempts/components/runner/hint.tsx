@@ -15,6 +15,7 @@ import {
 } from "@/components/math-text/math-payload-text";
 import { Button } from "@/components/ui/button";
 import { hintCopy as t } from "../../messages";
+import { mathScroll } from "../math-scroll";
 
 /** Hints of the items already opened, restored after a reload. */
 export type RunnerHints = Record<number, MathPayload>;
@@ -118,13 +119,15 @@ export function QuestionHint({ index }: { index: number }) {
           <section
             ref={box}
             aria-label={t.titleFor(index + 1)}
-            className="scroll-mt-32 scroll-mb-28 rounded-lg bg-accent-soft/70 p-4 text-sm leading-relaxed"
+            className="scroll-mt-32 scroll-mb-[calc(var(--sheet,0px)+7rem)] rounded-lg bg-accent-soft/70 p-4 text-sm leading-relaxed"
           >
             <h3 className="mb-1 flex items-center gap-1.5 font-semibold">
               <Lightbulb aria-hidden className="size-4 text-accent-text" />
               {t.title}
             </h3>
-            <MathPayloadText payload={hint} />
+            <div className={mathScroll}>
+              <MathPayloadText payload={hint} />
+            </div>
           </section>
         )}
         {error && <p className="text-danger-text text-sm">{error}</p>}

@@ -2,9 +2,10 @@
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { LabId } from "../domain/topics";
+import { LOAD } from "../load";
 import { labFrameCopy as t } from "../messages";
 
-/** Loads the experiment when the reader comes near it (08 §1). */
+/** Loads the frame and this one experiment when the reader comes near (08 §1). */
 export function LabCard({ id }: { id: LabId }) {
   const root = useRef<HTMLDivElement>(null);
   const [body, setBody] = useState<ReactNode>(null);
@@ -16,8 +17,9 @@ export function LabCard({ id }: { id: LabId }) {
       ([e]) => {
         if (!e?.isIntersecting) return;
         seen.disconnect();
-        import("./lab").then(
-          ({ default: Lab }) => setBody(<Lab key={id} id={id} />),
+        Promise.all([import("./lab"), LOAD[id]()]).then(
+          ([{ default: Lab }, { default: lab }]) =>
+            setBody(<Lab key={id} lab={lab} />),
           () => setBody(<p role="alert">{t.failed}</p>),
         );
       },

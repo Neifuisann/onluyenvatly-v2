@@ -1,0 +1,20 @@
+export const projectileCopy = {
+  title: "Chuyển động ném",
+  lead: "Ngắm, ném và xem hai chuyển động cùng lúc: phương ngang đều đặn, phương thẳng đứng như rơi tự do.",
+  v0: "Tốc độ ném v₀",
+  angle: "Góc ném α",
+  h: "Độ cao ném h",
+  time: "Thời gian bay",
+  range: "Tầm xa L",
+  peak: "Độ cao lớn nhất H",
+  landing: "Tốc độ chạm đất",
+  target: "Bia 40 m",
+  hit: "Trúng bia!",
+  twin: (degrees: number) => `Góc ${degrees}°: cùng tầm xa`,
+  grab: "kéo mũi tên trên hình để ngắm, thả tay để ném.",
+  missions: [
+    "Bia rộng 3 m, tâm cách chân chỗ ném 40 m. Ném ngang (α = 0°) sao cho trúng bia.",
+    "Ném từ mặt đất (h = 0) với góc trên 60° mà vẫn trúng bia.",
+    "Ném từ mặt đất, tốc độ không quá 20 m/s mà vẫn trúng bia.",
+  ],
+} as const;

@@ -127,17 +127,34 @@ export function reviewParts(entries: readonly ReviewEntry[]): ReviewPart[] {
   return [...parts.values()];
 }
 
-export type ReviewFilter = "all" | "wrong" | "right";
+export type Losses = {
+  total: number;
+  /** The part that lost the most, when there is more than one part. */
+  worst: { type: Question["type"]; lost: number } | null;
+  /** Questions short of full marks, the most expensive first. */
+  items: { index: number; lost: number }[];
+};
 
-/** "Sai" lists anything short of full marks, blanks included. */
-export function matchesFilter(outcome: Outcome, filter: ReviewFilter) {
-  if (filter === "all") return true;
-  return (outcome === "correct") === (filter === "right");
-}
-
-export function countOutcomes(entries: readonly { outcome: Outcome }[]) {
-  const right = entries.filter((e) => e.outcome === "correct").length;
-  return { all: entries.length, right, wrong: entries.length - right };
+/** Where the marks went: what to look at first after a test. */
+export function lossesOf(entries: readonly ReviewEntry[]): Losses {
+  const items = entries
+    .map((e) => ({
+      index: e.index,
+      lost: (toCents(e.item.p) - toCents(e.earned)) / 100,
+    }))
+    .filter((i) => i.lost > 0)
+    // The sort is stable: the same loss keeps the test's order.
+    .sort((a, b) => b.lost - a.lost);
+  const parts = reviewParts(entries).map((p) => ({
+    type: p.type,
+    lost: (toCents(p.max) - toCents(p.earned)) / 100,
+  }));
+  const [worst] = [...parts].sort((a, b) => b.lost - a.lost);
+  return {
+    total: items.reduce((sum, i) => sum + toCents(i.lost), 0) / 100,
+    worst: worst && worst.lost > 0 && parts.length > 1 ? worst : null,
+    items,
+  };
 }
 
 /** Items with full marks; needs only the stored marks, never the answers. */

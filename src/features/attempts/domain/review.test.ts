@@ -3,8 +3,7 @@ import type { Question } from "../../lessons/schema.ts";
 import {
   buildReview,
   correctCount,
-  countOutcomes,
-  matchesFilter,
+  lossesOf,
   outcomeOf,
   revealFor,
   reviewParts,
@@ -178,22 +177,38 @@ describe("reviewParts", () => {
   });
 });
 
-describe("filters", () => {
-  const entries = [
-    { outcome: "correct" },
-    { outcome: "partial" },
-    { outcome: "blank" },
-    { outcome: "wrong" },
-  ] as const;
+describe("lossesOf", () => {
+  const q = (id: string, type: "short" | "tf"): Question =>
+    type === "short"
+      ? { id, type, stem: "", answer: "1" }
+      : { id, type, stem: "", statements: [{ text: "", answer: true }] };
+  const review = (list: Question[], p: number[], earned: number[]) =>
+    buildReview(
+      list.map((x, i) => ({ q: x.id, p: p[i] as number })),
+      [],
+      earned,
+      list,
+    );
 
-  it("counts right and everything else", () => {
-    expect(countOutcomes(entries)).toEqual({ all: 4, right: 1, wrong: 3 });
+  it("puts the most expensive questions and part first", () => {
+    const list = [q("a", "short"), q("b", "tf"), q("c", "short"), q("d", "tf")];
+    expect(lossesOf(review(list, [0.25, 1, 0.25, 1], [0, 0.1, 0, 1]))).toEqual({
+      total: 1.4,
+      worst: { type: "tf", lost: 0.9 },
+      items: [
+        { index: 1, lost: 0.9 },
+        { index: 0, lost: 0.25 },
+        { index: 2, lost: 0.25 },
+      ],
+    });
   });
 
-  it("matches by filter", () => {
-    const pick = (f: "all" | "wrong" | "right") =>
-      entries.filter((e) => matchesFilter(e.outcome, f)).length;
-    expect([pick("all"), pick("wrong"), pick("right")]).toEqual([4, 3, 1]);
+  it("names no part when nothing was lost or there is only one", () => {
+    expect(
+      lossesOf(review([q("a", "short"), q("b", "tf")], [1, 1], [1, 1])),
+    ).toEqual({ total: 0, worst: null, items: [] });
+    expect(lossesOf(review([q("a", "short")], [1], [0])).worst).toBeNull();
+    expect(lossesOf([]).worst).toBeNull();
   });
 });
 

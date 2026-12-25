@@ -1,0 +1,112 @@
+/*
+ * The reviewed paper on A4. Only pages with `.st-result` are touched, as this
+ * file stays loaded when the student moves on. Not in a layer: it has to win
+ * over the shell's utilities.
+ */
+@media print {
+  @page st-paper {
+    size: A4 portrait;
+    margin: 13mm 14mm 15mm;
+  }
+
+  body:has(.st-result) {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    background: none;
+    font-size: 10.5pt;
+
+    /* The shell: menus, top bar, the school's announcement. */
+    aside,
+    nav,
+    a[href="#main"],
+    header:has(+ div main),
+    p:has(+ main) {
+      display: none;
+    }
+
+    div:has(> main),
+    div:has(> div > main),
+    main {
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+    }
+  }
+
+  .st-result {
+    page: st-paper;
+    max-width: none;
+
+    /* Voting and asking the AI do nothing on paper. */
+    button {
+      display: none;
+    }
+
+    section[aria-labelledby="guard-heading"],
+    section[aria-labelledby="attempt-admin-heading"] {
+      display: none;
+    }
+
+    /* One question: a rule instead of a card, whole on one page if it fits. */
+    article {
+      display: block;
+      padding: 3.5mm 0;
+      border: 0;
+      border-bottom: 1px solid var(--border);
+      border-radius: 0;
+      box-shadow: none;
+      break-inside: avoid;
+    }
+
+    article > * + * {
+      margin-top: 2mm;
+    }
+
+    /* Options side by side when they are short enough. */
+    article ul {
+      grid-template-columns: repeat(auto-fit, minmax(78mm, 1fr));
+      gap: 1.5mm 3mm;
+    }
+
+    article li {
+      align-items: center;
+      padding: 0.75mm 2mm;
+      border-width: 1px;
+      border-radius: 2mm;
+    }
+
+    article li > span:first-child {
+      width: 6mm;
+      height: 6mm;
+      font-size: 9pt;
+    }
+
+    article li > span {
+      padding-top: 0;
+    }
+
+    article section {
+      padding: 2mm 3mm;
+      border-radius: 2mm;
+    }
+
+    article :is(th, td) {
+      padding-block: 1mm;
+    }
+
+    article :is(h3, h4, header) {
+      break-after: avoid;
+    }
+
+    img {
+      max-height: 65mm;
+      width: auto;
+    }
+
+    .math-display {
+      overflow: visible;
+    }
+  }
+}

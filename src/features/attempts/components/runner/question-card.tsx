@@ -4,6 +4,7 @@ import { Flag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { questionTypeNames, runnerCopy as t } from "../../messages";
+import { mathScroll } from "../math-scroll";
 import { QuestionHint } from "./hint";
 import { McqOptions } from "./mcq-options";
 import { PracticeCheck } from "./practice";
@@ -65,11 +66,15 @@ export function QuestionCard({
             aria-pressed={flagged}
             onClick={() => toggleFlag(index)}
             className={cn(
+              "max-sm:-my-1 max-sm:size-11 max-sm:px-0",
               flagged && "bg-accent text-accent-foreground hover:bg-accent/90",
             )}
           >
             <Flag aria-hidden className={cn(flagged && "fill-current")} />
-            {flagged ? t.flagged : t.flag}
+            {/* Phones: the question's type and marks keep to one line. */}
+            <span className="max-sm:sr-only">
+              {flagged ? t.flagged : t.flag}
+            </span>
           </Button>
         ) : (
           flagged && (
@@ -80,7 +85,9 @@ export function QuestionCard({
           )
         )}
       </header>
-      <div className="text-stem sm:text-[1.1875rem]">{question.stem}</div>
+      <div className={cn("text-stem sm:text-[1.1875rem]", mathScroll)}>
+        {question.stem}
+      </div>
       {question.type === "mcq" && (
         <McqOptions index={index} options={question.options ?? []} />
       )}

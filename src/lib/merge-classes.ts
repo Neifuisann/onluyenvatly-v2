@@ -89,6 +89,7 @@ const RULES = (
     ["list-type", one("list-none")],
     "align",
 
+    ["bg-size", /^bg-\[(length|size):/],
     ["bg-repeat", /^bg-(no-)?repeat/],
     ["bg-color", /^bg-/],
     "from",
@@ -97,7 +98,7 @@ const RULES = (
     ["rounded", /^rounded(-|$)/, "rounded-t rounded-b rounded-r"],
     ["border-collapse", one("border-(collapse|separate)")],
     "border-spacing",
-    ["border-style", one("border-(dashed|none)")],
+    ["border-style", one("border-(dashed|dotted|none)")],
     ["border-w-y", RegExp(`^border-y(-${LENGTH}|$)`), "border-w-t border-w-b"],
     ["border-w-t", RegExp(`^border-t(-${LENGTH}|$)`)],
     ["border-w-b", RegExp(`^border-b(-${LENGTH}|$)`)],
@@ -155,7 +156,11 @@ function classify(name: string): Known | null {
   const base = name.slice(start);
   const important = base.startsWith("!") || base.endsWith("!");
   const plain = base.replace(/^!|!$/g, "");
-  const rule = RULES.find(([, match]) => match.test(plain));
+  // `[--sheet:52dvh]`: an arbitrary property overrides only itself.
+  const property = /^\[([\w-]+):/.exec(plain)?.[1];
+  const rule = property
+    ? ([property, /^/] as Rule)
+    : RULES.find(([, match]) => match.test(plain));
   if (!rule) return null;
   // An arbitrary variant (`[&_svg]:`) keeps its place; the others commute.
   const variant = variants.some((v) => v.startsWith("["))
@@ -163,7 +168,7 @@ function classify(name: string): Known | null {
     : variants.sort().join(":");
   return {
     variant: `${variant}${important ? "!" : ""}|`,
-    group: rule[0],
+    group: property ? `[${property}]` : rule[0],
     also: rule[2]?.split(" ").filter(Boolean) ?? [],
   };
 }

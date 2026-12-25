@@ -1,0 +1,22 @@
+export const fieldCopy = {
+  title: "Điện trường",
+  lead: "Đường sức đi ra từ điện tích dương, đi vào điện tích âm. Đặt điểm M ở đâu thì cường độ điện trường bằng 0?",
+  q1: "Điện tích q₁",
+  q2: "Điện tích q₂",
+  d: "Khoảng cách q₁q₂",
+  x: "Vị trí M theo phương ngang",
+  y: "Vị trí M theo phương dọc",
+  total: "Cường độ điện trường E tại M",
+  first: "E₁ do q₁",
+  second: "E₂ do q₂",
+  potential: "Điện thế tại M",
+  force: "Lực lên điện tích thử +1 nC",
+  on: "M trùng điện tích",
+  zero: "E = 0",
+  grab: "kéo điểm M hoặc hai điện tích ngay trên hình.",
+  missions: [
+    "Cho hai điện tích cùng dấu rồi tìm điểm M có E = 0.",
+    "Cho hai điện tích trái dấu rồi tìm điểm M có điện thế bằng 0 mà E vẫn khác 0.",
+    "Hai điện tích trái dấu vẫn có điểm E = 0. Tìm điểm đó (gợi ý: hai độ lớn phải khác nhau).",
+  ],
+} as const;

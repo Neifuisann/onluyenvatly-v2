@@ -223,6 +223,7 @@ export function shadow({ c }: Pen, x: number, y: number, r: number, dark = 1) {
   c.restore();
 }
 
+/** Text; "v_x" sets the letter after "_" as a subscript. */
 export function label(
   { c, font, color }: Pen,
   text: string,
@@ -240,11 +241,28 @@ export function label(
     bold?: boolean;
   } = {},
 ) {
-  c.font = `${bold ? 700 : 500} ${size}px ${font}`;
+  const face = (px: number) => `${bold ? 700 : 500} ${px}px ${font}`;
+  c.font = face(size);
   c.textAlign = align;
   c.textBaseline = "middle";
   c.fillStyle = tone;
-  c.fillText(text, x, y);
+  if (!text.includes("_")) {
+    c.fillText(text, x, y);
+    return;
+  }
+  const parts = text.split(/_(.)/).map((part, i) => {
+    c.font = face(i % 2 ? size * 0.72 : size);
+    return { part, low: i % 2 === 1, wide: c.measureText(part).width };
+  });
+  const wide = parts.reduce((sum, p) => sum + p.wide, 0);
+  let left =
+    align === "right" ? x - wide : align === "center" ? x - wide / 2 : x;
+  c.textAlign = "left";
+  for (const p of parts) {
+    c.font = face(p.low ? size * 0.72 : size);
+    c.fillText(p.part, left, p.low ? y + size * 0.26 : y);
+    left += p.wide;
+  }
 }
 
 export function box(
@@ -253,7 +271,7 @@ export function box(
   y: number,
   w: number,
   h: number,
-  r: number,
+  r: number | number[],
   color: string,
 ) {
   c.beginPath();
@@ -294,5 +312,38 @@ export function arrow(
     ],
     color,
     3,
+  );
+}
+
+/** A vector's name: a letter with a small arrow above it. */
+export function vector(
+  pen: Pen,
+  name: string,
+  x: number,
+  y: number,
+  tone: string,
+  size = 14,
+) {
+  label(pen, name, x, y, { align: "center", size, tone, bold: true });
+  const top = y - size * 0.68;
+  const half = size * 0.36;
+  line(
+    pen,
+    [
+      [x - half, top],
+      [x + half, top],
+    ],
+    tone,
+    1.3,
+  );
+  line(
+    pen,
+    [
+      [x + half - 2.6, top - 2.2],
+      [x + half, top],
+      [x + half - 2.6, top + 2.2],
+    ],
+    tone,
+    1.3,
   );
 }

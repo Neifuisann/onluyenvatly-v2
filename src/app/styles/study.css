@@ -939,6 +939,576 @@
     }
   }
 
+  /* ── Thẻ công thức: the sheet ── */
+
+  .study-to-formulas {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    width: fit-content;
+    max-width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    padding: 0.625rem 1rem 0.625rem 0.625rem;
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+    transition: border-color 150ms;
+  }
+
+  .study-to-formulas:hover {
+    border-color: var(--primary);
+  }
+
+  .study-to-formulas > :first-child {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.75rem;
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  .study-to-formulas strong,
+  .study-to-formulas strong + span {
+    display: block;
+    line-height: 1.35;
+  }
+
+  .study-to-formulas strong + span {
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+  }
+
+  .study-to-formulas > svg {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--muted-foreground);
+  }
+
+  .study-of-topic {
+    border-left: 4px solid var(--accent);
+    padding-left: 1rem;
+  }
+
+  .study-of-topic h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .study-of-topic h2 svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--accent-text);
+  }
+
+  .study-of-topic ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .study-of-topic a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 1.375rem;
+    padding: 0.375rem 1rem;
+    background: var(--surface);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.35;
+    transition: border-color 150ms;
+  }
+
+  .study-of-topic a:hover {
+    border-color: var(--primary);
+  }
+
+  .study-of-topic a svg {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    color: var(--muted-foreground);
+  }
+
+  .study-known {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .study-known-bar,
+  .study-deck-bar {
+    height: 0.5rem;
+    overflow: hidden;
+    border-radius: 1rem;
+    background: linear-gradient(
+      to right,
+      color-mix(in oklch, var(--success) 35%, var(--muted)) var(--seen, 0%),
+      var(--muted) var(--seen, 0%)
+    );
+  }
+
+  .study-known-bar::before,
+  .study-deck-bar::before {
+    content: "";
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--success);
+    transform: translateX(calc((var(--known) - 1) * 100%));
+    transition: transform 300ms var(--ease-out-soft);
+  }
+
+  .study-sheet-chapter {
+    scroll-margin-top: 5rem;
+    padding-top: 1rem;
+  }
+
+  .study-sheet-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .study-sheet-head > a {
+    margin-left: auto;
+  }
+
+  .study-sheet-list {
+    column-gap: 1rem;
+  }
+
+  @media (min-width: 48rem) {
+    .study-sheet-list {
+      columns: 2;
+    }
+  }
+
+  @media (min-width: 72rem) {
+    .study-sheet-list {
+      columns: 3;
+    }
+  }
+
+  .study-formula {
+    display: grid;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding: 1rem;
+    break-inside: avoid;
+    scroll-margin-top: 5rem;
+  }
+
+  .study-formula > * {
+    min-width: 0;
+  }
+
+  .study-formula:target {
+    border-color: var(--accent-text);
+    box-shadow: 0 0 0 3px var(--accent);
+  }
+
+  .study-formula-name {
+    font-weight: 650;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  .study-formula-lines {
+    display: grid;
+    gap: 0.625rem;
+    border-radius: 0.75rem;
+    padding: 0.875rem 0.75rem;
+    background: var(--primary-soft);
+    text-align: center;
+  }
+
+  .study-formula-lines > div {
+    overflow: auto hidden;
+    padding-block: 0.125rem;
+    font-size: 1.0625rem;
+  }
+
+  .study-formula-lines p {
+    margin-bottom: 0.125rem;
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+  }
+
+  .study-formula-symbols {
+    display: grid;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  .study-formula-symbols > div {
+    display: grid;
+    grid-template-columns: 3.75rem minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+
+  .study-formula-unit {
+    white-space: nowrap;
+    font-weight: 600;
+  }
+
+  .study-formula-condition {
+    border-top: 1px solid var(--border);
+    padding-top: 0.625rem;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .study-formula-topic {
+    display: inline-flex;
+    width: fit-content;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.5rem;
+    margin-block: -0.5rem;
+    color: var(--primary);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.35;
+  }
+
+  .study-formula-topic:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .study-formula-topic svg {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+  }
+
+  /* ── Thẻ công thức: the hand in the header, and the deck ── */
+
+  .study-hand {
+    display: grid;
+    place-items: center;
+    height: 10rem;
+    overflow-y: clip;
+  }
+
+  /* The middle card lies on the other two. */
+  .study-hand > :nth-child(2) {
+    --drop: 1rem;
+    z-index: 1;
+  }
+
+  .study-hand > span,
+  .study-face {
+    border-radius: 1.25rem;
+    background: var(--ink-foreground);
+    color: var(--ink);
+    box-shadow: var(--shadow-popover);
+  }
+
+  .study-hand > span {
+    display: grid;
+    grid-area: 1 / 1;
+    place-items: center;
+    width: 7rem;
+    height: 9.5rem;
+    border-top: 0.5rem solid var(--accent);
+    font-size: 0.9375rem;
+    transform: translate(calc(var(--i) * 6.25rem), var(--drop, 1.75rem))
+      rotate(calc(var(--i) * 9deg));
+  }
+
+  .study-deck {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    overflow: hidden;
+    border: 0;
+    padding: max(0.75rem, env(safe-area-inset-top)) 1rem
+      max(1rem, env(safe-area-inset-bottom));
+    background: var(--ink)
+      radial-gradient(
+        ellipse 80% 60% at 50% 45%,
+        color-mix(in oklch, var(--primary) 26%, transparent),
+        transparent 75%
+      );
+    color: var(--ink-foreground);
+  }
+
+  .study-deck[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    justify-items: center;
+    gap: 1rem;
+  }
+
+  .study-deck-top,
+  .study-deck-actions {
+    width: 100%;
+    max-width: 34rem;
+  }
+
+  .study-deck-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem 1rem;
+  }
+
+  .study-deck-bar {
+    --known: var(--done);
+    grid-column: 1 / -1;
+    background: var(--lane);
+  }
+
+  .study-deck-table {
+    position: relative;
+    width: 100%;
+    max-width: 27rem;
+    height: 100%;
+    max-height: 36rem;
+    align-self: center;
+    perspective: 1400px;
+  }
+
+  /* The rest of the pack, under the card in play. */
+  .study-deck-table::before,
+  .study-deck-table::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 1.25rem;
+    background: color-mix(in oklch, var(--ink-foreground) 55%, var(--ink));
+    transform-origin: 50% 100%;
+    transform: translateY(0.625rem) scale(0.94);
+  }
+
+  .study-deck-table::after {
+    z-index: -1;
+    background: color-mix(in oklch, var(--ink-foreground) 28%, var(--ink));
+    transform: translateY(1.25rem) scale(0.88);
+  }
+
+  .study-deck-table[data-left="1"]::before,
+  .study-deck-table:is([data-left="1"], [data-left="2"])::after {
+    display: none;
+  }
+
+  .study-card {
+    --dx: 0px;
+    --pull: 0;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    cursor: pointer;
+    touch-action: pan-y;
+    transform: translateX(var(--dx)) rotate(calc(var(--pull) * 5deg));
+    transform-style: preserve-3d;
+    transition: transform 260ms var(--ease-out-soft);
+  }
+
+  .study-card[data-held] {
+    transition: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .study-card-turn {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transition: transform 560ms cubic-bezier(0.3, 1.25, 0.5, 1);
+  }
+
+  .study-card[data-flipped="true"] .study-card-turn {
+    transform: rotateY(180deg);
+  }
+
+  .study-face {
+    position: absolute;
+    inset: 0;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    border-top: 0.625rem solid var(--accent);
+    padding: 1.25rem;
+    backface-visibility: hidden;
+  }
+
+  .study-face:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 4px;
+  }
+
+  .study-face-front {
+    display: grid;
+    align-content: center;
+    gap: 1rem;
+    background-image:
+      linear-gradient(
+        color-mix(in oklch, var(--ink) 6%, transparent) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        90deg,
+        color-mix(in oklch, var(--ink) 6%, transparent) 1px,
+        transparent 1px
+      );
+    background-size: 28px 28px;
+    text-align: center;
+  }
+
+  .study-face-name {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 1.3rem + 2vw, 2.375rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .study-face-hint {
+    max-width: 17rem;
+    margin-inline: auto;
+    color: color-mix(in oklch, var(--ink) 75%, var(--ink-foreground));
+    font-size: 0.9375rem;
+    text-wrap: balance;
+  }
+
+  .study-face-back {
+    --muted-foreground: color-mix(
+      in oklch,
+      var(--ink) 75%,
+      var(--ink-foreground)
+    );
+    --primary-soft: color-mix(in oklch, var(--ink) 7%, var(--ink-foreground));
+    --border: color-mix(in oklch, var(--ink) 18%, var(--ink-foreground));
+    transform: rotateY(180deg);
+  }
+
+  .study-face-back > div {
+    display: grid;
+    align-content: center;
+    gap: 0.875rem;
+    min-height: 100%;
+  }
+
+  .study-face-back > div > * {
+    min-width: 0;
+  }
+
+  .study-face-small {
+    font-weight: 650;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .study-face .study-formula-lines > div {
+    font-size: 1.25rem;
+  }
+
+  .study-stamp {
+    position: absolute;
+    top: 2rem;
+    z-index: 2;
+    border: 3px solid currentColor;
+    border-radius: 0.625rem;
+    padding: 0.25rem 0.75rem;
+    background: var(--ink-foreground);
+    color: var(--ink);
+    font-size: 1.25rem;
+    font-weight: 700;
+    pointer-events: none;
+  }
+
+  .study-stamp-knew {
+    left: 1.25rem;
+    opacity: clamp(0, var(--pull), 1);
+    transform: rotate(-10deg);
+    background: var(--success);
+    color: var(--success-foreground);
+  }
+
+  .study-stamp-forgot {
+    right: 1.25rem;
+    opacity: clamp(0, -1 * var(--pull), 1);
+    transform: rotate(10deg);
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  .study-deck-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    padding-top: 1.25rem;
+  }
+
+  .study-deck-actions button {
+    padding-inline: 0.5rem;
+  }
+
+  @media (max-width: 399px) {
+    .study-deck-actions button svg {
+      display: none;
+    }
+  }
+
+  .study-deck-keys,
+  .study-deck-swipe {
+    grid-column: 1 / -1;
+    color: var(--ink-muted);
+    font-size: 0.8125rem;
+    text-align: center;
+  }
+
+  @media (pointer: coarse) {
+    .study-deck-keys {
+      display: none;
+    }
+  }
+
+  @media not (pointer: coarse) {
+    .study-deck-swipe {
+      display: none;
+    }
+  }
+
+  .study-deck-done {
+    display: grid;
+    grid-row: 2 / 4;
+    align-content: center;
+    justify-items: center;
+    gap: 0.75rem;
+    max-width: 26rem;
+    overflow-y: auto;
+    text-align: center;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .study-card {
+      animation: study-deal 320ms var(--ease-out-soft);
+    }
+  }
+
+  @keyframes study-deal {
+    from {
+      transform: translateY(0.625rem) scale(0.94);
+    }
+  }
+
   @keyframes study-read {
     from {
       transform: scaleX(0);
@@ -1245,6 +1815,122 @@
     }
     to {
       transform: translateY(45px);
+    }
+  }
+}
+
+/*
+ * A grade's formulas on A4, two columns, black on white in either theme.
+ * Outside the layer: the page's utilities sit in a later one.
+ */
+@page study-sheet {
+  size: A4 portrait;
+  margin: 11mm;
+}
+
+@media print {
+  html:has(.study-sheet) {
+    background: none;
+    color-scheme: light;
+  }
+
+  body:has(.study-sheet) {
+    background: none;
+
+    .study-noprint,
+    .study-sheet header :is(a, button),
+    .study-formula-topic,
+    > header,
+    > footer {
+      display: none;
+    }
+  }
+
+  .study-sheet {
+    --foreground: black;
+    --surface-foreground: black;
+    --muted-foreground: black;
+    --surface: white;
+    --border: silver;
+    page: study-sheet;
+    max-width: none;
+    padding: 0;
+    color: black;
+    font-size: 8.5pt;
+
+    .study-title {
+      font-size: 18pt;
+    }
+
+    .study-sheet-chapter {
+      padding-top: 2mm;
+    }
+
+    .study-sheet-head {
+      margin-bottom: 2mm;
+      break-after: avoid;
+    }
+
+    .study-sheet-head h2 {
+      font-size: 12pt;
+    }
+
+    .study-chapter-no {
+      width: 6mm;
+      height: 6mm;
+      border-width: 1.5px;
+      border-color: black;
+      font-size: 9pt;
+    }
+
+    /* One pair of columns through all chapters: no half-empty pages. */
+    .study-sheet-chapters {
+      columns: 2;
+      column-gap: 4mm;
+    }
+
+    .study-sheet-list {
+      columns: auto;
+    }
+
+    .study-formula {
+      gap: 1mm;
+      margin-bottom: 2.5mm;
+      border: 1px solid silver;
+      border-radius: 1.5mm;
+      padding: 2mm;
+      box-shadow: none;
+    }
+
+    .study-formula-lines {
+      gap: 1mm;
+      padding: 0;
+      background: none;
+    }
+
+    .study-formula-lines > div {
+      overflow: visible;
+      font-size: 9.5pt;
+    }
+
+    .study-formula-lines p,
+    .study-formula-symbols,
+    .study-formula-condition {
+      font-size: 7.5pt;
+      line-height: 1.35;
+    }
+
+    .study-formula-symbols {
+      gap: 0;
+    }
+
+    .study-formula-symbols > div {
+      grid-template-columns: 12mm minmax(0, 1fr);
+      gap: 1.5mm;
+    }
+
+    .study-formula-condition {
+      padding-top: 1mm;
     }
   }
 }

@@ -6,7 +6,9 @@ import {
   ChevronRight,
   Flag,
   LayoutList,
+  PenLine,
   Send,
+  ShieldCheck,
   Square,
   X,
 } from "lucide-react";
@@ -28,9 +30,11 @@ import {
   practiceCopy,
   previewCopy,
   saveCopy,
+  scratchButtonCopy,
   runnerCopy as t,
 } from "../../messages";
 import { HintProvider, type RunnerHints } from "./hint";
+import { clearScratch } from "./local-copy";
 import { PracticeProvider, type RunnerPractice } from "./practice";
 import { PreviewProvider, PreviewResult, type RunnerPreview } from "./preview";
 import { QuestionCard } from "./question-card";
@@ -44,6 +48,7 @@ import { useAutosave } from "./use-autosave";
 import { useExamGuard } from "./use-exam-guard";
 import { useLeaveGuard } from "./use-leave-guard";
 import { useReadingPosition } from "./use-reading-position";
+import { useScratch } from "./use-scratch";
 import { useSubmit } from "./use-submit";
 
 export type RunnerProps = {
@@ -130,7 +135,14 @@ function RunnerScreen({
   useExamGuard(examGuard && !preview, startedAt, serverNow);
   // Closed elsewhere (another tab submitted, the deadline passed): the page
   // itself redirects to the result once refreshed.
-  const save = useAutosave(attemptId, () => router.refresh(), !preview);
+  const save = useAutosave(
+    attemptId,
+    () => {
+      clearScratch(attemptId);
+      router.refresh();
+    },
+    !preview,
+  );
   const leaveHref =
     exitHref ?? (lessonId ? `/lessons/${lessonId}` : "/dashboard");
   const guard = useLeaveGuard(!preview, leaveHref);
@@ -149,6 +161,18 @@ function RunnerScreen({
   const total = questions.length;
   const last = current === total - 1;
   const { answered } = summarize({ answers, flagged: [], current });
+  const scratch = useScratch();
+  const { setIndex: setPaperIndex } = scratch;
+  // In the list the paper stays with its question while the page scrolls.
+  const sheet = view === "single" ? current : scratch.index;
+  const toggleScratch = () => {
+    if (scratch.open && sheet === current) scratch.close();
+    else void scratch.show(current);
+  };
+  const scratchKey = useRef(toggleScratch);
+  useEffect(() => {
+    scratchKey.current = toggleScratch;
+  });
 
   // Remembered preference; desktops default to the list (07 §5.2).
   useEffect(() => {
@@ -162,6 +186,7 @@ function RunnerScreen({
 
   const changeView = (next: View) => {
     setView(next);
+    setPaperIndex(current);
     try {
       localStorage.setItem(VIEW_KEY, next);
     } catch {}
@@ -176,6 +201,7 @@ function RunnerScreen({
   const pick = useCallback(
     (index: number, focus = true) => {
       api.getState().goTo(index);
+      setPaperIndex(api.getState().current);
       setNavOpen(false);
       setSubmitOpen(false);
       requestAnimationFrame(() => {
@@ -186,10 +212,10 @@ function RunnerScreen({
         if (focus) el.focus({ preventScroll: true });
       });
     },
-    [api, view, scrollToCard],
+    [api, view, scrollToCard, setPaperIndex],
   );
 
-  // Desktop shortcuts: 1–6 / A–E choose, ←/→ move, F flag, Enter next.
+  // Desktop shortcuts: 1–6 / A–E choose, ←/→ move, F flag, N paper, Enter next.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -202,6 +228,7 @@ function RunnerScreen({
       if (key === "arrowright") pick(s.current + 1, false);
       else if (key === "arrowleft") pick(s.current - 1, false);
       else if (key === "f") s.toggleFlag(s.current);
+      else if (key === "n" && !preview) scratchKey.current();
       else if (key === "enter" && !target?.closest("button, a"))
         pick(s.current + 1, false);
       else {
@@ -221,7 +248,7 @@ function RunnerScreen({
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [api, pick, questions]);
+  }, [api, pick, questions, preview]);
 
   const question = questions[current];
 
@@ -230,6 +257,13 @@ function RunnerScreen({
       className={cn(
         "flex flex-col",
         preview ? "rounded-xl border bg-background" : "min-h-dvh",
+        scratch.open && [
+          scratch.large
+            ? "[--sheet:88dvh] lg:[--sheet:min(44rem,80dvh)]"
+            : "[--sheet:52dvh] lg:[--sheet:min(26rem,60dvh)]",
+          // A phone on its side: the paper takes the right half.
+          "[@media(max-height:500px)_and_(max-width:1023px)]:pr-[50vw]",
+        ],
       )}
     >
       <header
@@ -281,6 +315,19 @@ function RunnerScreen({
                 }}
               />
             )}
+            {!preview && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                aria-expanded={scratch.open}
+                onClick={toggleScratch}
+                className="hidden h-10 px-3 text-muted-foreground hover:text-foreground aria-expanded:bg-primary-soft aria-expanded:text-primary lg:inline-flex"
+              >
+                <PenLine aria-hidden />
+                {scratchButtonCopy.open}
+              </Button>
+            )}
             <Button
               type="button"
               variant="ghost"
@@ -324,15 +371,16 @@ function RunnerScreen({
                   {practiceCopy.badge}
                 </span>
               )}
+              {examGuard && (
+                <span className="flex shrink-0 items-center gap-1 text-muted-foreground text-xs">
+                  <ShieldCheck aria-hidden className="size-3.5" />
+                  <span className="sr-only sm:not-sr-only">{t.guardBadge}</span>
+                </span>
+              )}
               <SaveIndicator status={save.status} />
             </>
           )}
         </div>
-        {examGuard && (
-          <p className="mx-auto max-w-5xl px-4 pb-2.5 text-muted-foreground text-xs">
-            {t.guardNotice}
-          </p>
-        )}
         {(save.status === "offline" || save.status === "signed-out") && (
           <div className="border-t bg-surface">
             <Alert
@@ -361,10 +409,23 @@ function RunnerScreen({
 
       <Main
         id={preview ? undefined : "main"}
-        className="mx-auto w-full max-w-5xl flex-1 px-4 py-5 sm:py-8 lg:grid lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-start lg:gap-8"
+        className={cn(
+          "mx-auto w-full max-w-5xl flex-1 px-4 py-5 sm:py-8 lg:grid lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-start lg:gap-8",
+          // The end of the question can be scrolled out from under the paper.
+          scratch.open &&
+            "max-lg:[@media(min-height:501px)]:pb-[calc(var(--sheet)+1rem)]",
+        )}
       >
         {!preview && <h1 className="sr-only">{title}</h1>}
         <div className="space-y-4">
+          {/* On the first question, not in the header: on a phone it would
+              take three lines from every question. */}
+          {examGuard && (view === "list" || current === 0) && (
+            <p className="flex gap-2 px-1 text-muted-foreground text-sm">
+              <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0" />
+              {t.guardNotice}
+            </p>
+          )}
           {view === "single"
             ? question && (
                 <QuestionCard
@@ -394,7 +455,7 @@ function RunnerScreen({
               <Button
                 type="button"
                 variant="secondary"
-                onClick={() => pick(current - 1, false)}
+                onClick={() => pick(current - 1)}
                 disabled={current === 0}
                 className="ml-auto"
               >
@@ -404,7 +465,7 @@ function RunnerScreen({
               <Button
                 type="button"
                 variant="secondary"
-                onClick={() => pick(current + 1, false)}
+                onClick={() => pick(current + 1)}
                 disabled={last}
               >
                 {t.next}
@@ -413,7 +474,7 @@ function RunnerScreen({
             </div>
           )}
           <p className="hidden text-muted-foreground text-xs lg:block">
-            {t.keyboardHint}
+            {preview ? t.keyboardHint : t.keyboardHintScratch}
           </p>
         </div>
         <aside
@@ -437,7 +498,28 @@ function RunnerScreen({
       </Main>
 
       <footer className="sticky bottom-0 z-20 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
-        <div className="mx-auto flex max-w-lg items-center gap-1.5 rounded-[1.75rem] border border-border/70 bg-surface/90 p-1.5 shadow-raised backdrop-blur-xl dark:border-border">
+        <div className="@container mx-auto flex max-w-xl items-center gap-1.5 rounded-[1.75rem] border border-border/70 bg-surface/90 p-1.5 shadow-raised backdrop-blur-xl dark:border-border">
+          {!preview && (
+            <Button
+              type="button"
+              variant="secondary"
+              aria-expanded={scratch.open}
+              onClick={toggleScratch}
+              className={cn(
+                "h-12 min-w-12 border-0 bg-muted shadow-none",
+                view === "single" ? "px-0 @min-[26rem]:px-4" : "px-4",
+              )}
+            >
+              <PenLine aria-hidden />
+              <span
+                className={cn(
+                  view === "single" && "sr-only @min-[26rem]:not-sr-only",
+                )}
+              >
+                {scratchButtonCopy.open}
+              </span>
+            </Button>
+          )}
           {view === "single" ? (
             <>
               <Button
@@ -446,25 +528,37 @@ function RunnerScreen({
                 aria-pressed={flagged}
                 onClick={() => toggleFlag(current)}
                 className={cn(
-                  "h-12 border-0 bg-muted shadow-none",
+                  "h-12 min-w-12 border-0 bg-muted px-0 shadow-none @min-[32rem]:px-4",
                   flagged &&
                     "bg-accent text-accent-foreground hover:bg-accent/90",
                 )}
               >
                 <Flag aria-hidden className={cn(flagged && "fill-current")} />
-                <span className="sr-only min-[380px]:not-sr-only">
+                <span className="sr-only @min-[32rem]:not-sr-only">
                   {flagged ? t.flagged : t.flag}
                 </span>
               </Button>
               <Button
                 type="button"
                 variant="secondary"
-                onClick={() => pick(current - 1, false)}
+                onClick={() => pick(current - 1)}
                 disabled={current === 0}
-                className="ml-auto h-12 border-0 shadow-none"
+                className={cn(
+                  "ml-auto h-12 min-w-12 border-0 px-0 shadow-none",
+                  last ? "@min-[22rem]:px-5" : "@min-[20rem]:px-5",
+                )}
               >
                 <ChevronLeft aria-hidden />
-                {t.prev}
+                <span
+                  className={cn(
+                    "sr-only",
+                    last
+                      ? "@min-[22rem]:not-sr-only"
+                      : "@min-[20rem]:not-sr-only",
+                  )}
+                >
+                  {t.prev}
+                </span>
               </Button>
               {last ? (
                 <Button
@@ -479,7 +573,7 @@ function RunnerScreen({
                 <Button
                   type="button"
                   className="h-12 px-6"
-                  onClick={() => pick(current + 1, false)}
+                  onClick={() => pick(current + 1)}
                 >
                   {t.next}
                   <ChevronRight aria-hidden />
@@ -489,7 +583,7 @@ function RunnerScreen({
           ) : (
             <Button
               type="button"
-              className="h-12 w-full"
+              className="h-12 flex-1"
               onClick={() => setSubmitOpen(true)}
             >
               <Send aria-hidden />
@@ -499,6 +593,27 @@ function RunnerScreen({
         </div>
       </footer>
 
+      {scratch.Paper && (
+        <scratch.Paper
+          attemptId={attemptId}
+          count={total}
+          index={sheet}
+          reading={current}
+          open={scratch.open}
+          large={scratch.large}
+          onLarge={scratch.setLarge}
+          onSwitch={setPaperIndex}
+          onClose={scratch.close}
+        />
+      )}
+      {scratch.error && (
+        <p
+          role="alert"
+          className="fixed inset-x-4 bottom-24 z-30 mx-auto max-w-md rounded-lg bg-ink px-4 py-3 text-center text-ink-foreground text-sm shadow-popover lg:bottom-6"
+        >
+          {scratch.error}
+        </p>
+      )}
       <Dialog
         open={navOpen}
         onClose={() => setNavOpen(false)}

@@ -2,6 +2,8 @@ import "server-only";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { attempts, lessons, users } from "@/db/schema";
+import { vnDateKey } from "@/lib/dates";
+import { type ActiveDay, activitySince } from "./domain/week";
 
 /**
  * Per-user dashboard reads (S4-06, kind R, never shared-cached). With the
@@ -19,17 +21,22 @@ export type DashboardStats = {
   doneLessonIds: number[];
   /** Up to the 7 latest rating changes, oldest first. */
   recent: RatingPoint[];
+  /** Days with something handed in, over the weeks the goal looks at. */
+  activity: ActiveDay[];
 };
 
 /**
- * Rating, open mistakes, finished lessons and the last rating changes in one
- * round trip. Each subquery is served by a `(user_id, …)` index: `ratings`
+ * Rating, open mistakes, finished lessons, the last rating changes and the
+ * active days of the last weeks (B-07, any mode) in one round trip. Each subquery is served by a `(user_id, …)` index: `ratings`
  * pkey, `mistakes_user_status_idx`, `attempts_user_submitted_idx`,
- * `rating_events_user_created_idx`.
+ * `rating_events_user_created_idx`; the days are a range of
+ * `attempts_user_submitted_idx`, at most 84 rows back.
  */
 export async function getDashboardStats(
   userId: string,
+  now = new Date(),
 ): Promise<DashboardStats> {
+  const since = activitySince(vnDateKey(now)).toISOString();
   const [row] = await db
     .select({
       rating: sql<
@@ -46,6 +53,14 @@ export async function getDashboardStats(
         from (select before, after, delta, created_at, id from rating_events
           where user_id = ${userId}
           order by created_at desc, id desc limit 7) e)`,
+      activity: sql<unknown>`(select coalesce(json_agg(json_build_object(
+          'day', d.day, 'count', d.n) order by d.day), '[]'::json)
+        from (select to_char(submitted_at at time zone 'Asia/Ho_Chi_Minh',
+            'YYYY-MM-DD') as day, count(*)::int as n
+          from attempts
+          where user_id = ${userId} and status = 'submitted'
+            and submitted_at >= ${since}::timestamptz
+          group by 1) d)`,
     })
     .from(users)
     .where(eq(users.id, userId))
@@ -55,6 +70,7 @@ export async function getDashboardStats(
     openMistakes: row?.openMistakes ?? 0,
     doneLessonIds: parseArray(row?.done).map(Number),
     recent: parseJson<RatingPoint[]>(row?.recent, []),
+    activity: parseJson<ActiveDay[]>(row?.activity, []),
   };
 }
 

@@ -23,7 +23,6 @@ import { tierOf } from "@/features/rating/domain/rating";
 import { ratingSeries } from "@/features/rating/domain/sparkline";
 import { formatRating, ratingCopy } from "@/features/rating/messages";
 import { formatClock } from "@/lib/format";
-import { onboardingCopy } from "@/lib/messages";
 import { cn } from "@/lib/utils";
 import type { ContinueSummary } from "../domain/dashboard";
 import { dashboardCopy as t } from "../messages";
@@ -110,49 +109,15 @@ export function ContinueCard({
   );
 }
 
-/**
- * First visit (no attempt yet): how the site works in three steps. It needs
- * no dismiss button or storage; it goes away after the first test.
- */
-export function WelcomeCard() {
-  return (
-    <section
-      aria-labelledby="welcome-heading"
-      className={cn(
-        cardClass,
-        "flex animate-rise items-center gap-6 p-5 sm:p-7",
-      )}
-    >
-      <div className="min-w-0 flex-1 space-y-4">
-        <div className="space-y-1">
-          <h2 id="welcome-heading" className="heading-section">
-            {onboardingCopy.welcomeTitle}
-          </h2>
-          <p className="text-muted-foreground">{onboardingCopy.welcomeLead}</p>
-        </div>
-        <ol className="grid gap-3 sm:grid-cols-3">
-          {onboardingCopy.welcomeSteps.map((step, i) => (
-            <li key={step.title} className="flex gap-3">
-              <span className="num flex size-8 shrink-0 items-center justify-center rounded-full bg-primary font-bold font-display text-primary-foreground text-sm">
-                {i + 1}
-              </span>
-              <span>
-                <span className="block font-semibold">{step.title}</span>
-                <span className="block text-muted-foreground text-sm">
-                  {step.body}
-                </span>
-              </span>
-            </li>
-          ))}
-        </ol>
-      </div>
-      <Mascot pose="teacher" size={140} className="hidden shrink-0 md:block" />
-    </section>
-  );
-}
-
 /** The first recommendation, featured when nothing is in progress. */
-export function NextLessonCard({ lesson }: { lesson: CatalogItem }) {
+export function NextLessonCard({
+  lesson,
+  first = false,
+}: {
+  lesson: CatalogItem;
+  /** Nothing handed in yet. */
+  first?: boolean;
+}) {
   return (
     <Link
       href={`/lessons/${lesson.id}`}
@@ -169,7 +134,7 @@ export function NextLessonCard({ lesson }: { lesson: CatalogItem }) {
       <div className="space-y-3 sm:max-w-[54%] lg:space-y-4">
         <p className="eyebrow inline-flex items-center gap-2 text-ink-muted">
           <span aria-hidden className="size-2 rounded-full bg-accent" />
-          {t.nextLesson}
+          {first ? t.firstLesson : t.nextLesson}
         </p>
         <h3 className="break-words font-display font-semibold text-[1.75rem] leading-[1.15] tracking-tight sm:text-4xl">
           {lesson.title}
@@ -355,6 +320,8 @@ export function DashboardCardsSkeleton() {
     <>
       <Skeleton className="h-96 w-full rounded-xl sm:h-72" />
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <Skeleton className="h-56 rounded-lg sm:col-span-2 lg:h-44" />
+        <Skeleton className="hidden h-44 rounded-lg lg:block" />
         <Skeleton className="h-40 rounded-lg sm:col-span-2 lg:row-span-2 lg:h-52" />
         <Skeleton className="h-32 rounded-lg" />
         <Skeleton className="h-32 rounded-lg" />

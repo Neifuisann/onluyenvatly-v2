@@ -3,7 +3,7 @@
  * preview), in server actions (save) and in the migration script.
  *
  *   Câu 1: stem            [0.25 pts] at the end sets points
- *   ![alt](media:p =WxH)   image of the stem, or of the option above it
+ *   ![alt](media:p =WxH)   image of the stem, the option above it or the hint
  *   A. …  *B. …            mcq (A–F, `*` marks the answer)
  *   *a) …  b) …            true/false (a–h, `*` marks true statements)
  *   Answer: 0,63 ± 0,01    short answer, optional absolute tolerance
@@ -202,11 +202,11 @@ export function parseLessonText(
       return false;
     };
 
-    if (kind.kind === "text" && q.inHint) {
+    // A picture under the hint is a line of it, as in a worked solution.
+    if ((kind.kind === "text" || kind.kind === "image") && q.inHint) {
       q.hint?.push(escaped ?? line);
       return;
     }
-    const afterHint = q.inHint;
     q.inHint = false;
 
     switch (kind.kind) {
@@ -246,10 +246,6 @@ export function parseLessonText(
         q.explanation = [kind.rest];
         return;
       case "image": {
-        if (afterHint) {
-          issue("HINT_IMAGE", lineNo, col, M.HINT_IMAGE);
-          return;
-        }
         const target = lastElement();
         if (q.statements.length > 0 && target !== q.stem) {
           issue("IMAGE_NOT_ALLOWED", lineNo, col, M.IMAGE_NOT_ALLOWED);

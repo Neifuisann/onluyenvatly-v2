@@ -8,7 +8,10 @@ export const reviewCopy = {
   empty: "Chưa có câu nào cần ôn.",
   emptyHint:
     "Câu bạn làm sai, đúng một phần hoặc bỏ trống trong bài kiểm tra sẽ hiện ở đây.",
-  browse: "Xem danh sách bài",
+  allClear: (n: number) =>
+    `Bạn đã ôn xong ${n} câu từng làm sai. Làm bài mới để thử sức tiếp nhé.`,
+  browse: "Chọn bài để làm",
+  toMap: "Xem bản đồ kiến thức",
   emptyFiltered: "Không có câu nào khớp bộ lọc.",
   clearFilters: "Xóa bộ lọc",
   filtersLabel: "Lọc câu cần ôn",
@@ -26,7 +29,12 @@ export const reviewCopy = {
   // Start panel
   startTitle: "Tạo bài ôn tập",
   startLead:
-    "Lấy những câu bạn sai nhiều nhất theo bộ lọc đang chọn. Mỗi câu có nút “Kiểm tra” để xem ngay đáp án; bài ôn tập không tính vào xếp hạng.",
+    "Câu sai nhiều nhất được hỏi trước. Bấm “Kiểm tra” ở mỗi câu là biết ngay đáp án; bài ôn tập không tính vào xếp hạng.",
+  startCount: "câu cần ôn",
+  startFilter: (parts: readonly string[]) => `Đang lọc: ${parts.join(" · ")}`,
+  resolved: (n: number) => `Đã ôn xong ${n} câu`,
+  theory: (topic: string) => `Đọc lại trước khi ôn: ${topic}`,
+  sizeAll: (n: number) => `Tất cả ${n} câu`,
   size: "Số câu",
   sizeOption: (n: number) => `${n} câu`,
   available: (n: number) =>
@@ -47,6 +55,7 @@ export const reviewCopy = {
   listTitle: "Câu cần ôn",
   fromLesson: (title: string) => `Bài: ${title}`,
   wrongCount: (n: number) => `Sai ${n} lần`,
+  almost: "Còn 1 lần đúng nữa",
   lastSeen: (when: string) => `Lần gần nhất: ${when}`,
   hidden: "Chưa công bố đáp án",
   openAttempt: "Xem bài làm",

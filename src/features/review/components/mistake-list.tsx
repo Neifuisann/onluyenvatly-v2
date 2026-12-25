@@ -1,9 +1,10 @@
-import { EyeOff } from "lucide-react";
+import { Check, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { MathText } from "@/components/math-text/math-text";
 import { QuestionImage } from "@/components/math-text/question-image";
 import type { PublicQuestion } from "@/features/lessons/domain/public-question";
 import { formatDateTime } from "@/lib/dates";
+import { RESOLVE_STREAK } from "../domain/mistakes";
 import { reviewCopy as t } from "../messages";
 import type { MistakeRow } from "../queries";
 
@@ -38,6 +39,13 @@ export function MistakeList({
               <span className="rounded-full bg-danger-soft px-2.5 py-1 font-semibold text-danger-text">
                 {t.wrongCount(row.wrongCount)}
               </span>
+              {/* Whether an answer was right waits for the answers (ADR-004). */}
+              {row.practicable && row.correctStreak === RESOLVE_STREAK - 1 && (
+                <span className="flex items-center gap-1 rounded-full bg-success-soft px-2.5 py-1 font-semibold text-success-text">
+                  <Check aria-hidden className="size-3" strokeWidth={3} />
+                  {t.almost}
+                </span>
+              )}
               {!row.practicable && (
                 <span className="flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-muted-foreground">
                   <EyeOff aria-hidden className="size-3" />

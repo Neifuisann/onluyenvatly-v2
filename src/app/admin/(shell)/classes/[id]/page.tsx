@@ -1,7 +1,11 @@
+import { Table2 } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader, SectionCard } from "@/components/page-header";
+import { buttonVariants } from "@/components/ui/button";
 import { requireTeacher } from "@/features/auth/guards";
+import { AttentionBlock } from "@/features/classes/components/admin/attention-list";
 import { ClassDanger } from "@/features/classes/components/admin/class-danger";
 import { ClassForm } from "@/features/classes/components/admin/class-form";
 import { InvitePanel } from "@/features/classes/components/admin/invite-panel";
@@ -14,6 +18,8 @@ import {
   getClassMembers,
   getTeacherClass,
 } from "@/features/classes/queries";
+import { reportCopy } from "@/features/classes/report-copy";
+import { getClassAttention } from "@/features/classes/report-queries";
 import { getAssignableLessons } from "@/features/lessons/admin-queries";
 import { DEFAULT_SUBJECT, SubjectSchema, subjectLabel } from "@/lib/subjects";
 
@@ -22,7 +28,8 @@ export const metadata: Metadata = { title: t.title };
 /**
  * `/admin/classes/[id]` (B-03): one of the teacher's classes: its details,
  * students (add by phone, approve or reject requests, remove) and lessons ("Giao bài"). Another
- * teacher's class is a 404. Per request.
+ * teacher's class is a 404. "Cần chú ý" (B-04) is one more read over the
+ * newest lessons. Per request.
  */
 export default async function AdminClassPage({
   params,
@@ -32,10 +39,11 @@ export default async function AdminClassPage({
   if (!id.success) notFound();
   const cls = await getTeacherClass(user, id.data);
   if (!cls) notFound();
-  const [members, assigned, lessons] = await Promise.all([
+  const [members, assigned, lessons, attention] = await Promise.all([
     getClassMembers(cls.id),
     getClassLessonIds(cls.id),
     getAssignableLessons(user),
+    cls.archivedAt ? null : getClassAttention(user, cls.id, new Date()),
   ]);
   const archived = Boolean(cls.archivedAt);
   const requests = members.filter((m) => m.requested).length;
@@ -60,7 +68,24 @@ export default async function AdminClassPage({
             </span>
           )
         }
+        actions={
+          <Link
+            href={`/admin/classes/${cls.id}/report`}
+            prefetch={false}
+            className={buttonVariants()}
+          >
+            <Table2 aria-hidden />
+            {reportCopy.open}
+          </Link>
+        }
       />
+
+      {attention && (attention.enoughData || attention.students.length > 0) && (
+        <AttentionBlock
+          students={attention.students.map((s) => ({ ...s, classId: cls.id }))}
+          visible={5}
+        />
+      )}
 
       <SectionCard
         id="class-invite"

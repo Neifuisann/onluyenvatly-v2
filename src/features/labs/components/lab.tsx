@@ -4,15 +4,8 @@ import { ArrowRight, Hand, Pause, Play, RotateCcw } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import type { LabId } from "../domain/topics";
-import { labCopy as t } from "../lab-copy";
-import {
-  LABS,
-  type Lab as LabSpec,
-  num,
-  type Param,
-  type Values,
-} from "../labs";
+import { stageCopy as t } from "../copy/stage";
+import { type Lab as LabSpec, num, type Param, type Values } from "../kit";
 import { type Pen, penColors } from "../pen";
 
 /**
@@ -20,8 +13,7 @@ import { type Pen, penColors } from "../pen";
  * challenges the physics marks. Nothing is stored or sent. It rests while
  * off screen, and starts paused for people who prefer reduced motion.
  */
-export default function Lab({ id }: { id: LabId }) {
-  const lab = LABS[id];
+export default function Lab({ lab }: { lab: LabSpec }) {
   const initial = useMemo(
     () => Object.fromEntries(lab.params.map((p) => [p.key, p.initial])),
     [lab],
@@ -64,7 +56,10 @@ export default function Lab({ id }: { id: LabId }) {
               setPlaying(false);
             }}
             onPull={setValues}
-            onRelease={() => setPlaying(true)}
+            onRelease={() => {
+              setEnded(false);
+              setPlaying(true);
+            }}
           />
         </div>
         <div className="study-lab-bar">
@@ -108,14 +103,17 @@ export default function Lab({ id }: { id: LabId }) {
         <div className="study-lab-side">
           <fieldset className="study-lab-controls">
             <legend className="sr-only">{t.controls}</legend>
-            {lab.params.map((p) => (
-              <Slider
-                key={p.key}
-                param={p}
-                value={values[p.key] ?? p.initial}
-                onChange={(v) => change(p.key, v)}
-              />
-            ))}
+            {lab.params.map((p) => {
+              const Control = p.options ? Choice : Slider;
+              return (
+                <Control
+                  key={p.key}
+                  param={p}
+                  value={values[p.key] ?? p.initial}
+                  onChange={(v) => change(p.key, v)}
+                />
+              );
+            })}
           </fieldset>
           <Missions lab={lab} values={values} />
         </div>
@@ -134,15 +132,40 @@ export default function Lab({ id }: { id: LabId }) {
   );
 }
 
-function Slider({
-  param: p,
-  value,
-  onChange,
-}: {
+type ControlProps = {
   param: Param;
   value: number;
   onChange: (v: number) => void;
-}) {
+};
+
+/** A few named states side by side, such as a switch. */
+function Choice({ param: p, value, onChange }: ControlProps) {
+  const name = useId();
+  return (
+    <fieldset>
+      <legend className="mb-1.5 font-medium text-sm">{p.label}</legend>
+      <div className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-muted p-1">
+        {p.options?.map((option, i) => (
+          <label
+            key={option}
+            className="flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-transparent px-3 text-center font-medium text-muted-foreground text-sm transition-colors hover:text-foreground has-checked:border-primary has-checked:bg-surface has-checked:font-semibold has-checked:text-foreground has-checked:shadow-card has-focus-visible:outline-2 has-focus-visible:outline-ring has-focus-visible:outline-offset-2"
+          >
+            <input
+              type="radio"
+              name={name}
+              checked={value === i}
+              onChange={() => onChange(i)}
+              className="sr-only"
+            />
+            {option}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+function Slider({ param: p, value, onChange }: ControlProps) {
   const id = useId();
   const digits = (String(p.step).split(".")[1] ?? "").length;
   const shown =
@@ -283,13 +306,23 @@ function Stage({
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const time = useRef(0);
-  const held = useRef(false);
-  const paintNow = useRef(() => {});
+  /** What the hand holds: true, or which of several things. */
+  const held = useRef<boolean | string>(false);
+  /** Draws once, unless a frame is on its way anyway. */
+  const refresh = useRef(() => {});
+  /** Starts or stops the clock, whichever is due. */
+  const wake = useRef(() => {});
   const ready = useMemo(() => lab.prepare?.(values), [lab, values]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new run starts from a new world
   const world = useMemo(() => lab.world?.(), [lab, run]);
-  const pace =
-    typeof lab.pace === "function" ? lab.pace(values) : (lab.pace ?? 1);
+
+  // The clock reads the newest values here and never restarts for them, so
+  // the motion goes on smoothly while a slider or the object is pulled.
+  const latest = useRef({ values, ready, onEnd });
+  useEffect(() => {
+    latest.current = { values, ready, onEnd };
+    refresh.current();
+  });
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new run starts the clock again
   useEffect(() => {
@@ -317,27 +350,42 @@ function Stage({
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
       c.clearRect(0, 0, w, h);
       const pen: Pen = { c, w, h, color, font };
-      lab.draw(pen, values, time.current, world ?? ready);
+      const now = latest.current;
+      lab.draw(pen, now.values, time.current, world ?? now.ready);
     };
-    paintNow.current = paint;
-    const end = lab.duration?.(values) ?? Number.POSITIVE_INFINITY;
     const tick = (now: number) => {
+      frame = 0;
+      const v = latest.current.values;
+      const end = lab.duration?.(v) ?? Number.POSITIVE_INFINITY;
+      const pace =
+        typeof lab.pace === "function" ? lab.pace(v) : (lab.pace ?? 1);
       // A tab coming back must not jump: at most 50 ms a frame.
       const passed =
         before === null ? 0 : Math.min(0.05, (now - before) / 1000);
       before = now;
       if (!(held.current && lab.grab?.release))
         time.current = Math.min(end, time.current + passed * pace);
-      lab.step?.(world, values, passed);
+      lab.step?.(world, v, passed);
       paint();
       if (time.current < end) frame = requestAnimationFrame(tick);
-      else onEnd();
+      else latest.current.onEnd();
     };
     const start = () => {
+      const moves = playing || (held.current && lab.grab?.live);
+      if (moves && visible && !lab.still) {
+        if (!frame) {
+          before = null;
+          frame = requestAnimationFrame(tick);
+        }
+        return;
+      }
       cancelAnimationFrame(frame);
-      before = null;
-      if (playing && visible && !lab.still) frame = requestAnimationFrame(tick);
-      else paint();
+      frame = 0;
+      paint();
+    };
+    wake.current = start;
+    refresh.current = () => {
+      if (!frame) paint();
     };
 
     const size = new ResizeObserver(paint);
@@ -352,8 +400,10 @@ function Stage({
       cancelAnimationFrame(frame);
       size.disconnect();
       seen.disconnect();
+      wake.current = () => {};
+      refresh.current = () => {};
     };
-  }, [lab, values, playing, run, ready, world, pace]);
+  }, [lab, playing, run, world]);
 
   const { grab } = lab;
   const inHand = (clientX: number, clientY: number) => {
@@ -371,17 +421,22 @@ function Stage({
   const pull = (e: React.PointerEvent) => {
     const hand = inHand(e.clientX, e.clientY);
     if (!grab || !hand) return;
-    const next = grab.pull(hand.size, values, hand.at);
+    const part = typeof held.current === "string" ? held.current : undefined;
+    const next = grab.pull(hand.size, values, hand.at, part, world);
     if (grab.release) time.current = 0;
     // The same stop on the slider still has to be drawn at the pulled place.
     if (Object.keys(next).every((k) => next[k] === values[k]))
-      paintNow.current();
+      refresh.current();
     else onPull(next);
   };
   const letGo = () => {
     if (!held.current) return;
     held.current = false;
     if (canvas.current) canvas.current.style.cursor = "";
+    if (grab?.live) {
+      grab.drop?.(world);
+      wake.current();
+    }
     if (
       grab?.release &&
       !window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -415,11 +470,13 @@ function Stage({
         aria-label={description}
         className="block w-full font-display"
         onPointerDown={(e) => {
-          if (e.button || !inHand(e.clientX, e.clientY)?.holds) return;
-          held.current = true;
+          const holds = inHand(e.clientX, e.clientY)?.holds;
+          if (e.button || !holds) return;
+          held.current = holds;
           e.currentTarget.setPointerCapture(e.pointerId);
           e.currentTarget.style.cursor = "grabbing";
           pull(e);
+          if (grab?.live) wake.current();
         }}
         onPointerMove={(e) => {
           if (held.current) pull(e);

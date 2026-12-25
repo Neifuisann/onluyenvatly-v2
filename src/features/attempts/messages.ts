@@ -53,12 +53,21 @@ export const runnerCopy = {
   shortPlaceholder: "Nhập đáp số",
   guardNotice:
     "Bài có giám sát: hệ thống ghi lại khi bạn rời khỏi trang làm bài, và không cho sao chép đề.",
+  guardBadge: "Có giám sát",
   keyboardHint:
     "Phím tắt: 1–4 chọn đáp án, ←/→ chuyển câu, F đánh dấu, Enter câu sau.",
+  keyboardHintScratch:
+    "Phím tắt: 1–4 chọn đáp án, ←/→ chuyển câu, F đánh dấu, N mở nháp, Enter câu sau.",
   errorTitle: "Không tải được bài làm",
   errorBody:
     "Hệ thống đang gặp sự cố. Bài làm vẫn được lưu trên máy, hãy thử lại sau giây lát.",
   retry: "Thử lại",
+} as const;
+
+/** The runner's button for the scratch paper; the paper has its own copy. */
+export const scratchButtonCopy = {
+  open: "Nháp",
+  failed: "Chưa mở được giấy nháp. Kiểm tra mạng rồi thử lại.",
 } as const;
 
 /** "Xem gợi ý" under a question, when the lesson allows hints. */

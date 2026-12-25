@@ -1,4 +1,5 @@
 import { catalog } from "@/content/ly-thuyet/catalog";
+import { FORMULA_PATHS } from "@/features/formulas/domain/sheet";
 import { LAB_IDS, labHref } from "@/features/labs/domain/topics";
 import { allTopics } from "@/features/materials/domain/materials";
 
@@ -9,6 +10,7 @@ import { allTopics } from "@/features/materials/domain/materials";
 export const PUBLIC_PATHS: readonly string[] = [
   "/",
   "/ly-thuyet",
+  ...FORMULA_PATHS,
   "/thi-nghiem",
   "/gallery",
   "/privacy",

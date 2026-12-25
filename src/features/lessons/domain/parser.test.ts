@@ -4,7 +4,7 @@ import { questionsArb } from "@/test/arbitraries";
 import type { Question } from "../schema";
 import { QuestionsSchema } from "../schema";
 import { type ParseOptions, parseLessonText, stemKey } from "./parser";
-import { serializeLesson } from "./serializer";
+import { serializeLesson, serializeQuestion } from "./serializer";
 
 /** Deterministic ids for tests: q_new1, q_new2, … */
 function counter(): ParseOptions {
@@ -229,10 +229,27 @@ describe("Gợi ý:", () => {
     ]);
   });
 
-  it("refuses a picture instead of moving it to the question", () => {
-    expect(
-      errors("Câu 1: x?\nAnswer: 1\nGợi ý: a\n![](media:a.webp)"),
-    ).toMatchObject([{ code: "HINT_IMAGE", line: 4 }]);
+  it("keeps the hint's pictures in the hint, through a round trip", () => {
+    const text =
+      "Câu 1: x?\nAnswer: 1\nGợi ý: a\n![Hình](media:a.webp =40x30)\nb";
+    const { questions, issues } = parse(text);
+    expect(issues).toEqual([]);
+    const [q] = questions;
+    expect(q?.hint).toBe("a\n![Hình](media:a.webp =40x30)\nb");
+    expect(q).not.toHaveProperty("image");
+    expect(parse(q ? serializeQuestion(q, 0) : "").questions[0]?.hint).toBe(
+      q?.hint,
+    );
+  });
+
+  it("takes a hint that is only a picture", () => {
+    for (const gap of [" ", "\n"]) {
+      const { questions, issues } = parse(
+        `Câu 1: x?\nAnswer: 1\nGợi ý:${gap}![](media:a.webp)`,
+      );
+      expect(issues).toEqual([]);
+      expect(questions[0]?.hint).toBe("![](media:a.webp)");
+    }
   });
 });
 

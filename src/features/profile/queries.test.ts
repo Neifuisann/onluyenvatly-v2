@@ -1,9 +1,11 @@
+import { eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { db } from "@/db/client";
 import {
   attempts,
   lessons,
   lessonVersions,
+  mistakes,
   ratingEvents,
   ratings,
   users,
@@ -11,7 +13,7 @@ import {
 import type { TestDb } from "@/test/db";
 import { HISTORY_PAGE_SIZE } from "./domain/profile";
 import {
-  getAccuracy,
+  getLearningRecord,
   getMyHistory,
   getProfileSummary,
   getRatingHistory,
@@ -179,28 +181,130 @@ describe("getRatingHistory", () => {
   });
 });
 
-describe("getAccuracy", () => {
-  it("groups marks by the question's type in its own version, and chapter", async () => {
-    const rows = await getAccuracy(me);
-    const sorted = [...rows].sort((a, b) =>
-      `${a.type}${a.chapter}`.localeCompare(`${b.type}${b.chapter}`),
-    );
-    expect(sorted).toEqual([
-      { type: "mcq", chapter: "Sóng cơ", questions: 1, earned: 1, points: 1 },
-      {
-        type: "short",
-        chapter: "Dao động cơ",
-        questions: 1,
-        earned: 0,
-        points: 2,
-      },
-      { type: "tf", chapter: "Sóng cơ", questions: 1, earned: 0.5, points: 1 },
+describe("getLearningRecord", () => {
+  const brief = (rows: Awaited<ReturnType<typeof getLearningRecord>>["rows"]) =>
+    rows
+      .map((r) => [r.type, r.chapter, r.questions, r.earned, r.points])
+      .sort((a, b) => `${a[1]}${a[0]}`.localeCompare(`${b[1]}${b[0]}`));
+
+  it("groups marks by lesson and the question's type in its own version", async () => {
+    const { rows, hiddenLessons } = await getLearningRecord(me);
+    expect(brief(rows)).toEqual([
+      ["short", "Dao động cơ", 1, 0, 2],
+      ["mcq", "Sóng cơ", 1, 1, 1],
+      ["tf", "Sóng cơ", 1, 0.5, 1],
     ]);
+    expect(hiddenLessons).toBe(0);
+    expect(rows[0]).toMatchObject({ grade: null, tags: [], mistakes: 0 });
     expect(JSON.stringify(rows)).not.toContain("SECRET");
   });
 
   it("is empty without submitted tests", async () => {
-    expect(await getAccuracy(fresh)).toEqual([]);
+    expect(await getLearningRecord(fresh)).toEqual({
+      rows: [],
+      hiddenLessons: 0,
+    });
+  });
+
+  it("counts a question once, with its latest answer, practice included", async () => {
+    const student1 = await student("0900000003");
+    const heat = await lessonWith("Vật lí nhiệt", [
+      [q("h1", "mcq"), q("h2", "mcq")],
+    ]);
+    const [v] = heat.versionIds as [number];
+    await tdb.insert(mistakes).values([
+      {
+        userId: student1,
+        lessonId: heat.lessonId,
+        questionId: "h2",
+        lessonVersionId: v,
+      },
+      {
+        userId: student1,
+        lessonId: heat.lessonId,
+        questionId: "h1",
+        lessonVersionId: v,
+        status: "resolved",
+      },
+    ]);
+    await tdb.insert(attempts).values([
+      {
+        userId: student1,
+        lessonId: heat.lessonId,
+        lessonVersionId: v,
+        status: "submitted",
+        items: [
+          { q: "h1", p: 1 },
+          { q: "h2", p: 1 },
+        ],
+        answers: ["B", "B"],
+        earned: [0, 0],
+        maxScore: 2,
+        submittedAt: new Date("2026-10-01T01:00:00Z"),
+      },
+      // A practice set has no lesson of its own: the item's version has.
+      {
+        userId: student1,
+        mode: "review",
+        status: "submitted",
+        items: [{ q: "h1", v, p: 1 }],
+        answers: ["A"],
+        earned: [1],
+        maxScore: 1,
+        submittedAt: new Date("2026-10-02T01:00:00Z"),
+      },
+    ]);
+    const { rows } = await getLearningRecord(student1);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      lessonId: heat.lessonId,
+      questions: 2,
+      earned: 1,
+      points: 2,
+      mistakes: 1,
+    });
+  });
+
+  it("leaves out lessons whose answers are not shown yet", async () => {
+    const student2 = await student("0900000004");
+    const configs = {
+      Never: { revealAnswers: "never" },
+      Unscheduled: { revealAnswers: "after_deadline" },
+      // Answers open at 02:10:30.
+      Scheduled: {
+        revealAnswers: "after_deadline",
+        startsAt: "2026-10-20T02:00:00Z",
+        timeLimitSec: 600,
+      },
+      Open: { revealAnswers: "after_submit" },
+    };
+    for (const [chapter, config] of Object.entries(configs)) {
+      const l = await lessonWith(chapter, [[q("a", "mcq")]]);
+      await tdb
+        .update(lessons)
+        .set({ config })
+        .where(eq(lessons.id, l.lessonId));
+      await tdb.insert(attempts).values({
+        userId: student2,
+        lessonId: l.lessonId,
+        lessonVersionId: l.versionIds[0],
+        status: "submitted",
+        items: [{ q: "a", p: 1 }],
+        answers: ["A"],
+        earned: [1],
+        maxScore: 1,
+        submittedAt: new Date("2026-10-20T02:05:00Z"),
+      });
+    }
+    const at = async (iso: string) => {
+      const r = await getLearningRecord(student2, new Date(iso));
+      return [r.rows.map((x) => x.chapter).sort(), r.hiddenLessons];
+    };
+    expect(await at("2026-10-20T02:10:29Z")).toEqual([["Open"], 3]);
+    expect(await at("2026-10-20T02:10:30Z")).toEqual([
+      ["Open", "Scheduled"],
+      2,
+    ]);
   });
 });
 

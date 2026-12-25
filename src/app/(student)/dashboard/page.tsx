@@ -1,7 +1,9 @@
+import "../../styles/progress.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
 import { buttonVariants } from "@/components/ui/button";
+import { catalog } from "@/content/ly-thuyet/catalog";
 import { requireStudent } from "@/features/auth/guards";
 import { getStudentClasses } from "@/features/classes/queries";
 import {
@@ -9,12 +11,15 @@ import {
   NextLessonCard,
   RatingCard,
   StatTiles,
-  WelcomeCard,
 } from "@/features/dashboard/components/dashboard-cards";
+import { FirstSteps } from "@/features/dashboard/components/first-steps";
+import { MapTeaser } from "@/features/dashboard/components/map-teaser";
+import { WeekGoal } from "@/features/dashboard/components/week-goal";
 import {
   continueSummary,
   recommendLessons,
 } from "@/features/dashboard/domain/dashboard";
+import { weekOf } from "@/features/dashboard/domain/week";
 import { dashboardCopy as t } from "@/features/dashboard/messages";
 import {
   getContinueAttempt,
@@ -27,15 +32,18 @@ import { labFrameCopy } from "@/features/labs/messages";
 import { LessonCard } from "@/features/lessons/components/lesson-card";
 import { DEFAULT_FILTERS, MAX_PAGE } from "@/features/lessons/domain/catalog";
 import { getCatalog } from "@/features/lessons/queries";
+import { gradeAnchor } from "@/features/materials/domain/materials";
+import { chapterCoverage } from "@/features/profile/domain/mastery";
 import { leaderboardView } from "@/features/rating/domain/leaderboard";
 import { getLeaderboard } from "@/features/rating/queries";
+import { vnDateKey } from "@/lib/dates";
 import { shellCopy } from "@/lib/messages";
 
 export const metadata: Metadata = { title: shellCopy.studentNav.dashboard };
 
 /** Phones swipe along one shelf (styles/student.css); a grid from `sm`. */
 const shelfClass =
-  "st-shelf flex gap-3 sm:grid sm:grid-cols-2 sm:gap-4 xl:grid-cols-3";
+  "st-shelf flex gap-3 sm:grid sm:grid-cols-2 sm:gap-4 lg:grid-cols-3";
 
 /** Classes whose lessons feed the recommendations (the first ones by name). */
 const RECOMMEND_CLASSES = 4;
@@ -44,12 +52,14 @@ const RECOMMEND_CLASSES = 4;
  * Student home (07 §5.1). Per-user: the session, `getDashboardStats`,
  * `getContinueAttempt` and the student's classes (4 queries). The rank (in
  * the first class) and the recommendations (lessons of their classes) come
- * from the per-class shared leaderboard and catalog caches (B-03).
+ * from the per-class shared leaderboard and catalog caches (B-03); the weekly
+ * goal and the chapters touched (B-07) from what those already read.
  */
 export default async function DashboardPage() {
   const user = await requireStudent();
+  const now = new Date();
   const [stats, open, classes] = await Promise.all([
-    getDashboardStats(user.id),
+    getDashboardStats(user.id, now),
     getContinueAttempt(user.id),
     getStudentClasses(user.id),
   ]);
@@ -79,13 +89,27 @@ export default async function DashboardPage() {
   // Nothing done yet: explain how the site works (it goes away after one test).
   const firstVisit =
     !open && stats.rating === null && stats.doneLessonIds.length === 0;
+  const done = new Set(stats.doneLessonIds);
+  const coverage = chapterCoverage(
+    catalog,
+    lessons.filter((l) => done.has(l.id)),
+    user.grade,
+  );
   const lead = open
     ? t.leadContinue
     : stats.openMistakes
       ? t.leadMistakes(stats.openMistakes)
       : firstVisit
-        ? t.leadWelcome
+        ? featured
+          ? t.leadFirstLesson
+          : t.leadWelcome
         : t.leadDefault;
+
+  const noLessons = classes.length
+    ? { title: t.noLessonsTitle, body: t.noLessonsBody }
+    : firstVisit
+      ? { title: t.whileWaitingTitle, body: t.whileWaitingBody }
+      : { title: t.noClassTitle, body: t.noClassBody };
 
   const recommendations = (
     <section aria-labelledby="recommended-heading" className="space-y-4">
@@ -103,7 +127,7 @@ export default async function DashboardPage() {
       </div>
       {recommended.length ? (
         <>
-          {featured && <NextLessonCard lesson={featured} />}
+          {featured && <NextLessonCard lesson={featured} first={firstVisit} />}
           {others.length > 0 && (
             <div className={shelfClass}>
               {others.map((lesson) => (
@@ -130,18 +154,29 @@ export default async function DashboardPage() {
       ) : (
         <EmptyState
           mascot={classes.length ? "studying" : "waiting"}
-          title={classes.length ? t.noLessonsTitle : t.noClassTitle}
-          description={classes.length ? t.noLessonsBody : t.noClassBody}
+          title={noLessons.title}
+          description={noLessons.body}
           action={
-            classes.length ? undefined : (
+            <span className="flex flex-wrap justify-center gap-2">
               <Link
-                href="/classes"
+                href={
+                  user.grade
+                    ? `/ly-thuyet#${gradeAnchor(user.grade)}`
+                    : "/ly-thuyet"
+                }
                 className={buttonVariants({ variant: "secondary" })}
                 prefetch={false}
               >
-                {t.seeClasses}
+                {t.readTheory}
               </Link>
-            )
+              <Link
+                href="/thi-nghiem"
+                className={buttonVariants({ variant: "secondary" })}
+                prefetch={false}
+              >
+                {t.openLabs}
+              </Link>
+            </span>
           }
         />
       )}
@@ -154,26 +189,41 @@ export default async function DashboardPage() {
         <h1 className="heading-page">{shellCopy.greeting(firstName)}</h1>
         <p className="text-muted-foreground sm:text-lg">{lead}</p>
       </header>
-      {firstVisit && <WelcomeCard />}
+      {/* No class yet: getting into one is the only next step. */}
+      {firstVisit && !home && <FirstSteps className={null} />}
       {open && (
         <ContinueCard
           attemptId={open.id}
           lessonTitle={open.lessonTitle}
-          summary={continueSummary(open.answers, open.deadlineAt, new Date())}
+          summary={continueSummary(open.answers, open.deadlineAt, now)}
         />
       )}
       {/* The one next step comes first: the test left open, else a new one. */}
       {!open && recommendations}
-      <div className="grid animate-rise grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
-        <div className="col-span-2 flex lg:row-span-2 [&>*]:flex-1">
-          <RatingCard rating={stats.rating} recent={stats.recent} />
+      {firstVisit && home && <FirstSteps className={home.name} />}
+      {/* Goal, rating and rank are all empty before the first test. */}
+      {!firstVisit && (
+        <div className="grid animate-rise grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+          <WeekGoal
+            week={weekOf(stats.activity, vnDateKey(now))}
+            className={coverage ? "col-span-2" : "col-span-2 lg:col-span-3"}
+          />
+          {coverage && (
+            <MapTeaser
+              coverage={coverage}
+              className="col-span-2 max-lg:order-last lg:col-span-1"
+            />
+          )}
+          <div className="col-span-2 flex lg:row-span-2 [&>*]:flex-1">
+            <RatingCard rating={stats.rating} recent={stats.recent} />
+          </div>
+          <StatTiles
+            openMistakes={stats.openMistakes}
+            rank={rank}
+            className={home?.name ?? null}
+          />
         </div>
-        <StatTiles
-          openMistakes={stats.openMistakes}
-          rank={rank}
-          className={home?.name ?? null}
-        />
-      </div>
+      )}
       <JoinBanner />
       {open && recommendations}
       <section aria-labelledby="labs-heading" className="space-y-4">

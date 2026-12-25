@@ -321,11 +321,18 @@ One arena for the projector and the phones: every game screen sits on the navy `
 - Sprint 8: accessibility pass (axe in Playwright + manual keyboard and TalkBack check). As built: `tests/e2e/a11y.ts` `expectAccessible` (both themes, serious/critical, no sideways scroll) on every page spec; skip links on the app shell and public pages; the TalkBack check is still manual.
 
 ### Experiments on theory pages (B-17)
-Fifteen topics open with one of ten experiments (`src/features/labs/`): spring, pendulum, ripple tank, standing wave, Young's slits, decay, collision, free fall, ideal gas, change of state. `domain/topics.ts` says which page gets which; the index marks those topics with a flask. `/thi-nghiem` lists them by grade with a still drawing each (`LabArt`), the dashboard shows four for the student's grade, and the desktop sidebar links to theory and experiments (the phone tab bar stays at five).
-- One frame for all: a stage, sliders, measured values, and challenges marked by the physics. A new experiment is one entry in `labs.ts` (sliders, facts, challenges, `draw`) plus its copy; `labs.test.ts` checks it.
+Twenty-three topics open with one of fifteen experiments (`src/features/labs/`): projectile, circular motion, electric field, circuit, induction, spring, pendulum, ripple tank, standing wave, Young's slits, decay, collision, free fall, ideal gas, change of state. `domain/topics.ts` says which page gets which; the index marks those topics with a flask. `/thi-nghiem` lists them by grade with a still drawing each (`LabArt`), the dashboard shows four for the student's grade, and the desktop sidebar links to theory and experiments (the phone tab bar stays at five).
+- One frame for all: a stage, sliders, measured values, and challenges marked by the physics. A new experiment is a file in `experiments/` (sliders, facts, challenges, `draw`) and one in `copy/`, plus its line in `load.ts`, `lab-copy.ts`, `domain/topics.ts` and `lab-art.tsx`; each is its own chunk; `labs.test.ts` checks it.
 - The stage is a canvas on `ink`, dark in both themes. It is drawn only while on screen, at most twice the CSS resolution, and starts paused with reduced motion. "Dừng" is always there while something moves.
 - The page ships a small loader; the experiments load when the reader comes near. No request, no storage, no quota.
 - The canvas is an image whose label carries the measured values; everything is reachable by keyboard.
 - The spring's mass, the pendulum's bob, S₁/S₂ and the piston can also be dragged on the stage; the sliders remain for the keyboard. On phones the stage is sticky, so it stays in view beside the slider being moved.
 - `/thi-nghiem` opens with a pendulum wave: 15 lengths with l ∝ T² that line up again every 40 s, in CSS. One checkbox stops all motion on the page.
 - `/ly-thuyet` draws each grade as a map: its chapters sit on a trajectory, a wave or a decay curve, and its topics are stops on a line. Reading pages have a progress line, a table of contents that marks the current section, and formula cards.
+
+### Wave 2 (B-18)
+- **Runner, "Nháp"** (key N): scratch paper over the question, one sheet each, kept only in this browser and removed on submit. The exam-guard notice sits on question 1, with a shield in the header.
+- **Result:** "Bước tiếp theo" (marks lost, theory, practice), filters where "Sai" is wrong or partly right and "Bỏ trống" is separate, "Có gợi ý", ↑↓ between lost questions, A4 print. Nothing here tells right from wrong while the answers are hidden.
+- **Dashboard and profile:** a weekly goal of active days (the goal lives in localStorage) and "Bản đồ kiến thức", chapters as lamps in a parallel circuit; under 8 different questions it says "Chưa đủ dữ liệu". Lessons with unreleased answers are left out.
+- **Teacher:** class report, result slips and "Cần chú ý" (rules in `classes/domain/attention.ts`).
+- **Hints and worked solutions** take pictures ("Chèn ảnh" or paste): an image line inside their text.

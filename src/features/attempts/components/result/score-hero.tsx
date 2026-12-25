@@ -1,8 +1,6 @@
-import { ArrowDown, ArrowRight, ArrowUp, RotateCcw } from "lucide-react";
-import Link from "next/link";
+import { ArrowDown, ArrowRight, ArrowUp } from "lucide-react";
+import type { ReactNode } from "react";
 import { Mascot, type MascotPose } from "@/components/mascot";
-import { buttonVariants } from "@/components/ui/button";
-import { cardClass } from "@/components/ui/card";
 import { TierBadge, TierEmblem } from "@/features/rating/components/tier-badge";
 import { TierTrack } from "@/features/rating/components/tier-track";
 import { tierOf } from "@/features/rating/domain/rating";
@@ -136,22 +134,20 @@ export function ScoreHero({
   attempt,
   lessonTitle,
   rating,
-  hasReview,
+  actions,
 }: {
   attempt: AttemptView;
   lessonTitle: string;
   rating: AttemptRatingEvent | null;
-  hasReview: boolean;
+  /** Beside the title. */
+  actions?: ReactNode;
 }) {
   const score10 = attempt.score10 ?? 0;
   const { pose, message } = reaction(score10);
   const total = attempt.items.length;
   const right = correctCount(attempt.items, attempt.earned);
-  const missed = total - right;
-  // A low score reads the answers first; a good one is free to go again.
-  const reviewFirst = hasReview && missed > 0;
   return (
-    <header className="flex flex-col gap-5">
+    <header className="flex flex-col gap-5 print:hidden">
       <div className="space-y-1">
         <p className="flex flex-wrap items-baseline justify-between gap-x-3 text-muted-foreground text-xs">
           <span className="eyebrow">{t.title}</span>
@@ -159,7 +155,10 @@ export function ScoreHero({
             <span>{t.submittedAt(formatDateTime(attempt.submittedAt))}</span>
           )}
         </p>
-        <h1 className="heading-page break-words">{lessonTitle}</h1>
+        <div className="flex items-start justify-between gap-3">
+          <h1 className="heading-page min-w-0 break-words">{lessonTitle}</h1>
+          {actions}
+        </div>
       </div>
       <section
         aria-label={t.scoreLabel}
@@ -221,53 +220,6 @@ export function ScoreHero({
               {ratingCopy.notRated}
             </p>
           )}
-        </div>
-      </section>
-      <section
-        aria-labelledby="next-step"
-        className={cn(
-          cardClass,
-          "flex flex-col gap-4 p-5 sm:flex-row sm:items-center",
-        )}
-      >
-        <div className="min-w-0 flex-1 space-y-0.5">
-          <h2 id="next-step" className="heading-section">
-            {next.heading}
-          </h2>
-          <p className="text-muted-foreground text-sm">
-            {missed === 0
-              ? next.perfect
-              : hasReview
-                ? next.reviewFirst(missed)
-                : next.hidden}
-          </p>
-        </div>
-        <div className="grid shrink-0 grid-cols-2 gap-3 sm:flex">
-          {hasReview && (
-            <a
-              href="#review"
-              className={buttonVariants({
-                variant: reviewFirst ? "default" : "secondary",
-                size: "lg",
-                className: "px-5",
-              })}
-            >
-              {t.review}
-            </a>
-          )}
-          <Link
-            // Personalized practice (S7-06) goes back to the mistakes bank.
-            href={attempt.lessonId ? `/lessons/${attempt.lessonId}` : "/review"}
-            className={buttonVariants({
-              variant: reviewFirst ? "secondary" : "default",
-              size: "lg",
-              className: cn("px-5", !hasReview && "col-span-2"),
-            })}
-            prefetch={false}
-          >
-            <RotateCcw aria-hidden />
-            {attempt.lessonId ? t.retake : t.backToReview}
-          </Link>
         </div>
       </section>
     </header>

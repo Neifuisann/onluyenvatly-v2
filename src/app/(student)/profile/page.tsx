@@ -1,9 +1,11 @@
+import "../../styles/progress.css";
 import { Settings } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
 import { Mascot } from "@/components/mascot";
 import { buttonVariants } from "@/components/ui/button";
+import { catalog } from "@/content/ly-thuyet/catalog";
 import { accountCopy } from "@/features/account/messages";
 import { requireStudent } from "@/features/auth/guards";
 import {
@@ -11,7 +13,9 @@ import {
   typeLabel,
 } from "@/features/profile/components/accuracy-bars";
 import { HistoryList } from "@/features/profile/components/history-list";
+import { KnowledgeMap } from "@/features/profile/components/knowledge-map";
 import { RatingChartLazy } from "@/features/profile/components/rating-chart-lazy";
+import { knowledgeMap } from "@/features/profile/domain/mastery";
 import {
   ACCURACY_WINDOW,
   accuracyBreakdown,
@@ -20,7 +24,7 @@ import {
 } from "@/features/profile/domain/profile";
 import { profileCopy as t } from "@/features/profile/messages";
 import {
-  getAccuracy,
+  getLearningRecord,
   getMyHistory,
   getProfileSummary,
   getRatingHistory,
@@ -35,21 +39,27 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = { title: t.title };
 
 /**
- * `/profile` (05 §1, 01 R7): overview, rating chart (Recharts, lazy), accuracy
- * by question type and chapter, and my history with "Xem thêm".
+ * `/profile` (05 §1, 01 R7): overview, the knowledge map (B-07), rating chart
+ * (Recharts, lazy), accuracy by question type, and my history with "Xem
+ * thêm". Four per-user reads; the map and the accuracy share one.
  */
 export default async function ProfilePage({
   searchParams,
 }: PageProps<"/profile">) {
   const user = await requireStudent();
   const page = parseHistoryPage(await searchParams);
-  const [summary, ratingHistory, accuracyRows, history] = await Promise.all([
+  const [summary, ratingHistory, record, history] = await Promise.all([
     getProfileSummary(user.id),
     getRatingHistory(user.id),
-    getAccuracy(user.id),
+    getLearningRecord(user.id),
     getMyHistory(user.id, page),
   ]);
-  const { byType, byChapter } = accuracyBreakdown(accuracyRows);
+  const map = knowledgeMap(catalog, record.rows, user.grade);
+  const { byType } = accuracyBreakdown(record.rows);
+  // What the map has no lamp for: mixed tests and the teacher's own topics.
+  const { byChapter } = accuracyBreakdown(
+    map.unplaced.map((r) => ({ ...r, chapter: r.chapter ?? t.mixedTests })),
+  );
   const streak = activeStreak(summary.activeDays, vnDateKey(new Date()));
   const first = ratingHistory[0];
   const last = ratingHistory.at(-1);
@@ -127,54 +137,61 @@ export default async function ProfilePage({
         </dl>
       </section>
 
-      <section
-        aria-labelledby="chart-heading"
-        className="space-y-3 rounded-lg border border-border/70 bg-surface p-5 shadow-card sm:p-6 dark:border-border"
-      >
-        <h2 id="chart-heading" className="heading-section">
-          {t.chartTitle}
-        </h2>
-        {first && last && ratingHistory.length > 1 ? (
-          <figure className="space-y-2">
-            <RatingChartLazy
-              points={ratingHistory.map((p) => ({
-                t: p.at.getTime(),
-                r: p.rating,
-              }))}
-            />
-            <figcaption className="text-muted-foreground text-sm">
-              {t.chartSummary(
-                formatRating(first.rating),
-                formatRating(last.rating),
-                ratingHistory.length,
-              )}
-            </figcaption>
-          </figure>
-        ) : (
-          <div className="flex items-center gap-4">
-            <Mascot pose="graph" size={88} className="shrink-0" />
-            <p className="text-muted-foreground">{t.chartEmpty}</p>
-          </div>
-        )}
-      </section>
+      <KnowledgeMap map={map} hiddenLessons={record.hiddenLessons} />
 
-      <section
-        aria-labelledby="accuracy-heading"
-        className="space-y-4 rounded-lg border border-border/70 bg-surface p-5 shadow-card sm:p-6 dark:border-border"
-      >
-        <div className="space-y-1">
-          <h2 id="accuracy-heading" className="heading-section">
-            {t.accuracyTitle}
+      {/* Nothing to draw before the first test: the history says what to do. */}
+      {(first || history.items.length > 0) && (
+        <section
+          aria-labelledby="chart-heading"
+          className="space-y-3 rounded-lg border border-border/70 bg-surface p-5 shadow-card sm:p-6 dark:border-border"
+        >
+          <h2 id="chart-heading" className="heading-section">
+            {t.chartTitle}
           </h2>
-          <p className="text-muted-foreground text-sm">
-            {byType.length ? t.accuracyLead(ACCURACY_WINDOW) : t.accuracyEmpty}
-          </p>
-        </div>
-        <div className="grid gap-6 md:grid-cols-2">
-          <AccuracyBars title={t.byType} entries={byType} label={typeLabel} />
-          <AccuracyBars title={t.byChapter} entries={byChapter} />
-        </div>
-      </section>
+          {first && last && ratingHistory.length > 1 ? (
+            <figure className="space-y-2">
+              <RatingChartLazy
+                points={ratingHistory.map((p) => ({
+                  t: p.at.getTime(),
+                  r: p.rating,
+                }))}
+              />
+              <figcaption className="text-muted-foreground text-sm">
+                {t.chartSummary(
+                  formatRating(first.rating),
+                  formatRating(last.rating),
+                  ratingHistory.length,
+                )}
+              </figcaption>
+            </figure>
+          ) : (
+            <div className="flex items-center gap-4">
+              <Mascot pose="graph" size={88} className="shrink-0" />
+              <p className="text-muted-foreground">{t.chartEmpty}</p>
+            </div>
+          )}
+        </section>
+      )}
+
+      {byType.length > 0 && (
+        <section
+          aria-labelledby="accuracy-heading"
+          className="space-y-4 rounded-lg border border-border/70 bg-surface p-5 shadow-card sm:p-6 dark:border-border"
+        >
+          <div className="space-y-1">
+            <h2 id="accuracy-heading" className="heading-section">
+              {t.accuracyTitle}
+            </h2>
+            <p className="text-muted-foreground text-sm">
+              {t.accuracyLead(ACCURACY_WINDOW)}
+            </p>
+          </div>
+          <div className="grid gap-6 md:grid-cols-2">
+            <AccuracyBars title={t.byType} entries={byType} label={typeLabel} />
+            <AccuracyBars title={t.byChapter} entries={byChapter} />
+          </div>
+        </section>
+      )}
 
       <section
         aria-labelledby="history-heading"
