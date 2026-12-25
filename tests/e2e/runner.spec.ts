@@ -1,5 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { expectAccessible } from "./a11y";
+import { loginAdminOnce } from "./admin-helpers";
 import { ANSWER_MARKER } from "./fixtures/lessons";
 import {
   attachShot,
@@ -114,12 +116,16 @@ test("runner: every question type, flag, navigator, list view and keys", async (
   // screen: here the last, which has no options, and never question 1.
   const position = page.getByRole("button", { name: /^Câu \d\/4\. Mở/ });
   await page.mouse.move(200, 400);
-  await page.mouse.wheel(0, 5000);
-  if (isMobile) await expect(position).toContainText("Câu 4/4");
-  else
-    await expect(
-      page.getByRole("button", { name: "Câu 4, đã làm" }),
-    ).toHaveAttribute("aria-current", "step");
+  // Firefox turns at most one page per wheel event.
+  await expect(async () => {
+    await page.mouse.wheel(0, 5000);
+    if (isMobile)
+      await expect(position).toContainText("Câu 4/4", { timeout: 1000 });
+    else
+      await expect(
+        page.getByRole("button", { name: "Câu 4, đã làm" }),
+      ).toHaveAttribute("aria-current", "step", { timeout: 1000 });
+  }).toPass({ timeout: 10_000 });
   await page.keyboard.press("a");
   await expect(optionB).toHaveAttribute("aria-pressed", "true");
   // Answering a question makes it the current one.
@@ -320,6 +326,56 @@ test("journey 2 end + 5: the server grades; a double submit gives one result", a
   ]);
   await page.goto(a.data.resultUrl);
   await expect(page.getByRole("region", { name: "Điểm" })).toContainText("10");
+});
+
+test("a hint is sent only when opened, and the teacher sees it was", async ({
+  page,
+  browser,
+}, testInfo) => {
+  const bodies: string[] = [];
+  page.on("response", async (res) => {
+    if (/html|x-component|json/.test(res.headers()["content-type"] ?? ""))
+      bodies.push(await res.text().catch(() => ""));
+  });
+  await openTest(page, "e2e-hints");
+  const open = page.getByRole("button", { name: "Xem gợi ý câu 1" });
+  await expect(open).toBeVisible();
+  expect(bodies.join("\n")).not.toContain("MÁCH-NHỎ");
+
+  await open.click();
+  const hint = page.getByRole("region", { name: "Gợi ý câu 1" });
+  await expect(hint).toContainText("MÁCH-NHỎ");
+  await expect(hint.locator(".katex")).toBeVisible();
+  await expect(open).toHaveCount(0);
+  await expectAccessible(page);
+  await attachShot(page, testInfo, "hint");
+  // Opened hints survive a reload; the key never came with them.
+  await page.reload();
+  await expect(hint).toContainText("MÁCH-NHỎ");
+  expect(bodies.join("\n")).not.toContain(ANSWER_MARKER);
+
+  // Question 2 has none.
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("heading", { name: /^Câu 2 ·/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Xem gợi ý/ })).toHaveCount(0);
+
+  await visible(page, "Nộp bài").click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Nộp bài" })
+    .click();
+  await expect(page).toHaveURL(/\/result$/);
+  await expect(page.getByText("Đã xem gợi ý")).toHaveCount(1);
+
+  const teacher = await browser.newContext({
+    storageState: await loginAdminOnce(browser, testInfo, "results"),
+  });
+  const results = await teacher.newPage();
+  await results.goto("/admin/results");
+  await expect(
+    results.getByRole("listitem").filter({ hasText: "E2E – Có gợi ý" }).first(),
+  ).toContainText("Xem 1 gợi ý");
+  await teacher.close();
 });
 
 test("journey 3: the timer auto-submits at 0 and later saves are refused", async ({

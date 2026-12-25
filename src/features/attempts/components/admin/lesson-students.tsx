@@ -139,6 +139,14 @@ export function LessonStudents({
                   <dd className="num text-right">{r.time ?? "–"}</dd>
                   <dt className="text-muted-foreground">{t.submittedAt}</dt>
                   <dd className="num text-right">{r.submitted ?? "–"}</dd>
+                  {r.latestHints > 0 && (
+                    <>
+                      <dt className="text-muted-foreground">{t.hints}</dt>
+                      <dd className="text-right">
+                        {t.hintsOpened(r.latestHints)}
+                      </dd>
+                    </>
+                  )}
                 </dl>
                 {r.attempts > 1 && r.bestScore10 !== null && (
                   <p className="-mt-2 px-4 pb-4 text-right text-muted-foreground text-xs">

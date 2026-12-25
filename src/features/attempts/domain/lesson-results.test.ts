@@ -20,6 +20,7 @@ const student = (
   bestScore10: latestScore10,
   latestTimeTakenSec: 60,
   latestSubmittedAt: new Date(submitted),
+  latestHints: 0,
 });
 
 const rows = [

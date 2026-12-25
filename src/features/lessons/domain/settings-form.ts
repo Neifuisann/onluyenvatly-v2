@@ -56,6 +56,7 @@ export type SettingsForm = {
   revealAnswers: LessonConfig["revealAnswers"];
   countsForRating: boolean;
   examGuard: boolean;
+  hints: boolean;
   format: LessonFormat;
   gameLives: "1" | "3";
   /** Seconds per question; "" = no clock. */
@@ -151,6 +152,7 @@ export function toSettingsForm(
     revealAnswers: config.revealAnswers,
     countsForRating: config.countsForRating,
     examGuard: config.examGuard,
+    hints: config.hints,
     format: config.video ? "video" : config.game ? "zombie" : "test",
     gameLives: config.game?.lives === 1 ? "1" : "3",
     gameSeconds: config.game
@@ -341,6 +343,7 @@ export function fromSettingsForm(
     revealAnswers,
     countsForRating: f.countsForRating,
     examGuard: game || video ? false : f.examGuard,
+    hints: game || video ? false : f.hints,
     tfScoring: f.tfScoring,
     game: gameConfig,
     video: videoConfig,
@@ -390,6 +393,7 @@ export const SettingsFormSchema = z.strictObject({
   revealAnswers: z.enum(["after_submit", "after_deadline", "never"]),
   countsForRating: z.boolean(),
   examGuard: z.boolean(),
+  hints: z.boolean(),
   format: z.enum(["test", "zombie", "video"]),
   gameLives: z.enum(["1", "3"]),
   gameSeconds: field(20),

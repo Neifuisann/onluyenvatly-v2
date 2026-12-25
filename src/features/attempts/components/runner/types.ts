@@ -9,6 +9,8 @@ export type RunnerQuestion = {
   type: QuestionType;
   points: number;
   stem: ReactNode;
+  /** The teacher wrote a hint for it (its text comes on request). */
+  hasHint?: boolean;
   /** mcq, in display order (the attempt's option order applied). */
   options?: ReactNode[];
   /** tf, a–h order. */

@@ -25,6 +25,8 @@ export const parseIssueMessages = {
   DUPLICATE_IMAGE: "Mỗi câu hỏi hoặc phương án chỉ gắn được một hình.",
   IMAGE_NOT_ALLOWED:
     "Mệnh đề đúng/sai không gắn được hình; hãy đặt hình ở đề bài.",
+  DUPLICATE_HINT: "Câu có nhiều dòng “Gợi ý:”; các dòng được gộp lại.",
+  HINT_IMAGE: "Hình phải đặt trước dòng “Gợi ý:”; gợi ý không gắn được hình.",
   INVALID_VIDEO_TIME:
     "Mốc video phải có dạng [Video 1:23] hoặc [Video 1:02:03].",
   DUPLICATE_VIDEO_TIME: "Câu này đã có mốc video; dùng mốc sau cùng.",
@@ -47,6 +49,7 @@ export const overviewCopy = {
   rating: "Tính điểm xếp hạng",
   practice: "Không tính điểm xếp hạng",
   guard: "Chế độ thi: ghi nhận khi rời khỏi bài làm.",
+  hints: "Có gợi ý ở một số câu. Giáo viên biết câu nào bạn đã mở gợi ý.",
   unpublished: "Bài tập chưa xuất bản",
   game: "Trò chơi Bắn zombie",
   perQuestion: (s: number) => `${s} giây/câu`,
@@ -352,6 +355,7 @@ export const editorCopy = {
   shortAnswer: "Đáp án",
   tolerance: (t: string) => `sai số ± ${t}`,
   explanation: "Giải thích",
+  hint: "Gợi ý",
   emptyTitle: "Chưa có câu hỏi",
   emptyBody:
     "Mở file Word hoặc dán cả đề vào trình soạn thảo: câu hỏi, phương án và bảng đáp án được tự sắp xếp. Phần xem trước hiện ở đây.",
@@ -478,6 +482,9 @@ export const settingsCopy = {
   },
   countsForRating: "Tính điểm xếp hạng",
   examGuard: "Chế độ thi: chặn sao chép, ghi nhận khi rời bài",
+  hints: "Cho xem gợi ý khi đang làm bài",
+  hintsHint:
+    "Áp dụng cho câu có dòng “Gợi ý: …”. Bạn thấy học sinh nào đã mở gợi ý ở trang Kết quả.",
   types: { mcq: "Trắc nghiệm", tf: "Đúng/Sai", short: "Trả lời ngắn" },
   liveNote:
     "Cài đặt có hiệu lực ngay khi lưu, kể cả với bài đã xuất bản. Bài đang làm dở giữ nguyên số câu và điểm đã chia.",
@@ -685,7 +692,7 @@ export const questionsCopy = {
   metaTitle: "Câu hỏi của bài",
   title: (lesson: string) => `Câu hỏi: ${lesson}`,
   lead: (version: number, submitted: number) =>
-    `Phiên bản ${version} đang dùng · ${submitted} lượt nộp. Bấm chữ cái để đổi đáp án, đổi điểm, tặng điểm, xóa câu hoặc viết hướng dẫn giải, rồi bấm “Lưu”. Đổi đáp án hoặc điểm thì bài đã nộp được chấm lại.`,
+    `Phiên bản ${version} đang dùng · ${submitted} lượt nộp. Bấm chữ cái để đổi đáp án, đổi điểm, tặng điểm, xóa câu, viết gợi ý hoặc hướng dẫn giải, rồi bấm “Lưu”. Đổi đáp án hoặc điểm thì bài đã nộp được chấm lại.`,
   back: "Bài tập",
   results: "Kết quả",
   stats: "Thống kê",
@@ -728,19 +735,37 @@ export const questionsCopy = {
   saveFirst: "Lưu hoặc hủy thay đổi trước",
   shortAnswer: (n: number) => `Đáp án đúng câu ${n}`,
   // Worked solutions (B-16).
-  solution: "Hướng dẫn giải",
-  solutionFor: (n: number) => `Hướng dẫn giải câu ${n}`,
-  addSolution: "Thêm hướng dẫn giải",
-  addSolutionFor: (n: number) => `Thêm hướng dẫn giải câu ${n}`,
-  editSolution: "Sửa",
-  editSolutionFor: (n: number) => `Sửa hướng dẫn giải câu ${n}`,
-  solutionDone: "Xong",
-  solutionPlaceholder:
-    "Viết lời giải. Công thức đặt trong $…$, ví dụ $T = 2\\pi\\sqrt{\\frac{m}{k}}$",
-  solutionPlaceholderTf: "a) Đúng vì …\nb) Sai vì …\nc) …\nd) …",
-  solutionHint: "Học sinh chỉ thấy sau khi nộp bài, theo lịch công bố đáp án.",
-  solutionPreview: "Xem trước",
-  solutionPreviewEmpty: "Lời giải sẽ hiện ở đây khi bạn viết.",
+  solution: {
+    title: "Hướng dẫn giải",
+    for: (n: number) => `Hướng dẫn giải câu ${n}`,
+    add: "Thêm hướng dẫn giải",
+    addFor: (n: number) => `Thêm hướng dẫn giải câu ${n}`,
+    editFor: (n: number) => `Sửa hướng dẫn giải câu ${n}`,
+    placeholder:
+      "Viết lời giải. Công thức đặt trong $…$, ví dụ $T = 2\\pi\\sqrt{\\frac{m}{k}}$",
+    placeholderTf: "a) Đúng vì …\nb) Sai vì …\nc) …\nd) …",
+    note: "Học sinh chỉ thấy sau khi nộp bài, theo lịch công bố đáp án.",
+    empty: "Lời giải sẽ hiện ở đây khi bạn viết.",
+  },
+  // Hints: opened by the student during the test.
+  hint: {
+    title: "Gợi ý",
+    for: (n: number) => `Gợi ý câu ${n}`,
+    add: "Thêm gợi ý",
+    addFor: (n: number) => `Thêm gợi ý câu ${n}`,
+    editFor: (n: number) => `Sửa gợi ý câu ${n}`,
+    placeholder:
+      "Nhắc hướng làm, đừng nói đáp án. Ví dụ: Dùng $T = 2\\pi\\sqrt{\\frac{m}{k}}$",
+    placeholderTf:
+      "Nhắc hướng làm, đừng nói đáp án. Ví dụ: Viết biểu thức cơ năng rồi xét từng ý",
+    note: "Học sinh bấm mở khi đang làm bài. Bạn thấy ai đã mở ở trang Kết quả.",
+    empty: "Gợi ý sẽ hiện ở đây khi bạn viết.",
+  },
+  hintsOff:
+    "Bài này chưa cho học sinh xem gợi ý. Bật “Cho xem gợi ý khi đang làm bài” trong Cài đặt của bài.",
+  editNote: "Sửa",
+  noteDone: "Xong",
+  notePreview: "Xem trước",
   symbols: "Chèn công thức",
   solutionProgress: (n: number, total: number) =>
     `${n}/${total} câu có lời giải`,

@@ -45,6 +45,7 @@ import { parseYoutubeId } from "./domain/video";
 import { createCopy, settingsCopy } from "./messages";
 import {
   MAX_EXPLANATION,
+  MAX_HINT,
   MAX_QUESTIONS,
   MAX_VIDEO_SECONDS,
   MediaPathSchema,
@@ -414,6 +415,11 @@ const CorrectionInputSchema = z.discriminatedUnion("kind", [
     questionId: QuestionIdSchema,
     explanation: z.string().max(MAX_EXPLANATION),
   }),
+  z.strictObject({
+    kind: z.literal("hint"),
+    questionId: QuestionIdSchema,
+    hint: z.string().max(MAX_HINT),
+  }),
 ]);
 
 const CorrectSchema = z.strictObject({
@@ -421,7 +427,7 @@ const CorrectSchema = z.strictObject({
   corrections: z
     .array(CorrectionInputSchema)
     .min(1)
-    .max(MAX_QUESTIONS * 5),
+    .max(MAX_QUESTIONS * 6),
 });
 
 /** Everything a correction can change: content, counts, scores, ratings. */

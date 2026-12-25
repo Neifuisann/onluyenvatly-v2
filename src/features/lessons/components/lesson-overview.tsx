@@ -6,6 +6,7 @@ import {
   Dumbbell,
   Gamepad2,
   Heart,
+  Lightbulb,
   ListChecks,
   type LucideIcon,
   MonitorPlay,
@@ -322,6 +323,15 @@ function StartCard({
               className="mt-0.5 size-4 shrink-0 text-muted-foreground"
             />
             {t.guard}
+          </li>
+        )}
+        {lesson.hints && (
+          <li className="flex items-start gap-3">
+            <Lightbulb
+              aria-hidden
+              className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+            />
+            {t.hints}
           </li>
         )}
       </ul>

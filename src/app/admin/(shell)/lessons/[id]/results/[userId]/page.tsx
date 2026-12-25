@@ -1,4 +1,4 @@
-import { ArrowRight, ShieldAlert, UserRound } from "lucide-react";
+import { ArrowRight, Lightbulb, ShieldAlert, UserRound } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -7,6 +7,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { cardClass } from "@/components/ui/card";
 import { getLessonStudentAttempts } from "@/features/attempts/admin-queries";
 import {
+  hintCopy,
   resultsCopy,
   lessonResultsCopy as t,
 } from "@/features/attempts/messages";
@@ -108,6 +109,12 @@ export default async function LessonStudentPage({
                       <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 font-semibold text-accent-text text-xs">
                         <ShieldAlert aria-hidden className="size-3.5" />
                         {t.guardBadge(a.guardCount)}
+                      </span>
+                    )}
+                    {a.hintCount > 0 && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 font-semibold text-xs">
+                        <Lightbulb aria-hidden className="size-3.5" />
+                        {hintCopy.badge(a.hintCount)}
                       </span>
                     )}
                   </h2>

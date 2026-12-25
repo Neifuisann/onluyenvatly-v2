@@ -43,6 +43,7 @@ export const RESULTS_CSV_HEADER = [
   "Thời gian (giây)",
   "Nộp lúc",
   "Cảnh báo",
+  "Gợi ý đã xem",
 ] as const;
 
 /** One exported attempt. No phone or date of birth (06 §5). */
@@ -58,6 +59,7 @@ export type ResultCsvRow = {
   timeTakenSec: number | null;
   submittedAt: Date | null;
   guardCount: number;
+  hintCount: number;
 };
 
 /**
@@ -81,6 +83,7 @@ export function resultsCsv(
       r.timeTakenSec,
       r.submittedAt ? formatDateTime(r.submittedAt) : null,
       r.guardCount,
+      r.hintCount,
     ]),
   );
 }

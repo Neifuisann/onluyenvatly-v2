@@ -423,6 +423,11 @@ export const attempts = pgTable(
     game: jsonb("game").$type<ZombieState>(),
     /** Video lessons only; answers are stored one cue at a time. */
     video: jsonb("video").$type<VideoState>(),
+    /**
+     * Item indexes whose hint the student opened (`openHint`, lessons with
+     * `hints` on), in the order opened. The teacher sees them.
+     */
+    hints: smallint("hints").array().notNull().default(sql`'{}'`),
     guardEvents: jsonb("guard_events")
       .$type<GuardEvent[]>()
       .notNull()

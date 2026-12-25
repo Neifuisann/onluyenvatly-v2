@@ -23,6 +23,7 @@ import { MAX_GUARD_EVENTS } from "./domain/guard";
 import {
   ATTEMPT_LIMITS,
   DEADLINE_GRACE_MS,
+  openHint,
   saveProgress,
   startAttempt,
   submitAttempt,
@@ -921,5 +922,75 @@ describe("scheduled lessons (startsAt, after_deadline)", () => {
       .insert(attemptOverrides)
       .values({ userId: student.id, lessonId: id, extraAttempts: 1 });
     expect(await start(id, min(4))).toMatchObject({ ok: true });
+  });
+});
+
+describe("openHint", () => {
+  const withHint = sampleQuestions.map((q, i) =>
+    i === 0 ? { ...q, hint: "Đo bằng giây.", explanation: "Chọn A." } : q,
+  );
+  async function begin(config: Partial<LessonConfig> = { hints: true }) {
+    const lessonId = await addLesson(config, { questions: withHint });
+    const started = await startAttempt(student, lessonId, ctx);
+    if (!started.ok) throw new Error(started.code);
+    return { id: started.data.attemptId, lessonId };
+  }
+
+  it("gives only the hint and records the opening once", async () => {
+    const { id, lessonId } = await begin();
+    const both = await Promise.all([
+      openHint(student.id, id, 0, NOW),
+      openHint(student.id, id, 0, NOW),
+    ]);
+    for (const r of both)
+      expect(r).toEqual({ ok: true, data: { hint: "Đo bằng giây." } });
+    expect((await rows(lessonId))[0]?.hints).toEqual([0]);
+    // An autosave does not touch it.
+    await saveProgress(
+      student.id,
+      id,
+      { answers: ["A", null, null], flagged: [] },
+      NOW,
+    );
+    expect((await rows(lessonId))[0]?.hints).toEqual([0]);
+  });
+
+  it("is refused when the lesson does not allow hints", async () => {
+    const { id, lessonId } = await begin({});
+    expect(await openHint(student.id, id, 0, NOW)).toMatchObject({
+      code: "FORBIDDEN",
+    });
+    expect((await rows(lessonId))[0]?.hints).toEqual([]);
+  });
+
+  it("is refused to others, without a hint, out of time and after submitting", async () => {
+    const { id, lessonId } = await begin({ hints: true, timeLimitSec: 60 });
+    expect(await openHint(admin.id, id, 0, NOW)).toMatchObject({
+      code: "NOT_FOUND",
+    });
+    expect(await openHint(student.id, id, 1, NOW)).toMatchObject({
+      code: "NOT_FOUND",
+    });
+    expect(await openHint(student.id, id, 9, NOW)).toMatchObject({
+      code: "VALIDATION",
+    });
+    const late = new Date(NOW.getTime() + 61_000 + DEADLINE_GRACE_MS);
+    expect(await openHint(student.id, id, 0, late)).toMatchObject({
+      code: "DEADLINE_PASSED",
+    });
+    await submitAttempt(
+      student.id,
+      id,
+      {
+        answers: ["A", null, null],
+        flagged: [],
+        clientSubmitId: "7b0f3c52-6c1e-4c39-9f0b-0f4a4d1f2a11",
+      },
+      NOW,
+    );
+    expect(await openHint(student.id, id, 0, NOW)).toMatchObject({
+      code: "ATTEMPT_CLOSED",
+    });
+    expect((await rows(lessonId))[0]?.hints).toEqual([]);
   });
 });

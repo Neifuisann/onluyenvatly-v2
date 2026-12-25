@@ -374,6 +374,7 @@ describe("results queries", () => {
       timeTakenSec: 60,
       submittedAt: at(1),
       guardCount: 2,
+      hintCount: 0,
     });
   });
 
@@ -433,6 +434,7 @@ describe("results queries", () => {
         timeTakenSec: 60,
         submittedAt: at(1),
         guardCount: 2,
+        hintCount: 0,
       },
     ]);
   });

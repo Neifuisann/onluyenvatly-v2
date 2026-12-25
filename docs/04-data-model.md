@@ -139,6 +139,7 @@ As built (S5-04, `features/lessons/content-service.ts`): a lesson has at most on
 | answers | jsonb | Array aligned with `items`: `"B"` \| `[true,false,null,true]` \| `"1,5"` \| `null` |
 | flagged | smallint[] | Item indexes flagged for review |
 | checked | smallint[] | Practice and review attempts (S7-06, migration `0009`): item indexes whose answer was checked with `checkPracticeAnswer`. Those answers are locked: a save keeps the stored value for them (one `CASE` in the same guarded UPDATE, a no-op while the array is empty) and the submit grades the stored value |
+| hints | smallint[] | Item indexes whose hint the student opened (`openHint`), in the order opened; recorded before the hint is sent. Default `{}` (migration 0025). |
 | guard_events | jsonb | `[{t: 132, k: "blur"}]`, seconds since start (server clock) + kind: `blur`, `hidden`, `fs-exit`, `copy`. Append-only through save/submit (≤ 50 new per request), capped at the first 200 |
 | earned | numeric(5,2)[] | Array aligned with `items`, set on submit |
 | score | numeric(7,2) null | Sum of `earned` (7 digits: 200 questions × 100 points fits) |
@@ -321,6 +322,7 @@ type LessonConfig = {
   revealAnswers: 'after_submit' | 'after_deadline' | 'never';
   countsForRating: boolean;
   examGuard: boolean;                   // copy-block + blur tracking during the test
+  hints: boolean;                       // students may open `Gợi ý:` during a test (default false; never in games and videos)
   tfScoring: 'thpt2025' | 'proportional';
   // B-11 (ADR-010): played as a game; needs after_submit, no startsAt, no time limit, no exam guard
   game: { kind: 'zombie'; lives: 1 | 3; secondsPerQuestion: 10 | 15 | 20 | 30 | 45 | 60 | 90 | 120 | null } | null;
@@ -359,6 +361,7 @@ Implemented in `src/features/lessons/domain/` (`parser.ts`, `serializer.ts`, wit
 - `[Video 1:23]` (or `[Video 1:02:03]`, `[Video 83]`) on its own line (B-13): `at`, the second a video lesson asks the question. Questions with the same second are asked together; without one, at the end of the video. A second marker wins with a warning; an unreadable time is an error.
 - Short answers: `Answer: 0,63` is stored canonically as `"0.63"`. `Answer: 1.5 ± 0.05` (or `+-`) sets an absolute tolerance.
 - Images: a line `![alt](media:2026/09/x.webp =640x360)` (size optional) sets the image of the stem, or of the MCQ option just above it. One image per element; true/false statements take none. A stem may be only an image (`Câu 1:` followed by the image line); such questions keep their id across edits by image path. More images can sit inline in the text.
+- `Gợi ý: …` is the question's hint: several lines, up to the next marker line; no block image. Two are joined with a warning. Stored as `hint`; the public view carries only `hasHint`.
 - `Giải thích:` runs until the next `Câu N:` and keeps blank lines. `Hướng dẫn giải:`, `Lời giải:` and `Lời giải chi tiết:` mean the same (B-16); the serializer writes `Giải thích:`.
 - Escaping: a text line that would read as structural (e.g. a stem line starting with `A.`) is written as `\A. …`. The `\` is stripped only when the rest of the line is structural, so LaTeX lines such as `\frac{…}` are untouched.
 - Every issue has a 1-based line and column, an error/warning severity and a Vietnamese message (`features/lessons/messages.ts`) for the editor's validation panel.

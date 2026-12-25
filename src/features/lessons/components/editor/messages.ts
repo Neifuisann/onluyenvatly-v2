@@ -94,6 +94,10 @@ export const workspaceCopy = {
     ["Answer: 0,63 ± 0,01", "Trả lời ngắn, có thể kèm sai số."],
     ["[0.5 pts]", "Điểm của câu (mặc định 1 điểm)."],
     [
+      "Gợi ý: …",
+      "Gợi ý cho học sinh mở khi đang làm, nếu bật “Cho xem gợi ý” ở phần cài đặt.",
+    ],
+    [
       "Giải thích: …",
       "Lời giải, hiện sau khi nộp bài. “Hướng dẫn giải:” hay “Lời giải:” cũng được.",
     ],

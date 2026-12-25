@@ -135,6 +135,7 @@ const lessonText = StreamLanguage.define<null>({
       const prefix: Partial<Record<typeof kind, [RegExp, string]>> = {
         header: [/^câu\s*\d+\s*[:.]/iu, "heading"],
         answer: [/^answer\s*:/iu, "keyword"],
+        hint: [/^gợi ý\s*:/iu, "comment"],
         explanation: [/^giải thích\s*:/iu, "comment"],
         points: [/^.+/u, "number"],
         free: [/^.+/u, "number"],

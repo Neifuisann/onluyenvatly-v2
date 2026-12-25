@@ -1,44 +1,58 @@
 "use client";
 
-import { Lightbulb, PenLine, Plus } from "lucide-react";
+import { BookOpenCheck, Lightbulb, PenLine, Plus } from "lucide-react";
 import { useEffect, useId, useRef } from "react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { mathSnippet } from "../../domain/editor-commands";
 import { questionsCopy as t } from "../../messages";
-import { MAX_EXPLANATION, type QuestionType } from "../../schema";
+import { MAX_EXPLANATION, MAX_HINT, type QuestionType } from "../../schema";
 import { workspaceCopy as w } from "../editor/messages";
 import { PreviewMathText } from "../editor/preview-math";
 import { SYMBOLS } from "../editor/symbols";
 
+/** The worked solution, or the hint a student may open during the test. */
+export type NoteKind = "solution" | "hint";
+const icons = { solution: BookOpenCheck, hint: Lightbulb } as const;
+
 /**
- * A question's worked solution on the questions page (B-16): a place to
- * write one, the text itself, or the field with its live preview. What is
+ * A question's worked solution or hint on the questions page (B-16): a place
+ * to write one, the text itself, or the field with its live preview. What is
  * typed goes into the page's working copy; "Lưu" sends it with the rest.
  */
-export function Solution({
+export function QuestionNote({
+  kind,
   number,
   type,
   value,
+  note,
   open,
   locked,
   onOpen,
   onDone,
   onChange,
 }: {
+  kind: NoteKind;
   /** 1-based, for the labels. */
   number: number;
   type: QuestionType;
   value: string;
+  /** Replaces the line under the field. */
+  note?: string | undefined;
   open: boolean;
   locked: boolean;
   onOpen: () => void;
   onDone: () => void;
   onChange: (text: string) => void;
 }) {
+  const c = t[kind];
+  const Icon = icons[kind];
   if (open && !locked)
     return (
-      <SolutionField
+      <NoteField
+        kind={kind}
         number={number}
+        note={note}
         type={type}
         value={value}
         onDone={onDone}
@@ -50,30 +64,33 @@ export function Solution({
       <button
         type="button"
         onClick={onOpen}
-        aria-label={t.addSolutionFor(number)}
-        className="flex min-h-11 items-center justify-center gap-2 rounded-lg border border-input border-dashed px-4 font-medium text-muted-foreground text-sm transition-colors hover:border-primary hover:bg-primary-soft hover:text-foreground"
+        aria-label={c.addFor(number)}
+        className="flex min-h-11 flex-1 basis-52 items-center justify-center gap-2 rounded-lg border border-input border-dashed px-4 font-medium text-muted-foreground text-sm transition-colors hover:border-primary hover:bg-primary-soft hover:text-foreground"
       >
         <Plus aria-hidden className="size-4" />
-        {t.addSolution}
+        {c.add}
       </button>
     );
   return (
     <section
-      aria-label={t.solutionFor(number)}
-      className="rounded-lg bg-muted/70 p-3.5 text-sm"
+      aria-label={c.for(number)}
+      className={cn(
+        "basis-full rounded-lg p-3.5 text-sm",
+        kind === "hint" ? "bg-accent-soft/60" : "bg-muted/70",
+      )}
     >
       <div className="mb-1 flex items-center gap-1.5">
-        <Lightbulb aria-hidden className="size-4 text-accent-text" />
-        <h3 className="font-semibold">{t.solution}</h3>
+        <Icon aria-hidden className="size-4 text-accent-text" />
+        <h3 className="font-semibold">{c.title}</h3>
         {!locked && (
           <button
             type="button"
             onClick={onOpen}
-            aria-label={t.editSolutionFor(number)}
+            aria-label={c.editFor(number)}
             className="-my-1.5 ml-auto inline-flex h-9 items-center gap-1.5 rounded-full px-3 font-semibold text-primary hover:bg-primary-soft"
           >
             <PenLine aria-hidden className="size-4" />
-            {t.editSolution}
+            {t.editNote}
           </button>
         )}
       </div>
@@ -82,19 +99,25 @@ export function Solution({
   );
 }
 
-function SolutionField({
+function NoteField({
+  kind,
   number,
   type,
   value,
+  note,
   onDone,
   onChange,
 }: {
+  kind: NoteKind;
   number: number;
   type: QuestionType;
   value: string;
+  note: string | undefined;
   onDone: () => void;
   onChange: (text: string) => void;
 }) {
+  const c = t[kind];
+  const Icon = icons[kind];
   const id = useId();
   const field = useRef<HTMLTextAreaElement>(null);
   /** Where the cursor goes once an inserted formula has been rendered. */
@@ -128,16 +151,16 @@ function SolutionField({
 
   return (
     <section
-      aria-label={t.solutionFor(number)}
-      className="flex flex-col gap-3 rounded-lg border-2 border-primary/50 p-3.5"
+      aria-label={c.for(number)}
+      className="flex min-w-0 basis-full flex-col gap-3 rounded-lg border-2 border-primary/50 p-3.5"
     >
       <div className="flex items-center gap-1.5 text-sm">
-        <Lightbulb aria-hidden className="size-4 text-accent-text" />
+        <Icon aria-hidden className="size-4 text-accent-text" />
         <label htmlFor={id} className="font-semibold">
-          {t.solutionFor(number)}
+          {c.for(number)}
         </label>
         <Button size="sm" className="ml-auto" onClick={onDone}>
-          {t.solutionDone}
+          {t.noteDone}
         </Button>
       </div>
       <div
@@ -166,10 +189,8 @@ function SolutionField({
           id={id}
           value={value}
           rows={6}
-          maxLength={MAX_EXPLANATION}
-          placeholder={
-            type === "tf" ? t.solutionPlaceholderTf : t.solutionPlaceholder
-          }
+          maxLength={kind === "hint" ? MAX_HINT : MAX_EXPLANATION}
+          placeholder={type === "tf" ? c.placeholderTf : c.placeholder}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Escape") onDone();
@@ -178,16 +199,16 @@ function SolutionField({
         />
         <div className="min-w-0 break-words rounded-md bg-muted/70 px-3.5 py-3 text-sm">
           <p className="mb-1 font-medium text-muted-foreground text-xs">
-            {t.solutionPreview}
+            {t.notePreview}
           </p>
           {value.trim() ? (
             <PreviewMathText text={value} />
           ) : (
-            <p className="text-muted-foreground">{t.solutionPreviewEmpty}</p>
+            <p className="text-muted-foreground">{c.empty}</p>
           )}
         </div>
       </div>
-      <p className="text-muted-foreground text-xs">{t.solutionHint}</p>
+      <p className="text-muted-foreground text-xs">{note ?? c.note}</p>
     </section>
   );
 }

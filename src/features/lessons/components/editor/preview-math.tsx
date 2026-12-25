@@ -124,6 +124,7 @@ export function PreviewMathText({
 export function questionTexts(questions: readonly Question[]): string[] {
   return questions.flatMap((q) => [
     q.stem,
+    q.hint ?? "",
     q.explanation ?? "",
     ...(q.type === "mcq" ? q.options.map((o) => o.text) : []),
     ...(q.type === "tf" ? q.statements.map((s) => s.text) : []),

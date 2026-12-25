@@ -64,6 +64,7 @@ export function serializeQuestion(q: Question, index: number): string {
   if (q.points !== undefined) lines.push(`[${formatNumber(q.points)} pts]`);
   if (q.free) lines.push("[Tặng điểm]");
   if (q.at !== undefined) lines.push(videoTimeLine(q.at));
+  if (q.hint) lines.push(...block("Gợi ý:", q.hint, true));
   if (q.explanation) {
     const [first = "", ...rest] = q.explanation.split("\n");
     lines.push(

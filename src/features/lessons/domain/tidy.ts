@@ -34,6 +34,9 @@ type Question = {
   statements: Item[];
   short: string | null;
   points: string | null;
+  hint: string[] | null;
+  /** The next plain lines belong to the hint. */
+  inHint: boolean;
   solution: string[] | null;
 };
 /** What an answer table or a solution says about one question. */
@@ -363,6 +366,8 @@ function write(q: Question, no: number): string {
   if (!q.options.length && !q.statements.length)
     out.push(`Answer: ${q.short ?? ""}`.trim());
   if (q.points) out.push(`[${q.points} điểm]`);
+  const hint = q.hint?.filter(Boolean) ?? [];
+  if (hint.length) out.push(`Gợi ý: ${body(hint)}`);
   const solution = q.solution?.filter(Boolean) ?? [];
   if (solution.length) out.push(`Giải thích: ${solution.join("\n")}`);
   return out.join("\n");
@@ -450,6 +455,8 @@ export function tidyExam(
         statements: [],
         short: null,
         points: tag?.[1] ?? null,
+        hint: null,
+        inHint: false,
         solution: null,
       };
       questions.push(cur);
@@ -479,6 +486,14 @@ export function tidyExam(
       if (sol[1]) read(q, { text: sol[1] });
       return;
     }
+    const hint = classifyLine(text.trim());
+    if (hint.kind === "hint") {
+      q.hint = [...(q.hint ?? []), clean(hint.rest)];
+      q.inHint = true;
+      return;
+    }
+    const inHint = q.inHint;
+    q.inHint = false;
     const said = ANSWER_LINE.exec(text)?.[1] ?? null;
     if (said !== null) {
       const reason = /^[A-F]\s*[.,;:]\s+(\S.*)$/u.exec(said)?.[1];
@@ -525,6 +540,11 @@ export function tidyExam(
         push(q, q.statements, lower);
         return;
       }
+    }
+    if (inHint) {
+      q.hint?.push(clean(text));
+      q.inHint = true;
+      return;
     }
     const last = q.options.at(-1) ?? q.statements.at(-1);
     if (last) last.text.push(clean(text));

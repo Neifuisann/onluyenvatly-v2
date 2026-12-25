@@ -47,7 +47,7 @@ async function paste(page: Page, text: string) {
   if (isPhone(page)) await page.getByText("Soạn thảo", { exact: true }).click();
   await page.locator(".cm-content").click();
   await page.keyboard.press("ControlOrMeta+A");
-  await page.keyboard.insertText(text);
+  if (text) await page.keyboard.insertText(text);
 }
 
 async function showPreview(page: Page) {

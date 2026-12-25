@@ -10,6 +10,7 @@
  *   [0.25 pts]             points
  *   [Tặng điểm]            everyone gets the points (B-10)
  *   [Video 1:23]           video lessons: when the question is asked
+ *   Gợi ý: …               hint, runs until the next marker line
  *   Giải thích: …          teacher explanation, runs until the next `Câu N:`
  *
  * Any other line continues the previous element. `\` before a line that would
@@ -80,6 +81,9 @@ type Draft = {
   shortAnswer: string | null;
   tolerance: number | undefined;
   points: number | undefined;
+  hint: string[] | null;
+  /** The lines being read belong to the hint. */
+  inHint: boolean;
   explanation: string[] | null;
   free: boolean;
   at: number | undefined;
@@ -159,6 +163,8 @@ export function parseLessonText(
         points: undefined,
         free: false,
         at: undefined,
+        hint: null,
+        inHint: false,
         explanation: null,
       };
       drafts.push(cur);
@@ -196,6 +202,13 @@ export function parseLessonText(
       return false;
     };
 
+    if (kind.kind === "text" && q.inHint) {
+      q.hint?.push(escaped ?? line);
+      return;
+    }
+    const afterHint = q.inHint;
+    q.inHint = false;
+
     switch (kind.kind) {
       case "text":
         lastElement().lines.push(escaped ?? line);
@@ -223,10 +236,20 @@ export function parseLessonText(
         q.at = at;
         return;
       }
+      case "hint":
+        if (q.hint)
+          issue("DUPLICATE_HINT", lineNo, col, M.DUPLICATE_HINT, "warning");
+        q.hint = [...(q.hint ?? []), kind.rest];
+        q.inHint = true;
+        return;
       case "explanation":
         q.explanation = [kind.rest];
         return;
       case "image": {
+        if (afterHint) {
+          issue("HINT_IMAGE", lineNo, col, M.HINT_IMAGE);
+          return;
+        }
         const target = lastElement();
         if (q.statements.length > 0 && target !== q.stem) {
           issue("IMAGE_NOT_ALLOWED", lineNo, col, M.IMAGE_NOT_ALLOWED);
@@ -325,11 +348,13 @@ function finalize(
 
   const stem = joinText(d.stem.lines);
   if (!stem && !d.stem.image) add("EMPTY_STEM", M.EMPTY_STEM);
+  const hint = d.hint && joinText(d.hint);
   const base = {
     id,
     stem,
     ...(d.stem.image && { image: d.stem.image }),
     ...(d.points !== undefined && { points: d.points }),
+    ...(hint && { hint }),
     ...(d.explanation && { explanation: joinText(d.explanation) }),
     ...(d.free && { free: true as const }),
     ...(d.at !== undefined && { at: d.at }),

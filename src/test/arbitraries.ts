@@ -73,6 +73,7 @@ const baseFields = {
   stem: textArb,
   image: mediaArb,
   points: pointsArb,
+  hint: textArb,
   explanation: textArb,
   free: fc.constant(true as const),
   at: fc.integer({ min: 0, max: 12 * 3600 }),

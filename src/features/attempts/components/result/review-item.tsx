@@ -15,7 +15,12 @@ import type { McqQuestion, TfQuestion } from "@/features/lessons/schema";
 import { formatScore } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { ReviewEntry } from "../../domain/review";
-import { questionTypeNames, runnerCopy, reviewCopy as t } from "../../messages";
+import {
+  hintCopy,
+  questionTypeNames,
+  runnerCopy,
+  reviewCopy as t,
+} from "../../messages";
 
 const tone: Record<Outcome, { icon: typeof Check; pill: string }> = {
   correct: { icon: CircleCheck, pill: "bg-success-soft text-success-text" },
@@ -32,9 +37,12 @@ const tone: Record<Outcome, { icon: typeof Check; pill: string }> = {
  */
 export function ReviewItem({
   entry,
+  hinted = false,
   ai,
 }: {
   entry: ReviewEntry;
+  /** The student opened its hint during the test. */
+  hinted?: boolean;
   ai?: ReactNode;
 }) {
   const { question: q, item, index, outcome } = entry;
@@ -50,7 +58,13 @@ export function ReviewItem({
         <h3 id={`review-${index}`} className="font-display font-semibold">
           {t.itemHeading(index + 1, questionTypeNames[q.type])}
         </h3>
-        <p className="flex items-center gap-2 text-sm">
+        <p className="flex flex-wrap items-center gap-2 text-sm">
+          {hinted && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 font-medium">
+              <Lightbulb aria-hidden className="size-4" />
+              {hintCopy.opened}
+            </span>
+          )}
           <span
             className={cn(
               "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-semibold",

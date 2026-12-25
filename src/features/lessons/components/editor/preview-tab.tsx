@@ -123,6 +123,9 @@ export function PreviewTab({
             : { earned: 0, max: 0, outcome: "blank" as const };
         },
         keys: built.map(({ q, item }) => keyOf(q, item)),
+        hints: built.map(({ q }) =>
+          q.hint ? <PreviewMathText key={q.id} text={q.hint} /> : null,
+        ),
         explanations: built.map(({ q }) =>
           q.explanation?.trim() ? (
             <PreviewMathText key={q.id} text={q.explanation} />

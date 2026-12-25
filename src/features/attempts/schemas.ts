@@ -76,4 +76,12 @@ export const CheckPracticeSchema = z.strictObject({
     .max(MAX_QUESTIONS - 1),
   answer: AnswerSchema,
 });
+/** `POST /api/attempts/[id]/hint`: the item whose hint the student opens. */
+export const OpenHintSchema = z.strictObject({
+  index: z
+    .number()
+    .int()
+    .min(0)
+    .max(MAX_QUESTIONS - 1),
+});
 export type CheckPracticeInput = z.infer<typeof CheckPracticeSchema>;

@@ -25,11 +25,18 @@ export default defineConfig({
   use: { baseURL, trace: "retain-on-failure" },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
-    // 360 px Android is the primary target (07); WebKit mobile is added in S3.
+    // 360 px Android is the primary target (07).
     {
       name: "mobile",
       use: { ...devices["Galaxy S9+"], viewport: { width: 360, height: 740 } },
     },
+    // By hand, before a release (11 §4): `E2E_ALL_BROWSERS=1 pnpm e2e --project firefox`.
+    ...(process.env.E2E_ALL_BROWSERS
+      ? [
+          { name: "firefox", use: { ...devices["Desktop Firefox"] } },
+          { name: "webkit", use: { ...devices["iPhone 13"] } },
+        ]
+      : []),
   ],
   ...(!process.env.E2E_BASE_URL && {
     webServer: [

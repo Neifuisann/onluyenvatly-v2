@@ -1,0 +1,1 @@
+ALTER TABLE "attempts" ADD COLUMN "hints" smallint[] DEFAULT '{}' NOT NULL;
