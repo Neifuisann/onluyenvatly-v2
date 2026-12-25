@@ -7,6 +7,7 @@
  */
 import { z } from "zod";
 import type { QUESTION_TYPES } from "./domain/question-types.ts";
+import { MAX_VIDEO_SECONDS } from "./domain/video.ts";
 
 export { QUESTION_TYPES } from "./domain/question-types.ts";
 
@@ -17,8 +18,7 @@ export const QuestionIdSchema = z
   .string()
   .regex(/^q_[A-Za-z0-9_-]{1,32}$/, "Mã câu hỏi không hợp lệ.");
 
-/** 12 hours: longer than any lesson video. */
-export const MAX_VIDEO_SECONDS = 12 * 3600;
+export { MAX_VIDEO_SECONDS };
 
 const nonBlank = (max: number, message: string) =>
   z
@@ -56,6 +56,9 @@ export const MediaSchema = z
   });
 export type Media = z.infer<typeof MediaSchema>;
 
+/** Characters of a worked solution. */
+export const MAX_EXPLANATION = 20_000;
+
 const base = {
   id: QuestionIdSchema,
   /** Markdown-lite + LaTeX (`$…$`, `$$…$$`). May be blank when `image` is set. */
@@ -64,7 +67,7 @@ const base = {
   /** Explicit points override (`[2 pts]` in the text format). */
   points: z.number().min(0).max(100).optional(),
   /** Teacher-written, shown only after submit. */
-  explanation: z.string().max(20_000).optional(),
+  explanation: z.string().max(MAX_EXPLANATION).optional(),
   /** Everyone gets the question's points, whatever they answered (`[Tặng điểm]`). */
   free: z.literal(true).optional(),
   /**

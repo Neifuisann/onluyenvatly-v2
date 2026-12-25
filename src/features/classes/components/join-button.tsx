@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { joinClass } from "../join-actions";
-import { classesCopy as t } from "../messages";
+import { joinCopy as t } from "../join-copy";
 
 /**
  * "Vào lớp" on `/join/<code>`: joining is a POST (a server action), never a
@@ -43,7 +43,7 @@ export function JoinButton({
         }
       >
         <LogIn aria-hidden />
-        {pending ? t.join.joining : t.join.join}
+        {pending ? t.joining : t.join}
       </Button>
     </div>
   );

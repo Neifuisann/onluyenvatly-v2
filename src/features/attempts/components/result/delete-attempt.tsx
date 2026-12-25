@@ -6,7 +6,7 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { deleteAttempt } from "../../admin-actions";
-import { deleteAttemptCopy as t } from "../../messages";
+import { deleteAttemptCopy as t } from "../../delete-copy";
 
 /**
  * "Xóa bài làm" on the result page (admins only, S6-04): a confirm dialog,

@@ -1,9 +1,9 @@
 "use client";
 
 import {
+  Area,
+  AreaChart,
   CartesianGrid,
-  Line,
-  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -44,7 +44,7 @@ const tick = { fill: "var(--color-muted-foreground)", fontSize: 12 };
 export default function RatingChart({ points }: { points: ChartPoint[] }) {
   return (
     <ResponsiveContainer width="100%" height={224}>
-      <LineChart
+      <AreaChart
         data={points}
         margin={{ top: 8, right: 12, bottom: 0, left: 0 }}
       >
@@ -78,16 +78,18 @@ export default function RatingChart({ points }: { points: ChartPoint[] }) {
             color: "var(--color-foreground)",
           }}
         />
-        <Line
+        <Area
           type="linear"
           dataKey="r"
           stroke="var(--color-primary)"
-          strokeWidth={2}
+          strokeWidth={3}
+          fill="var(--color-primary)"
+          fillOpacity={0.12}
           dot={points.length <= 30}
           // Calm UI, and nothing moves under reduced motion (07 §3.3).
           isAnimationActive={false}
         />
-      </LineChart>
+      </AreaChart>
     </ResponsiveContainer>
   );
 }

@@ -244,7 +244,7 @@ export const createCopy = {
   choicesLabel: "Cách tạo bài",
   manual: {
     title: "Tự soạn",
-    body: "Mở trình soạn với một bài trống. Gõ hoặc dán đề theo định dạng văn bản, xem trước ngay bên cạnh.",
+    body: "Mở trình soạn với một bài trống. Gõ, dán đề hoặc mở file Word, xem trước ngay bên cạnh.",
     action: "Mở trình soạn",
   },
   file: {
@@ -354,7 +354,7 @@ export const editorCopy = {
   explanation: "Giải thích",
   emptyTitle: "Chưa có câu hỏi",
   emptyBody:
-    "Dán nội dung bài theo định dạng “Câu 1: …” vào trình soạn thảo, phần xem trước sẽ hiện ở đây.",
+    "Mở file Word hoặc dán cả đề vào trình soạn thảo: câu hỏi, phương án và bảng đáp án được tự sắp xếp. Phần xem trước hiện ở đây.",
   stats: (
     total: number,
     mcq: number,
@@ -630,6 +630,27 @@ export const statsCopy = {
   correct: "Đúng",
   wrong: "Sai",
   moreAnswers: (n: number) => `và ${n} câu trả lời khác`,
+  who: (label: string, n: number) => `${label} (${n}):`,
+  moreNames: (n: number) => `và ${n} bạn nữa`,
+  viewLabel: "Cách xem",
+  views: { questions: "Theo câu", students: "Theo học sinh" },
+  matrixCaption:
+    "Lần nộp gần nhất của từng học sinh. Mỗi cột là một câu, câu đúng/sai có từng ý.",
+  matrixCapped: (shown: number, all: number) =>
+    `Bài có ${all} học sinh: bảng chỉ liệt kê ${shown} bạn nộp gần đây nhất.`,
+  student: "Học sinh",
+  score: "Điểm",
+  questionShort: (n: number) => `Câu ${n}`,
+  everyone: "Cả lớp đúng",
+  marks: { right: "Đúng", wrong: "Sai", blank: "Bỏ trống" },
+  cellLabel: (mark: string, answer: string) =>
+    answer ? `${mark}: ${answer}` : mark,
+  notInPaper: "Không có câu này",
+  legend: {
+    right: "Đúng",
+    wrong: "Sai (ghi đáp án học sinh chọn)",
+    blank: "Bỏ trống",
+  },
   emptyTitle: "Chưa có bài nộp",
   emptyBody:
     "Khi học sinh nộp bài ở phiên bản này, số liệu sẽ hiển thị ở đây (trễ tối đa 5 phút).",
@@ -638,32 +659,8 @@ export const statsCopy = {
   percent: (x: number) => `${Math.round(x * 100)}%`,
 } as const;
 
-/** Public share page `/share/lessons/[id]` and its preview image (S8-03). */
-export const shareCopy = {
-  eyebrow: "Đề luyện tập Vật lý",
-  facts: "Thông tin bài",
-  questions: "Số câu",
-  duration: "Thời gian",
-  noLimit: "Không giới hạn",
-  previewTitle: (n: number) =>
-    n > 1 ? `Xem trước ${n} câu đầu` : "Xem trước đề bài",
-  previewLead: "Đáp án và lời giải chỉ hiện sau khi nộp bài.",
-  noPreview:
-    "Bài này không có câu xem trước: đề thi và bài theo lịch chỉ mở khi bắt đầu làm.",
-  question: (n: number) => `Câu ${n}`,
-  shortHint: "Học sinh tự điền đáp số.",
-  ctaTitle: "Làm trọn bài này",
-  ctaBody:
-    "Đăng nhập để làm bài, được chấm điểm ngay khi nộp và ôn lại câu sai.",
-  ctaBodySignedIn: "Làm bài ngay, được chấm điểm khi nộp và ôn lại câu sai.",
-  ctaStart: "Làm bài",
-  ctaRegister: "Tạo tài khoản",
-  imageAlt: (title: string) => `Đề Vật lý: ${title}`,
-  imageQuestions: (n: number) => `${n} câu`,
-  shareButton: "Chia sẻ",
-  copied: "Đã sao chép liên kết chia sẻ.",
-  copyFailed: "Không sao chép được, bạn tự sao chép liên kết này:",
-} as const;
+import { shareCopy } from "./share-copy.ts";
+export { shareCopy };
 
 /** Refusals of a correction to a published version (B-10). */
 export const correctionCopy = {
@@ -688,7 +685,7 @@ export const questionsCopy = {
   metaTitle: "Câu hỏi của bài",
   title: (lesson: string) => `Câu hỏi: ${lesson}`,
   lead: (version: number, submitted: number) =>
-    `Phiên bản ${version} đang dùng · ${submitted} lượt nộp. Bấm chữ cái để đổi đáp án, đổi điểm, tặng điểm hoặc xóa câu, rồi bấm “Lưu”: mọi bài làm trên phiên bản này được chấm lại.`,
+    `Phiên bản ${version} đang dùng · ${submitted} lượt nộp. Bấm chữ cái để đổi đáp án, đổi điểm, tặng điểm, xóa câu hoặc viết hướng dẫn giải, rồi bấm “Lưu”. Đổi đáp án hoặc điểm thì bài đã nộp được chấm lại.`,
   back: "Bài tập",
   results: "Kết quả",
   stats: "Thống kê",
@@ -730,6 +727,24 @@ export const questionsCopy = {
   editContentLabel: (n: number) => `Sửa nội dung câu ${n}`,
   saveFirst: "Lưu hoặc hủy thay đổi trước",
   shortAnswer: (n: number) => `Đáp án đúng câu ${n}`,
+  // Worked solutions (B-16).
+  solution: "Hướng dẫn giải",
+  solutionFor: (n: number) => `Hướng dẫn giải câu ${n}`,
+  addSolution: "Thêm hướng dẫn giải",
+  addSolutionFor: (n: number) => `Thêm hướng dẫn giải câu ${n}`,
+  editSolution: "Sửa",
+  editSolutionFor: (n: number) => `Sửa hướng dẫn giải câu ${n}`,
+  solutionDone: "Xong",
+  solutionPlaceholder:
+    "Viết lời giải. Công thức đặt trong $…$, ví dụ $T = 2\\pi\\sqrt{\\frac{m}{k}}$",
+  solutionPlaceholderTf: "a) Đúng vì …\nb) Sai vì …\nc) …\nd) …",
+  solutionHint: "Học sinh chỉ thấy sau khi nộp bài, theo lịch công bố đáp án.",
+  solutionPreview: "Xem trước",
+  solutionPreviewEmpty: "Lời giải sẽ hiện ở đây khi bạn viết.",
+  symbols: "Chèn công thức",
+  solutionProgress: (n: number, total: number) =>
+    `${n}/${total} câu có lời giải`,
+  nextUnsolved: "Câu chưa có",
   // The one-question editor.
   editMeta: "Sửa câu hỏi",
   editTitle: (n: number) => `Sửa nội dung câu ${n}`,

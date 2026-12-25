@@ -9,7 +9,7 @@ import {
   X,
 } from "lucide-react";
 import { QuestionImage } from "@/components/math-text/question-image";
-import { formatScore } from "@/lib/dates";
+import { formatScore } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { questionTypeLabels, editorCopy as t } from "../../messages";
 import type { Question } from "../../schema";

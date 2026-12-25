@@ -28,14 +28,14 @@ import {
 } from "../messages";
 import type { LessonOverview } from "../queries";
 import { ShareLinkButton } from "./share-link-button";
-import { TopicGlyph } from "./topic-glyph";
+import { TopicScene } from "./topic-scene";
 
 const TYPES = ["mcq", "tf", "short"] as const;
 /** One fill per question type; the legend always carries the name and count. */
 const TYPE_FILL = {
   mcq: "bg-primary",
   tf: "bg-accent",
-  short: "bg-ink dark:bg-peach",
+  short: "bg-ink dark:bg-ink-muted",
 } as const;
 
 function Fact({
@@ -48,7 +48,7 @@ function Fact({
   value: string;
 }) {
   return (
-    <li className={cn(cardClass, "flex flex-col gap-3 p-4")}>
+    <li className={cn(cardClass, "flex flex-col gap-2 p-3.5 sm:gap-3 sm:p-4")}>
       <Icon aria-hidden className="size-5 text-primary" strokeWidth={2} />
       <div>
         <p className="text-muted-foreground text-xs">{label}</p>
@@ -68,14 +68,17 @@ function Fact({
 export function LessonOverviewContent({
   lesson,
   attempts,
+  study,
 }: {
   lesson: LessonOverview;
   /** The per-user start/continue panel, streamed by the page. */
   attempts?: ReactNode;
+  /** Theory to read first; takes the left column. */
+  study?: ReactNode;
 }) {
   const total = lesson.questionCount;
   return (
-    <article className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-x-10">
+    <article className="mx-auto grid max-w-6xl gap-4 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-x-10">
       <Link
         href="/classes"
         className="-ml-2 inline-flex min-h-11 lg:col-start-1 w-fit items-center gap-1 rounded-full pr-3 pl-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground"
@@ -85,61 +88,75 @@ export function LessonOverviewContent({
         {t.back}
       </Link>
       <header className="min-w-0 animate-rise space-y-4 lg:col-start-1">
-        {lesson.status !== "published" && (
-          <p className="inline-flex rounded-full bg-accent-soft px-3 py-1 font-semibold text-accent-text text-sm">
-            {t.unpublished}
-          </p>
-        )}
-        {lesson.game && (
-          <p className="ml-2 inline-flex items-center gap-1.5 rounded-full bg-danger-soft px-3 py-1 font-semibold text-danger-text text-sm first:ml-0">
-            <Gamepad2 aria-hidden className="size-4" />
-            {t.game}
-          </p>
-        )}
-        {lesson.video && (
-          <p className="ml-2 inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 font-semibold text-primary text-sm first:ml-0">
-            <MonitorPlay aria-hidden className="size-4" />
-            {t.video}
-          </p>
-        )}
-        <div className="flex items-center gap-3">
-          <TopicGlyph
+        <div className="relative isolate overflow-hidden rounded-xl bg-ink p-5 text-ink-foreground shadow-raised sm:p-8">
+          <TopicScene
             topic={lessonTopic(lesson.chapter, lesson.title)}
-            className="size-14 rounded-2xl [&>svg]:size-7"
+            seed={lesson.id}
+            live
+            bare
+            className="st-lesson-scene -mx-5 -mt-5 mb-1 sm:-mx-8 sm:-mt-8"
           />
-          <p className="text-muted-foreground text-sm leading-snug">
-            {lesson.grade && (
-              <span className="block font-semibold text-foreground">
-                {catalogCopy.grade(lesson.grade)}
-              </span>
+          <div className="space-y-3">
+            {(lesson.status !== "published" || lesson.game || lesson.video) && (
+              <div className="flex flex-wrap gap-2">
+                {lesson.status !== "published" && (
+                  <p className="inline-flex rounded-full bg-accent-soft px-3 py-1 font-semibold text-accent-text text-sm">
+                    {t.unpublished}
+                  </p>
+                )}
+                {lesson.game && (
+                  <p className="inline-flex items-center gap-1.5 rounded-full bg-danger-soft px-3 py-1 font-semibold text-danger-text text-sm">
+                    <Gamepad2 aria-hidden className="size-4" />
+                    {t.game}
+                  </p>
+                )}
+                {lesson.video && (
+                  <p className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 font-semibold text-primary text-sm">
+                    <MonitorPlay aria-hidden className="size-4" />
+                    {t.video}
+                  </p>
+                )}
+              </div>
             )}
-            {lesson.chapter}
-          </p>
+            {(lesson.grade || lesson.chapter) && (
+              <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-ink-muted text-sm">
+                <span aria-hidden className="size-2 rounded-full bg-accent" />
+                {lesson.grade && (
+                  <span className="font-semibold text-ink-foreground">
+                    {catalogCopy.grade(lesson.grade)}
+                  </span>
+                )}
+                {lesson.chapter && <span>{lesson.chapter}</span>}
+              </p>
+            )}
+            <h1 className="heading-page break-words sm:text-[2.5rem]">
+              {lesson.title}
+            </h1>
+            {lesson.description && (
+              <MathText
+                text={lesson.description}
+                className="max-w-prose text-ink-muted sm:text-lg"
+              />
+            )}
+          </div>
         </div>
-        <h1 className="heading-page break-words sm:text-[2.5rem]">
-          {lesson.title}
-        </h1>
-        {lesson.description && (
-          <MathText
-            text={lesson.description}
-            className="max-w-prose text-muted-foreground sm:text-lg"
-          />
-        )}
-        {lesson.tags.length > 0 && (
-          <ul aria-label={catalogCopy.tag} className="flex flex-wrap gap-2">
-            {lesson.tags.map((tag) => (
-              <li
-                key={tag}
-                className="rounded-full bg-muted px-3 py-1 font-medium text-muted-foreground text-sm"
-              >
-                #{tag}
-              </li>
-            ))}
-          </ul>
-        )}
-        {lesson.status === "published" && (
-          <ShareLinkButton lessonId={lesson.id} title={lesson.title} />
-        )}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          {lesson.status === "published" && (
+            <ShareLinkButton lessonId={lesson.id} title={lesson.title} />
+          )}
+          {lesson.tags.length > 0 && (
+            <ul aria-label={catalogCopy.tag} className="flex flex-wrap gap-2">
+              {lesson.tags.map((tag) => (
+                <li
+                  key={tag}
+                  className="rounded-full bg-muted px-3 py-1 font-medium text-muted-foreground text-sm"
+                >
+                  #{tag}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </header>
 
       <ul className="grid grid-cols-3 gap-3 lg:col-start-1">
@@ -173,7 +190,7 @@ export function LessonOverviewContent({
       </ul>
 
       {/* Phones: start right after the facts; desktop: a sticky right column. */}
-      <div className="lg:sticky lg:top-8 lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:self-start">
+      <div className="lg:sticky lg:top-8 lg:col-start-2 lg:row-span-5 lg:row-start-1 lg:self-start">
         <StartCard lesson={lesson}>{attempts}</StartCard>
       </div>
 
@@ -206,7 +223,7 @@ export function LessonOverviewContent({
             })}
           </div>
         )}
-        <ul className="grid gap-3 sm:grid-cols-3">
+        <ul className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
           {TYPES.map((type) => (
             <li
               key={type}
@@ -224,6 +241,7 @@ export function LessonOverviewContent({
           ))}
         </ul>
       </section>
+      {study}
     </article>
   );
 }

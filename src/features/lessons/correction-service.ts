@@ -45,8 +45,8 @@ const BATCH = 100;
  *    exists (publishing it would silently undo the fix) or when archived;
  * 2. `applyCorrections` (pure), then the version's questions and its text
  *    (`serializeLesson`, removed questions left out), and the lesson's counts;
- * 3. lock the attempts on that version holding a changed question, in id
- *    order, and rewrite their items, marks and scores (`regradeAttempt`);
+ * 3. unless only worked solutions changed: lock the attempts on that
+ *    version holding a changed question, in id order, and rewrite their items, marks and scores (`regradeAttempt`);
  *    older versions' attempts keep the content they were taken on;
  * 4. a removed question leaves the mistakes bank;
  * 5. students whose rated scores moved get their rating replayed
@@ -93,7 +93,7 @@ export async function correctLesson(
 
     const result = applyCorrections(stored.data, corrections, config.data);
     if (!result.ok) return err("VALIDATION", { message: result.message });
-    const { questions, changed, points } = result;
+    const { questions, changed, regrade, points } = result;
     if (changed.length === 0)
       return ok({ versionId, changed: 0, regraded: 0, rated: false });
 
@@ -109,12 +109,14 @@ export async function correctLesson(
       })
       .where(eq(lessons.id, id));
 
-    const regraded = await regradeVersion(tx, id, versionId, {
-      questions: new Map(questions.map((q) => [q.id, q])),
-      changed: new Set(changed),
-      points,
-      tfScoring: config.data.tfScoring,
-    });
+    const regraded = regrade.length
+      ? await regradeVersion(tx, id, versionId, {
+          questions: new Map(questions.map((q) => [q.id, q])),
+          changed: new Set(regrade),
+          points,
+          tfScoring: config.data.tfScoring,
+        })
+      : { count: 0, rescored: [] };
 
     const removed = questions
       .filter((q, i) => q.removed && !stored.data[i]?.removed)

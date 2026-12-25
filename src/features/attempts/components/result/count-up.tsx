@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { formatScore } from "@/lib/dates";
+import { formatScore } from "@/lib/format";
 
 /**
  * Counts up to `value` once (07 §5.4). The server HTML already holds the

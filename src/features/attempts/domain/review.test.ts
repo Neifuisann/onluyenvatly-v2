@@ -7,6 +7,7 @@ import {
   matchesFilter,
   outcomeOf,
   revealFor,
+  reviewParts,
 } from "./review.ts";
 
 const now = new Date("2026-10-20T02:00:00Z");
@@ -132,6 +133,48 @@ describe("buildReview", () => {
     expect(() => buildReview([{ q: "x", p: 1 }], [], null, byId)).toThrow(
       /missing/,
     );
+  });
+});
+
+describe("reviewParts", () => {
+  it("groups by type in test order and adds marks without drift", () => {
+    const mcq = (id: string): Question => ({
+      id,
+      type: "mcq",
+      stem: "",
+      options: [{ text: "1" }, { text: "2" }],
+      answer: 0,
+    });
+    const short: Question = { id: "s", type: "short", stem: "", answer: "1" };
+    const list = [mcq("a"), short, mcq("b"), mcq("c")];
+    const parts = reviewParts(
+      buildReview(
+        list.map((q) => ({ q: q.id, p: 0.1 })),
+        ["A", null, "A", "B"],
+        [0.1, 0, 0.1, 0],
+        list,
+      ),
+    );
+    expect(parts).toEqual([
+      {
+        type: "mcq",
+        items: [
+          { index: 0, outcome: "correct" },
+          { index: 2, outcome: "correct" },
+          { index: 3, outcome: "wrong" },
+        ],
+        right: 2,
+        earned: 0.2,
+        max: 0.3,
+      },
+      {
+        type: "short",
+        items: [{ index: 1, outcome: "blank" }],
+        right: 0,
+        earned: 0,
+        max: 0.1,
+      },
+    ]);
   });
 });
 

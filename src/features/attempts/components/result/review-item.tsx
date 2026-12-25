@@ -12,7 +12,7 @@ import { QuestionImage } from "@/components/math-text/question-image";
 import type { AttemptAnswer } from "@/db/schema";
 import { OPTION_LETTERS, type Outcome } from "@/features/grading/domain/grade";
 import type { McqQuestion, TfQuestion } from "@/features/lessons/schema";
-import { formatScore } from "@/lib/dates";
+import { formatScore } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { ReviewEntry } from "../../domain/review";
 import { questionTypeNames, runnerCopy, reviewCopy as t } from "../../messages";
@@ -41,8 +41,10 @@ export function ReviewItem({
   const { icon: Icon, pill } = tone[outcome];
   return (
     <article
+      id={`question-${index + 1}`}
+      tabIndex={-1}
       aria-labelledby={`review-${index}`}
-      className="flex flex-col gap-4 rounded-xl border border-border/70 bg-surface p-5 shadow-card sm:p-6 dark:border-border"
+      className="flex scroll-mt-20 outline-none focus-visible:ring-2 focus-visible:ring-ring lg:scroll-mt-6 flex-col gap-4 rounded-xl border border-border/70 bg-surface p-5 shadow-card sm:p-6 dark:border-border"
     >
       <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <h3 id={`review-${index}`} className="font-display font-semibold">

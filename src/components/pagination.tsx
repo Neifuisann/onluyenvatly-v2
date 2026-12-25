@@ -34,7 +34,7 @@ export function Pagination({
       </>
     );
     const cls =
-      "inline-flex h-10 items-center gap-1 rounded-full px-3 font-semibold text-sm transition-colors duration-150";
+      "inline-flex h-10 items-center gap-1 rounded-full px-3 font-semibold text-sm transition-colors duration-150 max-sm:px-2";
     return disabled ? (
       <span aria-disabled className={cn(cls, "text-muted-foreground/50")}>
         {body}
@@ -56,7 +56,7 @@ export function Pagination({
       className={cn("flex items-center justify-center gap-1", className)}
     >
       {edge(page - 1, page <= 1, false)}
-      <ul className="flex items-center gap-1">
+      <ul className="flex min-w-0 items-center gap-1 max-sm:gap-0">
         {pageWindow(page, pageCount).map((p, i) =>
           p === null ? (
             <li

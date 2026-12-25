@@ -14,6 +14,7 @@ import { type ReactNode, useState } from "react";
 export function NavLink({
   href,
   exact,
+  also,
   label,
   className,
   selectedClassName,
@@ -21,6 +22,8 @@ export function NavLink({
 }: {
   href: string;
   exact?: boolean | undefined;
+  /** Another section this item stands for. */
+  also?: string | undefined;
   label?: string | undefined;
   className: string;
   selectedClassName: string;
@@ -31,7 +34,8 @@ export function NavLink({
   const prefetch = () => setIntent(true);
   const active = exact
     ? pathname === href
-    : pathname === href || pathname.startsWith(`${href}/`);
+    : `${pathname}/`.startsWith(`${href}/`) ||
+      (also !== undefined && pathname.startsWith(also));
   return (
     <Link
       href={href}

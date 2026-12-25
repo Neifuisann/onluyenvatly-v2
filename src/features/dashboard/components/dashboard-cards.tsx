@@ -11,15 +11,18 @@ import { Mascot } from "@/components/mascot";
 import { buttonVariants } from "@/components/ui/button";
 import { cardClass } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { TopicScene } from "@/features/lessons/components/topic-scene";
+import { lessonTopic, type Topic } from "@/features/lessons/domain/topic";
 import { catalogCopy, formatDuration } from "@/features/lessons/messages";
 import type { CatalogItem } from "@/features/lessons/queries";
 import { RatingDelta } from "@/features/rating/components/rating-delta";
 import { RatingSparkline } from "@/features/rating/components/rating-sparkline";
 import { TierBadge, TierEmblem } from "@/features/rating/components/tier-badge";
+import { TierTrack } from "@/features/rating/components/tier-track";
 import { tierOf } from "@/features/rating/domain/rating";
 import { ratingSeries } from "@/features/rating/domain/sparkline";
 import { formatRating, ratingCopy } from "@/features/rating/messages";
-import { formatClock } from "@/lib/dates";
+import { formatClock } from "@/lib/format";
 import { onboardingCopy } from "@/lib/messages";
 import { cn } from "@/lib/utils";
 import type { ContinueSummary } from "../domain/dashboard";
@@ -28,15 +31,17 @@ import type { RatingPoint } from "../queries";
 
 /** The navy hero surface shared by "continue" and "next lesson". */
 const heroClass =
-  "relative isolate overflow-hidden rounded-xl bg-ink p-5 text-ink-foreground shadow-raised sm:p-7";
+  "relative isolate overflow-hidden rounded-xl bg-ink p-5 pt-36 text-ink-foreground shadow-raised sm:p-8 lg:p-10";
 
-/** A soft lagoon glow in the hero's corner: depth without decoration. */
-function HeroGlow() {
+/**
+ * The lesson's own experiment behind the hero, always running, faded towards
+ * the text. On phones it sits on top as a band.
+ */
+function HeroScene({ topic, seed }: { topic: Topic; seed: number }) {
   return (
-    <span
-      aria-hidden
-      className="-z-10 -right-24 -top-24 absolute size-72 rounded-full bg-primary/35 blur-3xl"
-    />
+    <span aria-hidden className="st-hero-scene">
+      <TopicScene topic={topic} seed={seed} live bare className="size-full" />
+    </span>
   );
 }
 
@@ -63,51 +68,43 @@ export function ContinueCard({
       aria-labelledby="continue-heading"
       className={cn(heroClass, "animate-rise")}
     >
-      <HeroGlow />
-      <div className="flex items-end gap-4">
-        <div className="min-w-0 flex-1 space-y-4">
-          <p className="eyebrow inline-flex items-center gap-2 text-ink-muted">
-            <span aria-hidden className="size-2 rounded-full bg-accent" />
-            {t.continueLabel}
-          </p>
-          <h2
-            id="continue-heading"
-            className="break-words font-display font-semibold text-2xl leading-tight tracking-tight sm:text-[1.75rem]"
+      <HeroScene topic={lessonTopic(null, lessonTitle)} seed={0} />
+      <div className="space-y-4 sm:max-w-[54%]">
+        <p className="eyebrow inline-flex items-center gap-2 text-ink-muted">
+          <span aria-hidden className="size-2 rounded-full bg-accent" />
+          {t.continueLabel}
+        </p>
+        <h2
+          id="continue-heading"
+          className="break-words font-display font-semibold text-[1.75rem] leading-[1.15] tracking-tight sm:text-4xl"
+        >
+          {lessonTitle}
+        </h2>
+        <div className="max-w-md space-y-2">
+          <div
+            aria-hidden
+            className="h-2 overflow-hidden rounded-full bg-ink-foreground/15"
           >
-            {lessonTitle}
-          </h2>
-          <div className="max-w-md space-y-2">
             <div
-              aria-hidden
-              className="h-2 overflow-hidden rounded-full bg-ink-foreground/15"
-            >
-              <div
-                className="h-full rounded-full bg-accent"
-                style={{ width: `${pct}%` }}
-              />
-            </div>
-            <p className="text-ink-muted text-sm">
-              <span className="num font-semibold text-ink-foreground">
-                {answered}/{total}
-              </span>{" "}
-              {t.questions} · {time}
-            </p>
+              className="st-tier-fill h-full rounded-full bg-accent"
+              style={{ ["--from" as string]: 0, ["--to" as string]: pct / 100 }}
+            />
           </div>
-          <Link
-            href={`/attempts/${attemptId}`}
-            className={buttonVariants({ variant: "ink", size: "lg" })}
-            prefetch={false}
-          >
-            {t.continue}
-            <ArrowRight aria-hidden />
-          </Link>
+          <p className="text-ink-muted text-sm">
+            <span className="num font-semibold text-ink-foreground">
+              {answered}/{total}
+            </span>{" "}
+            {t.questions} · {time}
+          </p>
         </div>
-        <Mascot
-          pose="laptop"
-          size={150}
-          priority
-          className="-mb-2 hidden shrink-0 sm:block"
-        />
+        <Link
+          href={`/attempts/${attemptId}`}
+          className={buttonVariants({ variant: "ink", size: "lg" })}
+          prefetch={false}
+        >
+          {t.continue}
+          <ArrowRight aria-hidden />
+        </Link>
       </div>
     </section>
   );
@@ -162,16 +159,19 @@ export function NextLessonCard({ lesson }: { lesson: CatalogItem }) {
       prefetch={false}
       className={cn(
         heroClass,
-        "group flex items-end gap-4 transition-transform duration-200 hover:-translate-y-0.5",
+        "group block transition-transform duration-200 hover:-translate-y-0.5",
       )}
     >
-      <HeroGlow />
-      <div className="min-w-0 flex-1 space-y-3">
+      <HeroScene
+        topic={lessonTopic(lesson.chapter, lesson.title)}
+        seed={lesson.id}
+      />
+      <div className="space-y-3 sm:max-w-[54%] lg:space-y-4">
         <p className="eyebrow inline-flex items-center gap-2 text-ink-muted">
           <span aria-hidden className="size-2 rounded-full bg-accent" />
           {t.nextLesson}
         </p>
-        <h3 className="break-words font-display font-semibold text-2xl leading-tight tracking-tight sm:text-[1.75rem]">
+        <h3 className="break-words font-display font-semibold text-[1.75rem] leading-[1.15] tracking-tight sm:text-4xl">
           {lesson.title}
         </h3>
         <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-ink-muted text-sm">
@@ -201,11 +201,6 @@ export function NextLessonCard({ lesson }: { lesson: CatalogItem }) {
           />
         </span>
       </div>
-      <Mascot
-        pose="studying"
-        size={170}
-        className="-mb-2 hidden shrink-0 sm:block"
-      />
     </Link>
   );
 }
@@ -223,7 +218,7 @@ export function RatingCard({
   return (
     <section
       aria-labelledby="rating-heading"
-      className={cn(cardClass, "flex flex-col gap-3 p-5")}
+      className={cn(cardClass, "flex flex-col gap-3 p-5 lg:p-6")}
     >
       <div className="flex items-center justify-between gap-2">
         <h2
@@ -235,29 +230,39 @@ export function RatingCard({
         {rating !== null && <TierBadge rating={rating} />}
       </div>
       {rating === null ? (
-        <p className="text-sm">{t.noRating}</p>
+        <div className="flex flex-1 items-center gap-4">
+          <Mascot pose="graph" size={104} className="w-20 shrink-0 sm:w-26" />
+          <p className="max-w-xs font-medium">{t.noRating}</p>
+        </div>
       ) : (
         <>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <p className="num font-bold font-display text-[2.5rem] leading-none tracking-tight">
-              <span className="sr-only">{ratingCopy.label} </span>
-              {formatRating(rating)}
-            </p>
-            {last && (
-              <RatingDelta value={last.delta} label={t.lastChange} strong />
-            )}
+          <div className="flex items-center gap-4">
             <TierEmblem
               tier={tierOf(rating)}
-              size={52}
-              className="ml-auto animate-pop"
+              size={84}
+              className="-ml-1 animate-pop"
             />
+            <div className="min-w-0 flex-1 space-y-2">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <p className="num font-bold font-display text-[2.75rem] leading-none tracking-tight">
+                  <span className="sr-only">{ratingCopy.label} </span>
+                  {formatRating(rating)}
+                </p>
+                {last && (
+                  <RatingDelta value={last.delta} label={t.lastChange} strong />
+                )}
+              </div>
+              <TierTrack rating={rating} before={last?.before ?? rating} />
+            </div>
           </div>
           {series.length > 1 && (
             <figure className="mt-auto space-y-1">
-              <RatingSparkline values={series} className="h-12" />
-              <figcaption className="text-muted-foreground text-xs">
-                {t.recentCaption(recent.length)}
-              </figcaption>
+              <RatingSparkline values={series} className="h-16 lg:h-24" />
+              {recent.length > 1 && (
+                <figcaption className="text-muted-foreground text-xs">
+                  {t.recentCaption(recent.length)}
+                </figcaption>
+              )}
             </figure>
           )}
         </>
@@ -315,24 +320,24 @@ function Tile({
       href={href}
       className={cn(
         cardClass,
-        "group flex min-h-32 flex-col justify-between gap-4 p-5 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-raised",
+        "group flex min-h-32 flex-col justify-between gap-4 p-5 lg:min-h-24 lg:flex-row lg:items-center lg:justify-start transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-raised",
       )}
       prefetch={false}
     >
       <span
         className={cn(
-          "flex size-10 items-center justify-center rounded-full",
+          "flex size-10 shrink-0 items-center justify-center rounded-full",
           tone,
         )}
       >
         {icon}
       </span>
-      <span className="flex items-end justify-between gap-1">
+      <span className="flex min-w-0 flex-1 items-end justify-between gap-1 max-lg:flex-none lg:items-center">
         <span>
           <span className="block font-display font-semibold text-xl leading-tight tracking-tight">
             {title}
           </span>
-          <span className="mt-0.5 block text-muted-foreground text-sm">
+          <span className="mt-0.5 line-clamp-2 text-muted-foreground text-sm">
             {sub}
           </span>
         </span>
@@ -348,9 +353,9 @@ function Tile({
 export function DashboardCardsSkeleton() {
   return (
     <>
-      <Skeleton className="h-48 w-full rounded-xl" />
+      <Skeleton className="h-96 w-full rounded-xl sm:h-72" />
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <Skeleton className="h-40 rounded-lg sm:col-span-2 lg:col-span-1" />
+        <Skeleton className="h-40 rounded-lg sm:col-span-2 lg:row-span-2 lg:h-52" />
         <Skeleton className="h-32 rounded-lg" />
         <Skeleton className="h-32 rounded-lg" />
       </div>

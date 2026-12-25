@@ -22,12 +22,22 @@ export const ratingCopy = {
   sparkline: (values: string) => `Rating các lần gần nhất: ${values}`,
 } as const;
 
+export const tierTrackCopy = {
+  toNext: (points: string, tier: string) => `Còn ${points} điểm để lên ${tier}`,
+  up: (tier: string) => `Bạn vừa lên hạng ${tier}`,
+  top: "Bạn đang ở hạng cao nhất",
+} as const;
+
+/** "lớp 12A1", but a class already named "Lớp 12A1" does not say it twice. */
+export const inClass = (name: string) =>
+  /^lớp\s/iu.test(name.normalize("NFC")) ? name : `lớp ${name}`;
+
 export const leaderboardCopy = {
   title: "Xếp hạng",
   leadAll: (className: string) =>
-    `Các bạn lớp ${className}, xếp theo rating hiện tại, cập nhật mỗi phút.`,
+    `Các bạn ${inClass(className)}, xếp theo rating hiện tại, cập nhật mỗi phút.`,
   leadWeek: (className: string) =>
-    `Bạn nào lớp ${className} tăng rating nhiều nhất trong 7 ngày qua.`,
+    `Bạn nào ${inClass(className)} tăng rating nhiều nhất trong 7 ngày qua.`,
   periodGroup: "Khoảng thời gian",
   periods: { all: "Tổng", week: "7 ngày qua" },
   classGroup: "Lớp học",

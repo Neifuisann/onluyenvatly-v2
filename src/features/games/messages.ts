@@ -214,6 +214,17 @@ export const gameCopy = {
     aliveCount: (n: number, total: number) =>
       `${vi(n)}/${vi(total)} người còn trụ`,
     zombieTrack: "Chống zombie",
+    /** The race scene's caption (B-16). */
+    onLine: "Vào vạch xuất phát",
+    leading: "Dẫn đầu",
+    level: (n: number) => `${vi(n)} bạn cùng dẫn đầu`,
+    ahead: (gap: number) => `Hơn người thứ hai ${vi(gap)} điểm`,
+    newsLead: "Vượt lên dẫn đầu!",
+    newsLeadZombie: "Trụ lâu nhất lúc này!",
+    newsHome: "Về đích đầu tiên!",
+    newsHomeZombie: "Thoát vòng vây đầu tiên!",
+    newsClimb: (n: number) => `Vượt ${vi(n)} bậc!`,
+    nextQuestion: (s: number) => `Câu tiếp theo sau ${vi(s)} giây`,
     zombieSettings: (
       count: number,
       waves: number,
@@ -313,6 +324,7 @@ export const gameCopy = {
     rankOf: (r: number, n: number) => `Hạng ${vi(r)}/${vi(n)}`,
     behind: (name: string, gap: number) => `Kém ${name} ${vi(gap)} điểm`,
     leading: "Bạn đang dẫn đầu!",
+    climbed: (n: number) => `Lên ${vi(n)} bậc`,
     finishTitle: "Về đích!",
     finishWait: "Chờ các bạn khác về đích…",
     finalTitle: "Kết quả chung cuộc",

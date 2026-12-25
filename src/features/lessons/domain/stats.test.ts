@@ -34,6 +34,14 @@ const toStats = (version: 1 | 2): StatsAttempt[] =>
       earned: a.earned,
     }));
 
+const [an, binh, chi, dung, giang] = statsStudents.map((s) => s.fullName) as [
+  string,
+  string,
+  string,
+  string,
+  string,
+];
+
 const detail = <T>(q: QuestionStats | undefined) => q?.detail as T;
 
 describe("the hand-computed fixture (tests/e2e/fixtures/stats.ts)", () => {
@@ -98,10 +106,42 @@ describe("the hand-computed fixture (tests/e2e/fixtures/stats.ts)", () => {
     // (1 + 0.5 + 0.1 + 0.25 + 0) / 5
     expect(tf?.averageShare).toBeCloseTo(0.37, 10);
     expect(detail<TfDetail>(tf).statements).toEqual([
-      { index: 0, answer: true, correct: 4, blank: 1, correctRate: 0.8 },
-      { index: 1, answer: false, correct: 3, blank: 1, correctRate: 0.6 },
-      { index: 2, answer: true, correct: 1, blank: 2, correctRate: 0.2 },
-      { index: 3, answer: false, correct: 2, blank: 2, correctRate: 0.4 },
+      {
+        index: 0,
+        answer: true,
+        correct: 4,
+        blank: 1,
+        correctRate: 0.8,
+        wrongStudents: [],
+        blankStudents: [giang],
+      },
+      {
+        index: 1,
+        answer: false,
+        correct: 3,
+        blank: 1,
+        correctRate: 0.6,
+        wrongStudents: [chi],
+        blankStudents: [giang],
+      },
+      {
+        index: 2,
+        answer: true,
+        correct: 1,
+        blank: 2,
+        correctRate: 0.2,
+        wrongStudents: [chi, binh],
+        blankStudents: [giang, dung],
+      },
+      {
+        index: 3,
+        answer: false,
+        correct: 2,
+        blank: 2,
+        correctRate: 0.4,
+        wrongStudents: [chi],
+        blankStudents: [giang, dung],
+      },
     ]);
   });
 
@@ -114,12 +154,14 @@ describe("the hand-computed fixture (tests/e2e/fixtures/stats.ts)", () => {
     expect(detail<ShortDetail>(short)).toEqual({
       type: "short",
       top: [
-        { answer: "1.5", count: 2, correct: true },
-        { answer: "1.50", count: 1, correct: true },
-        { answer: "2", count: 1, correct: false },
+        { answer: "1.5", count: 2, correct: true, students: [giang, an] },
+        { answer: "1.50", count: 1, correct: true, students: [binh] },
+        { answer: "2", count: 1, correct: false, students: [chi] },
       ],
+      rest: [],
       distinct: 3,
       blank: 1,
+      blankStudents: [dung],
     });
   });
 
@@ -226,9 +268,26 @@ describe("computeLessonStats edge cases", () => {
     expect(detail<McqDetail>(m).blank).toBe(1);
     // u1 proportional 1/2 → 0.5, u2 earned 0.5.
     expect(t?.averageShare).toBe(0.25);
+    // A malformed answer ("yes") is wrong, not blank.
     expect(detail<TfDetail>(t).statements).toEqual([
-      { index: 0, answer: true, correct: 1, blank: 2, correctRate: 0.25 },
-      { index: 1, answer: false, correct: 1, blank: 1, correctRate: 0.25 },
+      {
+        index: 0,
+        answer: true,
+        correct: 1,
+        blank: 2,
+        correctRate: 0.25,
+        wrongStudents: ["u1"],
+        blankStudents: ["u2", "u3"],
+      },
+      {
+        index: 1,
+        answer: false,
+        correct: 1,
+        blank: 1,
+        correctRate: 0.25,
+        wrongStudents: ["u1"],
+        blankStudents: ["u3"],
+      },
     ]);
     expect(sh).toMatchObject({ seen: 4, answered: 3, fullMarks: 1 });
     expect(detail<ShortDetail>(sh)).toMatchObject({ distinct: 2, blank: 1 });
@@ -256,6 +315,9 @@ describe("computeLessonStats edge cases", () => {
     expect(d.distinct).toBe(6);
     expect(d.top.map((x) => x.answer)).toEqual(["1", "2", "3", "4", "5"]);
     expect(d.top[1]?.correct).toBe(true);
+    expect(d.rest).toEqual([
+      { answer: "6", count: 1, correct: false, students: ["u6"] },
+    ]);
   });
 
   it("buckets scores, 10 in the last", () => {
@@ -267,23 +329,30 @@ describe("computeLessonStats edge cases", () => {
 
 describe("stats page params", () => {
   it("parses and falls back", () => {
-    expect(parseStatsParams({})).toEqual({ version: null, sort: "order" });
-    expect(parseStatsParams({ version: "12", sort: "hardest" })).toEqual({
-      version: 12,
-      sort: "hardest",
+    expect(parseStatsParams({})).toEqual({
+      version: null,
+      sort: "order",
+      view: "questions",
     });
+    expect(
+      parseStatsParams({ version: "12", sort: "hardest", view: "students" }),
+    ).toEqual({ version: 12, sort: "hardest", view: "students" });
     expect(parseStatsParams({ version: ["x", "3"], sort: "worst" })).toEqual({
       version: null,
       sort: "order",
+      view: "questions",
     });
     expect(parseStatsParams({ version: "-3" }).version).toBeNull();
   });
 
   it("builds links", () => {
-    const p = { version: null, sort: "order" } as const;
+    const p = { version: null, sort: "order", view: "questions" } as const;
     expect(statsHref(7, p)).toBe("/admin/lessons/7/stats");
     expect(statsHref(7, p, { version: 3, sort: "hardest" })).toBe(
       "/admin/lessons/7/stats?version=3&sort=hardest",
+    );
+    expect(statsHref(7, p, { view: "students" })).toBe(
+      "/admin/lessons/7/stats?view=students",
     );
   });
 

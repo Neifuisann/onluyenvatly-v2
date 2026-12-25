@@ -2,6 +2,7 @@
  * `/admin/lessons/[id]/results` (lesson → students → tries). Pure: the rows
  * come grouped from the database, these filter, sort and summarize them.
  */
+import { byGivenName } from "../../../lib/names.ts";
 import { foldVietnamese } from "../../lessons/domain/topic.ts";
 
 /** One student who submitted the lesson at least once. */
@@ -21,14 +22,6 @@ export type LessonStudent = {
 export const STUDENT_SORTS = ["recent", "name", "score"] as const;
 export type StudentSort = (typeof STUDENT_SORTS)[number];
 
-/** Vietnamese names sort by given name, the last word, then the rest. */
-function nameKey(fullName: string): string {
-  const folded = foldVietnamese(fullName);
-  const words = folded.split(" ");
-  const given = words.pop() ?? "";
-  return `${given} ${words.join(" ")}`;
-}
-
 const time = (d: Date | null) => d?.getTime() ?? 0;
 
 /**
@@ -47,8 +40,7 @@ export function filterStudents<T extends LessonStudent>(
         return words.every((w) => name.includes(w));
       })
     : [...rows];
-  const byName = (a: T, b: T) =>
-    nameKey(a.fullName).localeCompare(nameKey(b.fullName), "vi");
+  const byName = (a: T, b: T) => byGivenName(a.fullName, b.fullName);
   switch (sort) {
     case "name":
       return kept.sort(byName);

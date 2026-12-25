@@ -175,6 +175,68 @@ describe("applyCorrections", () => {
   });
 });
 
+describe("worked solutions (B-16)", () => {
+  const set = (explanation: string) =>
+    run([{ kind: "explanation", questionId: "q_mcq", explanation }]);
+
+  it("adds, normalizes and removes one without touching marks", () => {
+    const on = set("  Ta có $v = s/t$.  \r\n\r\nChọn A. ");
+    if (!on.ok) throw new Error(on.message);
+    expect(on.questions[0]?.explanation).toBe("Ta có $v = s/t$.\n\nChọn A.");
+    expect(on.changed).toEqual(["q_mcq"]);
+    expect(on.regrade).toEqual([]);
+    expect([...on.points]).toEqual([]);
+    const off = applyCorrections(
+      on.questions,
+      [{ kind: "explanation", questionId: "q_mcq", explanation: " \n" }],
+      perQuestion,
+    );
+    expect(off.ok && off.questions[0]).not.toHaveProperty("explanation");
+  });
+
+  it("still regrades when the key changes too", () => {
+    const r = run([
+      { kind: "explanation", questionId: "q_mcq", explanation: "x" },
+      { kind: "mcq-answer", questionId: "q_mcq", answer: 0 },
+      { kind: "explanation", questionId: "q_tf", explanation: "y" },
+    ]);
+    expect(r.ok && r.changed).toEqual(["q_mcq", "q_tf"]);
+    expect(r.ok && r.regrade).toEqual(["q_mcq"]);
+  });
+
+  it("survives the text format, whatever its lines look like", () => {
+    const text = "A. không phải phương án\nCâu 2: vẫn là lời giải\na) Đúng";
+    const r = set(text);
+    if (!r.ok) throw new Error(r.message);
+    const back = parseLessonText(serializeLesson(r.questions));
+    expect(back.questions).toHaveLength(r.questions.length);
+    expect(back.questions[0]?.explanation).toBe(text);
+  });
+
+  it("is listed by diffCorrections only when it really changed", () => {
+    const [first, ...rest] = questions as [Question, ...Question[]];
+    expect(
+      diffCorrections(questions, [{ ...first, explanation: "x" }, ...rest]),
+    ).toEqual([{ kind: "explanation", questionId: "q_mcq", explanation: "x" }]);
+    expect(
+      diffCorrections(questions, [{ ...first, explanation: " " }, ...rest]),
+    ).toEqual([]);
+  });
+
+  it.each([
+    "Giải thích",
+    "Hướng dẫn giải",
+    "Lời giải",
+    "LỜI GIẢI CHI TIẾT",
+  ])("reads “%s:” as the solution", (word) => {
+    const { questions: parsed, issues } = parseLessonText(
+      `Câu 1: x\nAnswer: 1\n${word}: vì thế`,
+    );
+    expect(issues).toEqual([]);
+    expect(parsed[0]?.explanation).toBe("vì thế");
+  });
+});
+
 describe("the [Tặng điểm] marker", () => {
   it("parses and round-trips", () => {
     const { questions: parsed, issues } = parseLessonText(

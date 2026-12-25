@@ -6,7 +6,10 @@ import { buttonVariants } from "@/components/ui/button";
 import { requireStudent } from "@/features/auth/guards";
 import { getStudentClasses } from "@/features/classes/queries";
 import { LeaderboardFilters } from "@/features/rating/components/leaderboard-filters";
-import { LeaderboardList } from "@/features/rating/components/leaderboard-list";
+import {
+  LeaderboardList,
+  LeaderboardPodium,
+} from "@/features/rating/components/leaderboard-list";
 import {
   leaderboardView,
   parseLeaderboardParams,
@@ -73,7 +76,10 @@ export default async function LeaderboardPage({
         </p>
       )}
       {view.shown.length ? (
-        <LeaderboardList view={view} period={filters.period} />
+        <div>
+          <LeaderboardPodium view={view} />
+          <LeaderboardList view={view} period={filters.period} />
+        </div>
       ) : (
         <EmptyState
           icon={Trophy}

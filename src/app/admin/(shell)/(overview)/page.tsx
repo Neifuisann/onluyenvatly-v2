@@ -4,7 +4,6 @@ import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import {
-  AttemptsChart,
   HardestList,
   OverviewHero,
   OverviewTiles,
@@ -39,7 +38,7 @@ export default async function AdminHomePage() {
   const activeClasses = classes.filter((c) => !c.archivedAt).length;
   const firstName = user.fullName.trim().split(/\s+/).at(-1) ?? "";
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6 sm:gap-8">
+    <div className="mx-auto flex max-w-6xl flex-col gap-6">
       <PageHeader
         title={t.title}
         lead={firstName ? t.greetingLead(firstName) : t.lead}
@@ -57,6 +56,7 @@ export default async function AdminHomePage() {
       <OverviewHero
         classes={activeClasses}
         attemptsToday={overview.attemptsToday}
+        days={overview.perDay}
       />
       <OverviewTiles
         classes={activeClasses}
@@ -66,10 +66,7 @@ export default async function AdminHomePage() {
         attemptsWeek={overview.attemptsWeek}
         ai={ai}
       />
-      <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
-        <AttemptsChart days={overview.perDay} />
-        <HardestList items={overview.hardest} />
-      </div>
+      <HardestList items={overview.hardest} />
     </div>
   );
 }

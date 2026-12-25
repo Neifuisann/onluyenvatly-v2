@@ -1,67 +1,57 @@
-{/* Converted from v1 materials/grade11/dao-dong/bai-3-con-lac-don.html by scripts/convert-materials.ts (S8-02). */}
+{/* Converted from v1 materials/grade12/dao-dong-co/bai-3-con-lac-don.html (S8-02). */}
 
-Con lắc đơn là một trong những hệ dao động cơ học đơn giản nhất nhưng có vai trò quan trọng trong lịch sử phát triển vật lý. Galileo đã phát hiện tính đẳng thời của con lắc đơn, mở đường cho việc chế tạo đồng hồ quả lắc.
+Con lắc đơn là một trong những hệ dao động cơ học cổ điển, được Galileo phát hiện và nghiên cứu từ thế kỷ 17. Đây là cơ sở để chế tạo đồng hồ quả lắc và nhiều ứng dụng khác.
 
 ## 1. Cấu tạo của con lắc đơn
 
-### a) Mô tả con lắc đơn
+### a) Định nghĩa
 
 Con lắc đơn gồm:
 
-- **Vật nặng**: Khối lượng m, kích thước nhỏ (coi như chất điểm)
-- **Dây treo**: Chiều dài l, khối lượng không đáng kể, không dãn
-- **Điểm treo**: Cố định
+- Một vật nhỏ khối lượng m (coi như chất điểm)
+- Treo vào đầu một sợi dây không dãn, khối lượng không đáng kể
+- Chiều dài dây là l
+- Dao động trong trọng trường đều g
 
-<Callout kind="definition">
+### b) Vị trí cân bằng
 
-<strong>Định nghĩa:</strong> Con lắc đơn là hệ gồm một vật nhỏ khối lượng m được treo vào đầu một sợi dây không dãn, khối lượng không đáng kể, chiều dài l.
-
-</Callout>
+Vị trí cân bằng là vị trí dây treo thẳng đứng, vật ở vị trí thấp nhất.
 
 ## 2. Phương trình dao động của con lắc đơn
 
-### a) Phân tích lực
+### a) Lực tác dụng
 
-Khi con lắc lệch khỏi VTCB góc α, vật chịu tác dụng của:
+Khi con lắc lệch góc α so với phương thẳng đứng:
 
-- **Trọng lực P = mg**: Phân tích thành
-  - P<sub>n</sub> = mgcosα (theo phương dây)
-  - P<sub>t</sub> = mgsinα (tiếp tuyến với quỹ đạo)
-- **Lực căng dây T**: Cân bằng với P<sub>n</sub>
+- Trọng lực: P = mg
+- Lực căng dây: T
+- Thành phần tiếp tuyến của trọng lực: P<sub>t</sub> = -mg.sinα
 
-### b) Điều kiện dao động điều hòa
+### b) Dao động nhỏ
 
 Với góc lệch nhỏ (α ≤ 10°), ta có: sinα ≈ α (rad)
 
-Lực phục hồi: F = -mgsinα ≈ -mgα = -mg(s/l)
+Li độ cong: s = lα
 
-Trong đó s là li độ cong (độ dài cung).
+Li độ góc: α = s/l
+
+<Formula>
+
+P<sub>t</sub> = -mgα = -mg(s/l) = -(mg/l)s
+
+</Formula>
 
 ### c) Phương trình dao động
 
-Với dao động nhỏ, con lắc đơn dao động điều hòa với:
+Áp dụng định luật II Newton:
 
 <Formula>
 
-s = s₀cos(ωt + φ)
+ma = -(mg/l)s → a = -(g/l)s
 
 </Formula>
 
-Hoặc theo li độ góc:
-
-<Formula>
-
-α = α₀cos(ωt + φ)
-
-</Formula>
-
-Với α₀ là biên độ góc (rad), s₀ = lα₀ là biên độ dài.
-
-## 3. Chu kỳ và tần số dao động
-
-<Formula>
-
-#### Tần số góc:
+So sánh với a = -ω²s, ta có:
 
 <Formula>
 
@@ -69,7 +59,19 @@ Với α₀ là biên độ góc (rad), s₀ = lα₀ là biên độ dài.
 
 </Formula>
 
-#### Chu kỳ dao động:
+<Callout kind="warning">
+
+### Điều kiện dao động điều hòa:
+
+Con lắc đơn chỉ dao động điều hòa khi biên độ góc nhỏ (α₀ ≤ 10°)
+
+Khi đó: s = s₀cos(ωt + φ) hoặc α = α₀cos(ωt + φ)
+
+</Callout>
+
+## 3. Chu kỳ và tần số dao động
+
+### a) Chu kỳ
 
 <Formula>
 
@@ -77,49 +79,49 @@ T = 2π/ω = 2π√(l/g)
 
 </Formula>
 
-#### Tần số dao động:
+### b) Tần số
 
 <Formula>
 
-f = 1/T = (1/2π)√(g/l)
+f = 1/T = 1/(2π)√(g/l)
 
 </Formula>
 
-</Formula>
+<Callout kind="definition">
 
-<Formula>
+### Nhận xét quan trọng:
 
-<strong>Nhận xét quan trọng:</strong>
+\- Chu kỳ con lắc đơn chỉ phụ thuộc vào l và g
 
-- Chu kỳ T chỉ phụ thuộc vào l và g, không phụ thuộc vào m và biên độ α₀
-- Tăng chiều dài l → T tăng (dao động chậm lại)
-- Tăng gia tốc g → T giảm (dao động nhanh hơn)
-- Con lắc đơn có tính đẳng thời (chu kỳ không đổi với biên độ nhỏ)
+\- Chu kỳ không phụ thuộc vào khối lượng m và biên độ A (khi dao động nhỏ)
 
-</Formula>
+\- Chu kỳ tỉ lệ với √l và tỉ lệ nghịch với √g
 
-## 4. Vận tốc và gia tốc trong dao động
+</Callout>
 
-### a) Vận tốc
+<Callout kind="example">
 
-Vận tốc dài của vật:
+#### Ví dụ 1:
 
-<Formula>
+Một con lắc đơn có chiều dài l = 1m dao động tại nơi có g = 9,8 m/s².
 
-v = s' = -ωs₀sin(ωt + φ)
+a) Tính chu kỳ dao động
 
-</Formula>
+b) Muốn chu kỳ tăng gấp đôi thì phải thay đổi chiều dài như thế nào?
 
-Tốc độ cực đại: v<sub>max</sub> = ωs₀ = ωlα₀ (tại VTCB)
+<strong>Giải:</strong>
 
-### b) Gia tốc
+a) T = 2π√(l/g) = 2π√(1/9,8) = 2,006s ≈ 2s
 
-Gia tốc có hai thành phần:
+b) T' = 2T → 2π√(l'/g) = 2.2π√(l/g)
 
-- **Gia tốc tiếp tuyến**: a<sub>t</sub> = -ω²s = -gsinα ≈ -gα
-- **Gia tốc pháp tuyến**: a<sub>n</sub> = v²/l
+→ √(l'/g) = 2√(l/g) → l' = 4l = 4m
 
-## 5. Năng lượng của con lắc đơn
+Vậy phải tăng chiều dài lên 4 lần.
+
+</Callout>
+
+## 4. Năng lượng của con lắc đơn
 
 ### a) Động năng
 
@@ -131,7 +133,7 @@ W<sub>đ</sub> = ½mv²
 
 ### b) Thế năng
 
-Chọn mốc thế năng tại VTCB:
+Chọn mốc thế năng tại vị trí cân bằng:
 
 <Formula>
 
@@ -139,97 +141,178 @@ W<sub>t</sub> = mgh = mgl(1 - cosα)
 
 </Formula>
 
-Với dao động nhỏ: W<sub>t</sub> ≈ ½mglα²
+Với góc nhỏ: 1 - cosα ≈ α²/2
+
+<Formula>
+
+W<sub>t</sub> ≈ ½mglα² = ½mg(s²/l) = ½(mg/l)s²
+
+</Formula>
 
 ### c) Cơ năng
 
-<Formula>
-
-#### Cơ năng toàn phần:
+Với dao động nhỏ:
 
 <Formula>
 
-W = W<sub>đ</sub> + W<sub>t</sub> = ½mglα₀² = const
+W = W<sub>đ</sub> + W<sub>t</sub> = ½mglα₀² = ½(mg/l)s₀² = const
 
 </Formula>
 
-</Formula>
+## 5. Vận tốc và lực căng dây
 
-## 6. Con lắc đơn chịu tác dụng của các yếu tố khác
+### a) Vận tốc tại vị trí bất kỳ
 
-### a) Con lắc trong thang máy
-
-<Table>
-<thead>
-<tr>
-<th>Trường hợp</th>
-<th>Gia tốc hiệu dụng</th>
-<th>Chu kỳ</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Thang máy đi lên nhanh dần (a↑)</td>
-<td>g' = g + a</td>
-<td>T giảm</td>
-</tr>
-<tr>
-<td>Thang máy đi lên chậm dần (a↓)</td>
-<td>g' = g - a</td>
-<td>T tăng</td>
-</tr>
-<tr>
-<td>Thang máy đi xuống nhanh dần (a↓)</td>
-<td>g' = g - a</td>
-<td>T tăng</td>
-</tr>
-<tr>
-<td>Thang máy đi xuống chậm dần (a↑)</td>
-<td>g' = g + a</td>
-<td>T giảm</td>
-</tr>
-</tbody>
-</Table>
-
-### b) Con lắc trong điện trường
-
-Khi con lắc mang điện tích q trong điện trường E:
+Áp dụng bảo toàn cơ năng:
 
 <Formula>
 
-g' = g + qE/m
+v² = 2gl(cosα - cosα₀)
 
 </Formula>
 
-(Dấu + hoặc - tùy thuộc hướng của E)
+Tại vị trí cân bằng (α = 0):
 
-## 7. Bài tập ví dụ
+<Formula>
+
+v<sub>max</sub> = √(2gl(1 - cosα₀))
+
+</Formula>
+
+Với góc nhỏ: v<sub>max</sub> ≈ α₀√(gl)
+
+### b) Lực căng dây
+
+Tại vị trí góc lệch α:
+
+<Formula>
+
+T = mg(3cosα - 2cosα₀)
+
+</Formula>
+
+Tại vị trí cân bằng: T<sub>max</sub> = mg(3 - 2cosα₀)
+
+Tại vị trí biên: T<sub>min</sub> = mgcosα₀
 
 <Callout kind="example">
 
-<strong>Ví dụ 1:</strong> Con lắc đơn có chiều dài 1m, dao động tại nơi có g = 10 m/s². Tính chu kỳ dao động.<br /><br /><strong>Giải:</strong><br />T = 2π√(l/g) = 2π√(1/10) = 2π/√10 ≈ 1,99 s ≈ 2 s
+#### Ví dụ 2:
+
+Con lắc đơn dao động với biên độ góc α₀ = 60°. Tính tỉ số T<sub>max</sub>/T<sub>min</sub>.
+
+<strong>Giải:</strong>
+
+T<sub>max</sub> = mg(3 - 2cos60°) = mg(3 - 2.0,5) = 2mg
+
+T<sub>min</sub> = mgcos60° = 0,5mg
+
+T<sub>max</sub>/T<sub>min</sub> = 2mg/(0,5mg) = 4
 
 </Callout>
 
-<Callout kind="example">
+## 6. Con lắc đơn chịu thêm lực phụ
 
-<strong>Ví dụ 2:</strong> Con lắc đơn dao động với biên độ góc 5°. Tại vị trí có li độ góc 3°, tính tỉ số giữa động năng và thế năng.<br /><br /><strong>Giải:</strong><br />Với dao động nhỏ:<br />W<sub>t</sub> = ½mglα² = ½mgl(3π/180)²<br />W = ½mglα₀² = ½mgl(5π/180)²<br />W<sub>đ</sub> = W - W<sub>t</sub> = ½mgl\[(5π/180)² - (3π/180)²\]<br /><br />W<sub>đ</sub>/W<sub>t</sub> = \[(5π/180)² - (3π/180)²\]/(3π/180)² = (25 - 9)/9 = 16/9
+### a) Lực quán tính
+
+Khi con lắc trong thang máy chuyển động với gia tốc a:
+
+- Thang máy đi lên nhanh dần: g' = g + a
+- Thang máy đi xuống nhanh dần: g' = g - a
+
+### b) Lực điện trường
+
+Quả cầu tích điện q trong điện trường E:
+
+<Formula>
+
+g' = g ± qE/m
+
+</Formula>
+
+### c) Lực đẩy Archimedes
+
+Con lắc trong chất lỏng có khối lượng riêng ρ₀:
+
+<Formula>
+
+g' = g(1 - ρ₀/ρ)
+
+</Formula>
+
+<Callout kind="warning">
+
+<strong>Nguyên tắc chung:</strong> Thay g bằng g' trong các công thức tính chu kỳ
 
 </Callout>
 
-<Callout kind="example">
+## 7. Sự thay đổi chu kỳ
 
-<strong>Ví dụ 3:</strong> Con lắc đơn dao động trong thang máy. Khi thang máy đứng yên, chu kỳ là T₀ = 2s. Tính chu kỳ khi thang máy đi lên nhanh dần đều với gia tốc a = 2 m/s². Lấy g = 10 m/s².<br /><br /><strong>Giải:</strong><br />Khi thang máy đứng yên: T₀ = 2π√(l/g) = 2s<br />→ l = gT₀²/(4π²) = 10×4/(4π²) = 10/π² m<br /><br />Khi thang máy đi lên nhanh dần: g' = g + a = 10 + 2 = 12 m/s²<br />T' = 2π√(l/g') = 2π√\[(10/π²)/12\] = 2√(10/12) = 2√(5/6) ≈ 1,83 s
+### a) Do thay đổi chiều dài
 
-</Callout>
+Chiều dài thay đổi do nhiệt độ:
 
-## 8. Ứng dụng của con lắc đơn
+<Formula>
 
-- **Đồng hồ quả lắc**: Ứng dụng tính đẳng thời để đo thời gian chính xác
-- **Xác định gia tốc trọng trường**: Đo T và l, tính g = 4π²l/T²
-- **Con lắc Foucault**: Chứng minh Trái Đất tự quay
-- **Địa chấn kế**: Ghi nhận dao động của mặt đất
-- **Nghiên cứu dao động trong kiến trúc**: Thiết kế công trình chống động đất
+l = l₀(1 + αΔt)
+
+</Formula>
+
+Độ biến thiên tương đối của chu kỳ:
+
+<Formula>
+
+ΔT/T ≈ ½αΔt
+
+</Formula>
+
+### b) Do thay đổi độ cao
+
+Gia tốc trọng trường ở độ cao h:
+
+<Formula>
+
+g<sub>h</sub> = g₀R²/(R + h)²
+
+</Formula>
+
+Với h &lt;&lt; R:
+
+<Formula>
+
+ΔT/T ≈ h/R
+
+</Formula>
+
+### c) Đồng hồ quả lắc
+
+Thời gian đồng hồ chạy sai trong một ngày đêm:
+
+<Formula>
+
+Δτ = 86400.\|ΔT/T\| (giây)
+
+</Formula>
+
+## 8. Con lắc đơn trong thực tế
+
+### a) Đo gia tốc trọng trường
+
+Từ T = 2π√(l/g), ta có:
+
+<Formula>
+
+g = 4π²l/T²
+
+</Formula>
+
+### b) Con lắc Foucault
+
+Chứng minh Trái Đất tự quay quanh trục của nó.
+
+### c) Đồng hồ quả lắc
+
+Ứng dụng tính tuần hoàn của con lắc để đo thời gian.
 
 ## 9. So sánh con lắc đơn và con lắc lò xo
 
@@ -243,9 +326,14 @@ g' = g + qE/m
 </thead>
 <tbody>
 <tr>
-<td>Chu kỳ</td>
-<td>T = 2π√(l/g)</td>
-<td>T = 2π√(m/k)</td>
+<td>Điều kiện dao động điều hòa</td>
+<td>Góc lệch nhỏ (≤ 10°)</td>
+<td>Luôn dao động điều hòa</td>
+</tr>
+<tr>
+<td>Chu kỳ phụ thuộc vào</td>
+<td>l và g</td>
+<td>m và k</td>
 </tr>
 <tr>
 <td>Phụ thuộc khối lượng</td>
@@ -253,31 +341,33 @@ g' = g + qE/m
 <td>Có</td>
 </tr>
 <tr>
-<td>Phụ thuộc g</td>
+<td>Phụ thuộc trọng trường</td>
 <td>Có</td>
 <td>Không</td>
 </tr>
 <tr>
-<td>Điều kiện dao động điều hòa</td>
-<td>Góc lệch nhỏ (≤ 10°)</td>
-<td>Luôn dao động điều hòa</td>
-</tr>
-<tr>
-<td>Lực phục hồi</td>
-<td>Thành phần trọng lực</td>
-<td>Lực đàn hồi</td>
+<td>Lực kéo về</td>
+<td>F = -(mg/l)s</td>
+<td>F = -kx</td>
 </tr>
 </tbody>
 </Table>
 
-<Callout kind="definition">
+## 10. Tổng kết
 
-<strong>Lưu ý học tập:</strong> Con lắc đơn là mô hình lý tưởng hóa nhưng rất quan trọng trong vật lý. Cần nắm vững điều kiện dao động điều hòa (góc nhỏ) và công thức chu kỳ T = 2π√(l/g). Khi giải bài tập, chú ý phân tích các yếu tố ảnh hưởng đến gia tốc hiệu dụng.
+Con lắc đơn là một hệ dao động quan trọng với nhiều ứng dụng thực tế. Cần nắm vững:
+
+- Điều kiện để con lắc đơn dao động điều hòa
+- Công thức tính chu kỳ T = 2π√(l/g)
+- Các yếu tố ảnh hưởng đến chu kỳ
+- Cách tính năng lượng và lực căng dây
+
+<Callout kind="related">
+
+### Bài viết liên quan:
+
+- [Dao động điều hòa](/ly-thuyet/11/dao-dong/bai-1-dao-dong-dieu-hoa)
+- [Con lắc lò xo](/ly-thuyet/11/dao-dong/bai-2-con-lac-lo-xo)
+- [Dao động tắt dần và dao động cưỡng bức](/ly-thuyet/11/dao-dong/dao-dong-tat-dan-cuong-buc)
 
 </Callout>
-
-<Formula>
-
-<strong>Tổng kết:</strong> Con lắc đơn dao động điều hòa khi góc lệch nhỏ với chu kỳ không phụ thuộc khối lượng vật nặng. Đây là cơ sở cho nhiều ứng dụng quan trọng trong đo lường và nghiên cứu khoa học.
-
-</Formula>

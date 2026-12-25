@@ -1,0 +1,119 @@
+{/* Written for the 2018 programme (B-17); to be reviewed by the teacher. */}
+
+Không phép đo nào chính xác tuyệt đối. Một kết quả đo chỉ có ý nghĩa khi ta biết nó có thể sai bao nhiêu.
+
+## 1. Phép đo
+
+- **Phép đo trực tiếp:** đọc kết quả ngay trên dụng cụ. Ví dụ: đo chiều dài bằng thước.
+- **Phép đo gián tiếp:** tính từ các đại lượng đo trực tiếp. Ví dụ: tính tốc độ từ $v = \dfrac{s}{t}$.
+
+Bảy đơn vị cơ bản của hệ SI: mét (m), kilôgam (kg), giây (s), kelvin (K), ampe (A), mol (mol), candela (cd).
+
+## 2. Các loại sai số
+
+- **Sai số hệ thống:** lặp lại giống nhau ở mọi lần đo, do dụng cụ hoặc cách đo (vạch 0 của cân bị lệch). Khắc phục: hiệu chỉnh dụng cụ.
+- **Sai số ngẫu nhiên:** mỗi lần đo một khác, do thao tác hoặc điều kiện bên ngoài. Khắc phục: đo nhiều lần rồi lấy trung bình.
+
+## 3. Cách tính sai số
+
+Đo đại lượng $A$ được $n$ lần: $A_1, A_2, \dots, A_n$.
+
+<Formula>
+
+$$
+\overline{A} = \frac{A_1 + A_2 + \dots + A_n}{n}
+$$
+
+</Formula>
+
+Sai số tuyệt đối của mỗi lần đo $\Delta A_i = |\overline{A} - A_i|$; sai số trung bình:
+
+<Formula>
+
+$$
+\overline{\Delta A} = \frac{\Delta A_1 + \dots + \Delta A_n}{n}
+$$
+
+</Formula>
+
+Cộng thêm sai số dụng cụ $\Delta A_{dc}$ (thường lấy bằng nửa hoặc một độ chia nhỏ nhất):
+
+<Formula>
+
+$$
+\Delta A = \overline{\Delta A} + \Delta A_{dc}
+$$
+
+$$
+\delta A = \frac{\Delta A}{\overline{A}}\cdot100\%
+$$
+
+</Formula>
+
+$\delta A$ là **sai số tương đối**; càng nhỏ thì phép đo càng chính xác. Kết quả viết dưới dạng $A = \overline{A} \pm \Delta A$.
+
+## 4. Sai số của phép đo gián tiếp
+
+<Table>
+<thead>
+<tr>
+<th>Phép tính</th>
+<th>Quy tắc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tổng hoặc hiệu: $F = X \pm Y$</td>
+<td>$\Delta F = \Delta X + \Delta Y$</td>
+</tr>
+<tr>
+<td>Tích hoặc thương: $F = XY$, $F = X/Y$</td>
+<td>$\delta F = \delta X + \delta Y$</td>
+</tr>
+<tr>
+<td>Lũy thừa: $F = X^n$</td>
+<td>$\delta F = n\,\delta X$ (với $n$ dương)</td>
+</tr>
+</tbody>
+</Table>
+
+<Callout kind="example">
+
+#### Ví dụ
+
+Một xe đi quãng đường $s = 2{,}00 \pm 0{,}02$ m trong thời gian $t = 4{,}0 \pm 0{,}2$ s. Tính tốc độ kèm sai số.
+
+**Giải:** $\overline{v} = \dfrac{2{,}00}{4{,}0} = 0{,}50$ m/s.
+
+$$
+\delta v = \delta s + \delta t = \frac{0{,}02}{2{,}00} + \frac{0{,}2}{4{,}0} = 1\% + 5\% = 6\%
+$$
+
+$$
+\Delta v = 0{,}50\cdot6\% = 0{,}03\ \text{m/s} \Rightarrow v = 0{,}50 \pm 0{,}03\ \text{m/s}
+$$
+
+</Callout>
+
+<Callout kind="note">
+
+Sai số tuyệt đối thường viết với một hoặc hai chữ số có nghĩa. Giá trị trung bình viết đến **cùng hàng thập phân** với sai số: viết $0{,}50 \pm 0{,}03$, không viết $0{,}5 \pm 0{,}03$.
+
+</Callout>
+
+<Callout kind="warning">
+
+### Những điều cần nhớ:
+
+- Tổng, hiệu: cộng sai số **tuyệt đối**. Tích, thương: cộng sai số **tương đối**.
+- Đo nhiều lần giảm sai số ngẫu nhiên, không giảm sai số hệ thống.
+
+</Callout>
+
+<Callout kind="related">
+
+### Bài viết liên quan:
+
+- [Độ dịch chuyển, tốc độ và vận tốc](/ly-thuyet/10/chuyen-dong/do-dich-chuyen-va-van-toc)
+
+</Callout>

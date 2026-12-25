@@ -4,6 +4,7 @@ import {
   defaultKeymap,
   history,
   historyKeymap,
+  isolateHistory,
   redo,
   undo,
 } from "@codemirror/commands";
@@ -24,7 +25,10 @@ import {
 import { tags as t } from "@lezer/highlight";
 import { type RefObject, useEffect, useImperativeHandle, useRef } from "react";
 import type { TextEdit } from "../../domain/editor-commands";
+import { parseLessonText } from "../../domain/parser";
 import { classifyLine } from "../../domain/text-format";
+import { plainLines, type Tidied, tidyPaste } from "../../domain/tidy";
+import { linesFromHtml } from "./word-html";
 
 /** A document position that follows edits made after it was taken. */
 export type Marker = { pos: number };
@@ -71,6 +75,50 @@ const IMAGE_TYPE = /^image\//;
 /** Image files in a paste or drop, if any. */
 function imageFiles(data: DataTransfer | null): File[] {
   return [...(data?.files ?? [])].filter((f) => IMAGE_TYPE.test(f.type));
+}
+
+const wordFile = (data: DataTransfer | null) =>
+  [...(data?.files ?? [])].find((f) => /\.docx$/i.test(f.name));
+
+/** Longer than any exam; past this a paste goes in as it is. */
+const TIDY_MAX = 300_000;
+
+/**
+ * Pastes an exam from Word or a PDF in the lesson format. Two undo steps:
+ * the text as copied, then the tidied one, so Ctrl+Z brings the original
+ * back. Null when the default paste should happen.
+ */
+function pasteExam(
+  v: EditorView,
+  data: DataTransfer | null,
+  plain: string,
+): { tidied: Tidied; pictures: number } | null {
+  if (!/(?:câu|bài)\s*\d/iu.test(plain.normalize("NFC"))) return null;
+  if (plain.length > TIDY_MAX) return null;
+  const { from, to } = v.state.selection.main;
+  const before = v.state.sliceDoc(0, from);
+  const start = parseLessonText(before).lines.length + 1;
+  const html = data?.getData("text/html") ?? "";
+  const rich = html ? linesFromHtml(html) : null;
+  const tidied =
+    (rich && tidyPaste(rich.lines, { start })) ??
+    tidyPaste(plainLines(plain), { start });
+  if (!tidied) return null;
+  v.dispatch({
+    changes: { from, to, insert: plain },
+    annotations: isolateHistory.of("full"),
+    userEvent: "input.paste",
+  });
+  const end = from + v.state.toText(plain).length;
+  const after = v.state.sliceDoc(end);
+  const insert = `${before.trim() ? "\n\n" : ""}${tidied.text}${after.trim() ? "\n\n" : ""}`;
+  v.dispatch({
+    changes: { from, to: end, insert },
+    selection: { anchor: from + insert.length - insert.trimStart().length },
+    annotations: isolateHistory.of("full"),
+    scrollIntoView: true,
+  });
+  return { tidied, pictures: rich?.pictures ?? 0 };
 }
 
 /**
@@ -171,6 +219,8 @@ export default function CodeEditor({
   initialValue,
   onChange,
   onFiles,
+  onDocument,
+  onTidied,
   label,
   handleRef,
   onCursor,
@@ -179,6 +229,10 @@ export default function CodeEditor({
   onChange: (value: string) => void;
   /** Images pasted or dropped at `pos` (S5-05). */
   onFiles?: (files: File[], pos: number) => void;
+  /** A Word file pasted or dropped (B-16). */
+  onDocument?: (file: File) => void;
+  /** An exam was pasted and put into the format (B-16). */
+  onTidied?: (tidied: Tidied, pictures: number) => void;
   label: string;
   handleRef: RefObject<CodeEditorHandle | null>;
   /** The cursor's 1-based line and column, on every move. */
@@ -190,6 +244,10 @@ export default function CodeEditor({
   change.current = onChange;
   const files = useRef(onFiles);
   files.current = onFiles;
+  const document = useRef(onDocument);
+  document.current = onDocument;
+  const tidied = useRef(onTidied);
+  tidied.current = onTidied;
   const markers = useRef(new Set<Marker>());
   const cursor = useRef(onCursor);
   cursor.current = onCursor;
@@ -229,13 +287,33 @@ export default function CodeEditor({
           }),
           EditorView.domEventHandlers({
             paste(e, v) {
+              const plain = e.clipboardData?.getData("text/plain") ?? "";
+              const word = wordFile(e.clipboardData);
+              if (word && document.current) {
+                e.preventDefault();
+                document.current(word);
+                return true;
+              }
               const images = imageFiles(e.clipboardData);
-              if (!images.length || !files.current) return false;
+              // Office also offers a picture of copied text: take the text.
+              if (!images.length || !files.current || plain.trim()) {
+                const done = pasteExam(v, e.clipboardData, plain);
+                if (!done) return false;
+                e.preventDefault();
+                tidied.current?.(done.tidied, done.pictures);
+                return true;
+              }
               e.preventDefault();
               files.current(images, v.state.selection.main.head);
               return true;
             },
             drop(e, v) {
+              const word = wordFile(e.dataTransfer);
+              if (word && document.current) {
+                e.preventDefault();
+                document.current(word);
+                return true;
+              }
               const images = imageFiles(e.dataTransfer);
               if (!images.length || !files.current) return false;
               e.preventDefault();

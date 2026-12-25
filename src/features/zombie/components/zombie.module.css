@@ -272,7 +272,8 @@
 }
 .fuseFill {
   height: 100%;
-  width: calc((1 - var(--walk, 0)) * 100%);
+  transform: scaleX(calc(1 - var(--walk, 0)));
+  transform-origin: left;
   background: var(--zb-red);
   border-radius: inherit;
 }

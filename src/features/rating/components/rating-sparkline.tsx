@@ -30,14 +30,24 @@ export function RatingSparkline({
       aria-label={ratingCopy.sparkline(values.map(formatRating).join(", "))}
       viewBox={`0 0 ${W} ${H}`}
       preserveAspectRatio="none"
-      className={cn("h-10 w-full text-primary", className)}
+      className={cn("st-trace h-10 w-full text-primary", className)}
     >
-      {area && <polygon points={area} fill="currentColor" opacity="0.12" />}
+      {[0.25, 0.5, 0.75].map((y) => (
+        <path
+          key={y}
+          d={`M0 ${H * y}H${W}`}
+          className="stroke-border"
+          strokeWidth="1"
+          strokeDasharray="2 5"
+          vectorEffect="non-scaling-stroke"
+        />
+      ))}
+      {area && <polygon points={area} fill="currentColor" opacity="0.14" />}
       <polyline
         points={points}
         fill="none"
         stroke="currentColor"
-        strokeWidth="2.5"
+        strokeWidth="3"
         strokeLinecap="round"
         strokeLinejoin="round"
         vectorEffect="non-scaling-stroke"
@@ -49,8 +59,8 @@ export function RatingSparkline({
           y1={last[1]}
           x2={last[0]}
           y2={last[1]}
-          stroke="currentColor"
-          strokeWidth="7"
+          strokeWidth="11"
+          className="stroke-accent"
           strokeLinecap="round"
           vectorEffect="non-scaling-stroke"
         />

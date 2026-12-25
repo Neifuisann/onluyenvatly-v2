@@ -104,7 +104,7 @@ export function QuestionTextEditor({
 
   return (
     <TexProvider texts={texts}>
-      <div className="sticky top-0 z-20 -mx-4 flex flex-wrap items-center gap-3 border-b bg-background/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-lg sm:border">
+      <div className="sticky top-0 z-20 -mx-4 flex flex-wrap items-center gap-3 border-b bg-background/95 px-4 py-3 backdrop-blur max-lg:top-[6.75rem] sm:mx-0 sm:rounded-lg sm:border">
         <output
           aria-live="polite"
           className={cn(

@@ -1,0 +1,666 @@
+/* Motion and drawing for the student screens; colours come from the tokens in globals.css. */
+
+@layer components {
+  /*
+   * Topic scenes (lessons/components/topic-scene.tsx). A tone sets the
+   * colours; every moving part's resting style is also its reduced-motion pose.
+   */
+  .st-scene {
+    background-color: var(--st-bg);
+  }
+
+  .st-tone-ink {
+    --st-bg: var(--ink);
+    --st-line: var(--primary);
+    --st-hot: var(--accent);
+    --st-quiet: color-mix(in oklab, var(--ink-muted) 45%, transparent);
+    --st-on-hot: var(--accent-foreground);
+  }
+
+  .st-tone-teal {
+    --st-bg: var(--primary-soft);
+    --st-line: var(--primary);
+    --st-hot: var(--accent);
+    --st-quiet: color-mix(in oklab, var(--primary) 32%, transparent);
+    --st-on-hot: var(--accent-foreground);
+  }
+
+  .st-tone-sun {
+    --st-bg: var(--accent-soft);
+    --st-line: var(--accent-text);
+    --st-hot: var(--primary);
+    --st-quiet: color-mix(in oklab, var(--accent-text) 32%, transparent);
+    --st-on-hot: var(--primary-foreground);
+  }
+
+  .st-tone-peach {
+    --st-bg: var(--peach);
+    --st-line: var(--danger-text);
+    --st-hot: var(--accent);
+    --st-quiet: color-mix(in oklab, var(--danger-text) 30%, transparent);
+    --st-on-hot: var(--accent-foreground);
+  }
+
+  .st-tone-green {
+    --st-bg: var(--success-soft);
+    --st-line: var(--success-text);
+    --st-hot: var(--accent);
+    --st-quiet: color-mix(in oklab, var(--success-text) 32%, transparent);
+    --st-on-hot: var(--accent-foreground);
+  }
+
+  /* The graph paper of a lab notebook. */
+  .st-paper-bg {
+    background-image:
+      linear-gradient(
+        color-mix(in oklab, var(--st-line) 9%, transparent) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        90deg,
+        color-mix(in oklab, var(--st-line) 9%, transparent) 1px,
+        transparent 1px
+      );
+    background-size: 1rem 1rem;
+    background-position: center;
+  }
+
+  .st-line {
+    stroke: var(--st-line);
+  }
+  .st-quiet {
+    stroke: var(--st-quiet);
+  }
+  .st-hot {
+    fill: var(--st-hot);
+  }
+  .st-hot-line {
+    stroke: var(--st-hot);
+  }
+  .st-solid {
+    fill: var(--st-line);
+  }
+  .st-on-hot {
+    stroke: var(--st-on-hot);
+  }
+  .st-on-solid {
+    stroke: var(--st-bg);
+  }
+  .st-white {
+    stroke: var(--ink-foreground);
+  }
+  .st-glass {
+    fill: color-mix(in oklab, var(--st-line) 14%, transparent);
+  }
+  .st-block {
+    fill: var(--st-bg);
+  }
+  .st-well {
+    fill: color-mix(in oklab, var(--st-line) 14%, transparent);
+  }
+  .st-lamp {
+    fill: var(--st-hot);
+    fill-opacity: 0.35;
+    stroke: var(--st-line);
+    stroke-width: 3;
+  }
+
+  /* Resting poses: time zero of each motion. */
+  .st-spring {
+    transform-origin: 70px 4px;
+  }
+  .st-spring > path {
+    vector-effect: non-scaling-stroke;
+  }
+  .st-bob {
+    transform: translateY(var(--a));
+  }
+  .st-roll-x {
+    transform: translateX(78px);
+  }
+  .st-roll-y {
+    transform: translateY(var(--h));
+  }
+  .st-potential,
+  .st-kinetic {
+    transform-origin: 0 108px;
+  }
+  .st-kinetic {
+    transform: scaleY(0);
+  }
+  .st-orbit {
+    transform-origin: 160px 60px;
+    transform: rotate(var(--from));
+  }
+  .st-nucleus {
+    transform-origin: 112px 60px;
+  }
+  .st-draw {
+    stroke-dasharray: 1;
+  }
+  .st-fill,
+  .st-ray {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  /*
+   * Moving: the hero's scene always, a card's only while pointed at. Pointer
+   * devices only, so a long list costs a phone nothing.
+   */
+  .st-live,
+  .group:is(:hover, :focus-visible) .st-scene {
+    --st-play: running;
+  }
+
+  .st-live :is(.st-bob, .st-spring, .st-paper, .st-ripple, .st-flow),
+  .st-live :is(.st-fly-x, .st-fly-y, .st-alpha, .st-nucleus, .st-orbit),
+  .st-live :is(.st-roll-x, .st-roll-y, .st-potential, .st-kinetic) {
+    animation: var(--st-move) infinite;
+  }
+
+  @media (hover: hover) {
+    .group .st-scene :is(.st-bob, .st-spring, .st-paper, .st-ripple, .st-flow),
+    .group .st-scene :is(.st-fly-x, .st-fly-y, .st-alpha, .st-nucleus),
+    .group .st-scene :is(.st-roll-x, .st-roll-y, .st-potential, .st-kinetic),
+    .group .st-scene .st-orbit {
+      animation: var(--st-move) infinite;
+      animation-play-state: var(--st-play, paused);
+    }
+  }
+
+  /* cubic-bezier(0.364, 0, 0.636, 1) is half a period of a cosine. */
+  .st-bob {
+    --st-move: st-bob 1.1s cubic-bezier(0.364, 0, 0.636, 1) alternate;
+  }
+  .st-spring {
+    --st-move: st-spring 1.1s cubic-bezier(0.364, 0, 0.636, 1) alternate;
+  }
+  .st-paper {
+    --st-move: st-paper 2.2s linear;
+  }
+  .st-ripple {
+    --st-move: st-ripple 1.6s linear;
+  }
+  .st-flow {
+    --st-move: st-flow 1.4s linear;
+  }
+  .st-fly-x {
+    --st-move: st-fly-x 2.4s linear -1.2s;
+  }
+  .st-fly-y {
+    --st-move: st-fly-y 2.4s linear -1.2s;
+  }
+  .st-alpha {
+    --st-move: st-alpha 2.4s linear -1.2s;
+  }
+  .st-nucleus {
+    --st-move: st-nucleus 2.4s ease-out -1.2s;
+  }
+  .st-orbit {
+    --st-move: st-orbit var(--t) linear;
+  }
+  .st-roll-x {
+    --st-move: st-roll-x 1.3s cubic-bezier(0.364, 0, 0.636, 1) alternate;
+  }
+  .st-roll-y {
+    --st-move: st-roll-y 0.65s cubic-bezier(0.364, 0, 0.636, 1) alternate;
+  }
+  .st-potential {
+    --st-move: st-drain 0.65s cubic-bezier(0.364, 0, 0.636, 1) alternate;
+  }
+  .st-kinetic {
+    --st-move: st-gain 0.65s cubic-bezier(0.364, 0, 0.636, 1) alternate;
+  }
+
+  /* Drawn once: on arrival (hero) or when pointed at. */
+  :is(.st-live, .group:is(:hover, :focus-visible) .st-scene) .st-draw {
+    animation: st-draw 900ms var(--ease-out-soft) calc(var(--i) * 140ms)
+      backwards;
+  }
+  :is(.st-live, .group:is(:hover, :focus-visible) .st-scene) .st-force {
+    animation: st-grow 480ms var(--ease-out-soft) calc(var(--i) * 160ms)
+      backwards;
+  }
+  :is(.st-live, .group:is(:hover, :focus-visible) .st-scene) .st-fill {
+    animation: st-grow 320ms var(--ease-out-soft) calc(var(--i) * 70ms)
+      backwards;
+  }
+
+  @keyframes st-bob {
+    from {
+      transform: translateY(var(--a));
+    }
+    to {
+      transform: translateY(calc(-1 * var(--a)));
+    }
+  }
+  /* The coil is drawn at full stretch (90 px); at the top it is 30 px. */
+  @keyframes st-spring {
+    to {
+      transform: scaleY(0.3333);
+    }
+  }
+  @keyframes st-paper {
+    to {
+      transform: translateX(var(--d));
+    }
+  }
+  @keyframes st-ripple {
+    from {
+      r: var(--r);
+    }
+    to {
+      r: var(--r2);
+    }
+  }
+  @keyframes st-flow {
+    to {
+      stroke-dashoffset: -48px;
+    }
+  }
+  @keyframes st-fly-x {
+    from {
+      transform: translateX(-120px);
+    }
+    to {
+      transform: translateX(120px);
+    }
+  }
+  /* Exact parabolas: height is quadratic in time. */
+  @keyframes st-fly-y {
+    0% {
+      transform: translateY(var(--h));
+      animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1);
+    }
+    50% {
+      transform: translateY(0);
+      animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333);
+    }
+    100% {
+      transform: translateY(var(--h));
+    }
+  }
+  @keyframes st-alpha {
+    from {
+      transform: translateX(-112px);
+    }
+    to {
+      transform: translateX(112px);
+    }
+  }
+  /* The nucleus recoils when the alpha particle leaves. */
+  @keyframes st-nucleus {
+    from {
+      transform: none;
+    }
+    12% {
+      transform: translateX(-4px);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes st-orbit {
+    to {
+      transform: rotate(calc(var(--from) - 360deg));
+    }
+  }
+  @keyframes st-roll-x {
+    to {
+      transform: translateX(-78px);
+    }
+  }
+  @keyframes st-roll-y {
+    to {
+      transform: none;
+    }
+  }
+  @keyframes st-drain {
+    to {
+      transform: scaleY(0);
+    }
+  }
+  @keyframes st-gain {
+    to {
+      transform: none;
+    }
+  }
+  @keyframes st-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  @keyframes st-grow {
+    from {
+      transform: scale(0);
+    }
+  }
+
+  /* The experiment behind a dashboard hero, dissolving towards the words. */
+  .st-hero-scene {
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    height: 9rem;
+    mask-image: linear-gradient(to top, transparent, black 2.5rem);
+  }
+
+  /* On the lesson's own page it runs across the top of the hero, whole. */
+  .st-lesson-scene {
+    aspect-ratio: 8 / 3;
+    mask-image: linear-gradient(to top, transparent, black 25%);
+  }
+
+  @media (min-width: 640px) {
+    .st-hero-scene {
+      inset: 0 0 0 54%;
+      height: auto;
+      mask-image: linear-gradient(to right, transparent, black 32%);
+    }
+  }
+
+  /* A tablet's hero is narrow and tall: show the whole drawing, not its middle. */
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .st-hero-scene {
+      inset: 50% 0 auto 46%;
+      aspect-ratio: 8 / 3;
+      mask-image: linear-gradient(to right, transparent, black 24%);
+      transform: translateY(-50%);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .st-hero-scene {
+      left: 42%;
+    }
+  }
+
+  /* Phones: the other lessons on one shelf to swipe, not a long stack. */
+  @media (max-width: 639px) {
+    .st-shelf {
+      margin-inline: -1rem;
+      padding: 0.25rem 1rem 1rem;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: 1rem;
+      scrollbar-width: none;
+    }
+
+    .st-shelf > * {
+      flex: 0 0 82%;
+      scroll-snap-align: start;
+    }
+  }
+
+  /*
+   * Result page: the score is read off a moving-coil meter. The needle is a
+   * damped oscillator, so it overshoots and settles on the score. The easing
+   * is that motion itself, 1 - 0.22^(5u) cos(5 pi u), sampled 40 times.
+   */
+  .st-dial {
+    --st-settle: cubic-bezier(0.22, 1, 0.36, 1);
+    --st-dial-time: 2.4s;
+  }
+
+  @supports (animation-timing-function: linear(0, 1)) {
+    .st-dial {
+      --st-settle: linear(
+        0,
+        0.235,
+        0.516,
+        0.783,
+        1,
+        1.149,
+        1.227,
+        1.246,
+        1.22,
+        1.168,
+        1.107,
+        1.048,
+        1,
+        0.967,
+        0.95,
+        0.946,
+        0.952,
+        0.963,
+        0.977,
+        0.99,
+        1,
+        1.007,
+        1.011,
+        1.012,
+        1.011,
+        1.008,
+        1.005,
+        1.002,
+        1,
+        0.998,
+        0.998,
+        0.997,
+        0.998,
+        0.998,
+        0.999,
+        0.999,
+        1,
+        1,
+        1.001,
+        1.001,
+        1
+      );
+    }
+  }
+
+  .st-needle {
+    transform-origin: 160px 160px;
+    transform: rotate(var(--angle));
+    animation: st-needle var(--st-dial-time) var(--st-settle) 200ms backwards;
+  }
+
+  .st-reading {
+    animation: st-reading var(--st-dial-time) var(--st-settle) 200ms backwards;
+  }
+
+  /* A good score rings: wavefronts leave the point the needle settles on. */
+  .st-ring {
+    opacity: 0;
+    animation: st-ring 1.8s ease-out calc(1.1s + var(--i) * 260ms) backwards;
+  }
+
+  .st-cheer {
+    animation: st-cheer 1.1s calc(1.2s) backwards;
+  }
+
+  @keyframes st-needle {
+    from {
+      transform: rotate(-75deg);
+    }
+  }
+  @keyframes st-reading {
+    from {
+      stroke-dashoffset: 100;
+    }
+  }
+  @keyframes st-ring {
+    from {
+      r: 4px;
+      opacity: 0.9;
+    }
+    to {
+      r: 150px;
+      opacity: 0;
+    }
+  }
+  /* Two hops under gravity, the second lower. */
+  @keyframes st-cheer {
+    0%,
+    60%,
+    100% {
+      transform: none;
+      animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1);
+    }
+    30% {
+      transform: translateY(-22px) rotate(-3deg);
+      animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333);
+    }
+    80% {
+      transform: translateY(-9px);
+      animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333);
+    }
+  }
+
+  /* Rating: the marker walks from the old value to the new one. */
+  .st-tier-fill {
+    transform-origin: left;
+    transform: scaleX(var(--to));
+    animation: st-tier 1.1s var(--ease-out-soft) var(--st-tier-delay, 200ms)
+      backwards;
+  }
+
+  @keyframes st-tier {
+    from {
+      transform: scaleX(var(--from));
+    }
+  }
+
+  /* Rating line: drawn once from the oldest value to the newest. */
+  .st-trace {
+    animation: trace 1.2s var(--ease-out-soft) 150ms backwards;
+  }
+
+  /*
+   * Sign-in: a pendulum wave. Pendulum i swings 18 + i times in 36 s, so its
+   * length goes as the square of its period; released together, they drift
+   * apart into waves and line up again every 36 s.
+   */
+  .st-wave::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: var(--st-x, 42%);
+    width: 5rem;
+    height: 6px;
+    margin-left: -2.5rem;
+    border-radius: 0 0 6px 6px;
+    background: var(--ink-muted);
+  }
+
+  .st-wave {
+    /* The longest string: 100 % of this box. */
+    height: 94%;
+  }
+
+  .st-wave-small {
+    --st-bob-size: 11px;
+    --st-x: 34%;
+    height: 84%;
+  }
+
+  .st-pendulum {
+    position: absolute;
+    top: 0;
+    left: var(--st-x, 42%);
+    width: 1px;
+    height: var(--len);
+    margin-left: -0.5px;
+    background: color-mix(in oklab, var(--ink-muted) 40%, transparent);
+    transform-origin: top;
+    /* The wave as it stands after a few seconds. */
+    transform: rotate(var(--still));
+    animation: st-pendulum var(--half) cubic-bezier(0.364, 0, 0.636, 1) infinite
+      alternate;
+  }
+
+  .st-pendulum::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: var(--st-bob-size, 18px);
+    height: var(--st-bob-size, 18px);
+    border-radius: 50%;
+    background: color-mix(in oklab, var(--accent) var(--mix), var(--racer-4));
+    transform: translate(-50%, 50%);
+  }
+
+  @keyframes st-pendulum {
+    from {
+      transform: rotate(var(--st-swing, 24deg));
+    }
+    to {
+      transform: rotate(calc(-1 * var(--st-swing, 24deg)));
+    }
+  }
+
+  /* Leaderboard: the first three rise onto their steps, third to first. */
+  .st-podium {
+    animation: st-step 520ms var(--ease-out-soft) var(--st-wait) backwards;
+  }
+
+  .st-step {
+    border-top: 4px solid var(--st-metal);
+    background-image: linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--st-metal) 26%, transparent),
+      color-mix(in oklab, var(--st-metal) 6%, transparent)
+    );
+  }
+
+  @keyframes st-step {
+    from {
+      transform: translateY(2.5rem);
+    }
+  }
+
+  /* Pages arrive with one short upward step; transform only. */
+  .st-pages > * {
+    animation: st-enter 320ms var(--ease-out-soft) backwards;
+  }
+
+  @keyframes st-enter {
+    from {
+      transform: translateY(10px);
+    }
+  }
+
+  /* Runner: small answers to small actions, each played once. */
+  .st-tick {
+    animation: st-tick 260ms var(--ease-out-soft) backwards;
+  }
+
+  /* Two rings when 5 minutes are left, two more at the last minute, then
+     still again: the colour and the clock do the rest. */
+  .st-last-minutes {
+    animation: st-last-minutes 900ms ease-out 2 backwards;
+  }
+
+  .st-final-minute {
+    animation: st-final-minute 900ms ease-out 2 backwards;
+  }
+
+  @keyframes st-tick {
+    from {
+      transform: scale(0.4);
+    }
+    60% {
+      transform: scale(1.12);
+    }
+  }
+  @keyframes st-last-minutes {
+    from {
+      box-shadow: 0 0 0 0 var(--warning);
+    }
+    to {
+      box-shadow: 0 0 0 10px transparent;
+    }
+  }
+  @keyframes st-final-minute {
+    from {
+      box-shadow: 0 0 0 0 var(--danger);
+    }
+    to {
+      box-shadow: 0 0 0 10px transparent;
+    }
+  }
+}

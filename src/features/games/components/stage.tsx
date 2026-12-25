@@ -1,7 +1,7 @@
 import { clsx } from "clsx";
 import Link from "next/link";
 import type * as React from "react";
-import { LogoMark } from "@/components/logo";
+import { LogoMark } from "@/components/logo-mark";
 import { Mascot, type MascotPose } from "@/components/mascot";
 import { buttonVariants } from "@/components/ui/button";
 import { gameCopy } from "../messages";

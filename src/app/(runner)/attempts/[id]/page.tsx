@@ -20,10 +20,9 @@ import {
   practiceFeedback,
 } from "@/features/review/domain/practice";
 import { reviewCopy } from "@/features/review/messages";
-import { VideoLesson } from "@/features/video/components/video-lesson";
 import { finishVideo } from "@/features/video/service";
-import { ZombieGame } from "@/features/zombie/components/zombie-game";
 import { finishGame } from "@/features/zombie/service";
+import { VideoLesson, ZombieGame } from "./players";
 
 export const metadata: Metadata = {
   title: runnerCopy.pageTitle,

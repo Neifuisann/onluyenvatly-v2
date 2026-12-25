@@ -2,6 +2,7 @@ import { Settings } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
+import { Mascot } from "@/components/mascot";
 import { buttonVariants } from "@/components/ui/button";
 import { accountCopy } from "@/features/account/messages";
 import { requireStudent } from "@/features/auth/guards";
@@ -29,6 +30,7 @@ import { initials } from "@/features/rating/domain/leaderboard";
 import { tierOf } from "@/features/rating/domain/rating";
 import { formatRating } from "@/features/rating/messages";
 import { formatScore, vnDateKey } from "@/lib/dates";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: t.title };
 
@@ -96,7 +98,7 @@ export default async function ProfilePage({
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Stat label={t.rating}>
             {summary.rating === null ? (
-              t.noRating
+              <span className="font-medium">{t.noRating}</span>
             ) : (
               <span className="flex flex-col items-start gap-1.5">
                 <Num>{formatRating(summary.rating)}</Num>
@@ -104,7 +106,7 @@ export default async function ProfilePage({
               </span>
             )}
             {summary.peak !== null && (
-              <span className="mt-1 block font-normal text-muted-foreground text-xs">
+              <span className="mt-1.5 block text-muted-foreground text-xs">
                 {t.peak(formatRating(summary.peak))}
               </span>
             )}
@@ -119,7 +121,8 @@ export default async function ProfilePage({
           </Stat>
           <Stat label={t.streak}>
             <Num>{streak}</Num>{" "}
-            <span className="font-normal text-base">{t.days}</span>
+            <span className="text-muted-foreground">{t.days}</span>
+            <LastDays active={summary.activeDays} />
           </Stat>
         </dl>
       </section>
@@ -148,7 +151,10 @@ export default async function ProfilePage({
             </figcaption>
           </figure>
         ) : (
-          <p className="text-muted-foreground text-sm">{t.chartEmpty}</p>
+          <div className="flex items-center gap-4">
+            <Mascot pose="graph" size={88} className="shrink-0" />
+            <p className="text-muted-foreground">{t.chartEmpty}</p>
+          </div>
         )}
       </section>
 
@@ -223,13 +229,37 @@ function Stat({
   return (
     <div className="rounded-lg border border-border/70 bg-surface p-5 shadow-card dark:border-border">
       <dt className="text-muted-foreground text-sm">{label}</dt>
-      <dd className="mt-1 font-display font-semibold text-2xl tracking-tight">
-        {children}
-      </dd>
+      <dd className="mt-1">{children}</dd>
     </div>
   );
 }
 
+/** The last seven days, today on the right: a filled dot is a day with a test. */
+function LastDays({ active }: { active: readonly string[] }) {
+  const now = Date.now();
+  return (
+    <span aria-hidden className="mt-2.5 flex gap-1.5">
+      {[6, 5, 4, 3, 2, 1, 0].map((ago) => {
+        const day = vnDateKey(new Date(now - ago * 24 * 60 * 60 * 1000));
+        return (
+          <span
+            key={ago}
+            className={cn(
+              "size-3 rounded-full",
+              active.includes(day) ? "bg-accent" : "bg-border",
+              ago === 0 &&
+                "ring-2 ring-primary ring-offset-2 ring-offset-surface",
+            )}
+          />
+        );
+      })}
+    </span>
+  );
+}
+
+/** Only the figure is in the display face: its tight tracking squashes words. */
 const Num = ({ children }: { children: React.ReactNode }) => (
-  <span className="num">{children}</span>
+  <span className="num font-display font-semibold text-2xl tracking-tight">
+    {children}
+  </span>
 );

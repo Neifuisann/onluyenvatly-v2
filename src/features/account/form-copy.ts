@@ -1,0 +1,23 @@
+/** What the controls of `/settings` say; the page's own text is in `messages.ts`. */
+export const accountFormCopy = {
+  avatarAlt: "Ảnh đại diện của bạn",
+  avatarChange: "Đổi ảnh",
+  avatarChoose: "Chọn ảnh",
+  avatarRemove: "Xóa ảnh",
+  avatarRemoved: "Đã xóa ảnh đại diện.",
+  avatarUploadFailed: "Tải ảnh lên không thành công. Bạn thử lại nhé.",
+  avatarUploading: "Đang tải ảnh lên…",
+  profileSave: "Lưu thông tin",
+  profileSaved: "Đã lưu thông tin.",
+  profileSaving: "Đang lưu…",
+  profileUnchanged: "Không có gì thay đổi.",
+  deleteCancel: "Hủy yêu cầu",
+  deleteCancelled: "Đã hủy yêu cầu xóa tài khoản.",
+  initialsHint: "Ví dụ “N.V.A” thay cho họ tên đầy đủ. Lớp và điểm vẫn hiện.",
+  initialsLabel: "Chỉ hiện tên viết tắt trên bảng xếp hạng",
+  privacySaved: "Đã lưu lựa chọn.",
+  revoke: "Đăng xuất",
+  revokeLabel: (device: string) => `Đăng xuất ${device}`,
+  deleteOpen: "Xóa tài khoản…",
+  deleteOpenFailed: "Không mở được. Bạn kiểm tra mạng rồi thử lại nhé.",
+} as const;

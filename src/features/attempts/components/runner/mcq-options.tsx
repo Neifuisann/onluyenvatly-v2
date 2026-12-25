@@ -50,7 +50,11 @@ export function McqOptions({
                   : "bg-muted text-muted-foreground group-hover:text-foreground",
               )}
             >
-              {on ? <Check className="size-5" strokeWidth={3} /> : letter}
+              {on ? (
+                <Check className="st-tick size-5" strokeWidth={3} />
+              ) : (
+                letter
+              )}
             </span>
             <span className="sr-only">{letter}.</span>
             <span className="min-w-0 flex-1 break-words text-[1.0625rem] leading-relaxed">

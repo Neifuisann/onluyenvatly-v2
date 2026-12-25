@@ -26,8 +26,13 @@ export function SaveIndicator({ status }: { status: SaveStatus }) {
       )}
     >
       <Icon
+        // A new state is a new icon, so its small arrival plays again.
+        key={status}
         aria-hidden
-        className={cn("size-3.5", status === "saving" && "animate-spin")}
+        className={cn(
+          "size-3.5",
+          status === "saving" ? "animate-spin" : "st-tick",
+        )}
       />
       {text}
     </output>

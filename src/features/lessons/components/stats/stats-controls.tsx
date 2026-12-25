@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import {
   STATS_SORTS,
+  STATS_VIEWS,
   type StatsParams,
   type StatsVersion,
   statsHref,
@@ -14,20 +15,20 @@ import { statsCopy as t } from "../../messages";
 
 /**
  * Version picker: a GET form (the URL is the state), so it also works
- * before hydration. The sort rides along in a hidden field.
+ * before hydration. The sort and the view ride along in hidden fields.
  */
 export function VersionPicker({
   lessonId,
   versions,
   selected,
   currentId,
-  sort,
+  params: { sort, view },
 }: {
   lessonId: number;
   versions: readonly StatsVersion[];
   selected: number;
   currentId: number | null;
-  sort: StatsParams["sort"];
+  params: StatsParams;
 }) {
   return (
     <Form
@@ -54,6 +55,7 @@ export function VersionPicker({
         </Select>
       </div>
       {sort !== "order" && <input type="hidden" name="sort" value={sort} />}
+      {view !== "questions" && <input type="hidden" name="view" value={view} />}
       <Button type="submit" variant="secondary">
         {t.versionSubmit}
       </Button>
@@ -61,39 +63,65 @@ export function VersionPicker({
   );
 }
 
-/** "Theo thứ tự" / "Khó nhất trước" as links (the sort is in the URL). */
-export function SortToggle({
-  lessonId,
-  params,
+/** Links that look like a segmented control (the choice is in the URL). */
+function Segmented({
+  label,
+  items,
 }: {
-  lessonId: number;
-  params: StatsParams;
+  label: string;
+  items: { key: string; text: string; href: string; active: boolean }[];
 }) {
   return (
-    <nav
-      aria-label={t.sortLabel}
-      className="flex w-fit rounded-full bg-muted p-1"
-    >
-      {STATS_SORTS.map((sort) => {
-        const active = params.sort === sort;
-        return (
-          <Link
-            key={sort}
-            href={statsHref(lessonId, params, { sort })}
-            prefetch={false}
-            scroll={false}
-            aria-current={active ? "page" : undefined}
-            className={cn(
-              "flex h-9 items-center rounded-full px-3.5 font-medium text-sm transition-[background-color,color,box-shadow] duration-150",
-              active
-                ? "bg-surface text-foreground shadow-card"
-                : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {t.sorts[sort]}
-          </Link>
-        );
-      })}
+    <nav aria-label={label} className="flex w-fit rounded-full bg-muted p-1">
+      {items.map(({ key, text, href, active }) => (
+        <Link
+          key={key}
+          href={href}
+          prefetch={false}
+          scroll={false}
+          aria-current={active ? "page" : undefined}
+          className={cn(
+            "flex h-9 items-center rounded-full px-3.5 font-medium text-sm transition-[background-color,color,box-shadow] duration-150",
+            active
+              ? "bg-surface text-foreground shadow-card"
+              : "text-muted-foreground hover:text-foreground",
+          )}
+        >
+          {text}
+        </Link>
+      ))}
     </nav>
+  );
+}
+
+type ToggleProps = { lessonId: number; params: StatsParams };
+
+/** "Theo thứ tự" / "Khó nhất trước". */
+export function SortToggle({ lessonId, params }: ToggleProps) {
+  return (
+    <Segmented
+      label={t.sortLabel}
+      items={STATS_SORTS.map((sort) => ({
+        key: sort,
+        text: t.sorts[sort],
+        href: statsHref(lessonId, params, { sort }),
+        active: params.sort === sort,
+      }))}
+    />
+  );
+}
+
+/** "Theo câu" / "Theo học sinh" (B-16). */
+export function ViewToggle({ lessonId, params }: ToggleProps) {
+  return (
+    <Segmented
+      label={t.viewLabel}
+      items={STATS_VIEWS.map((view) => ({
+        key: view,
+        text: t.views[view],
+        href: statsHref(lessonId, params, { view }),
+        active: params.view === view,
+      }))}
+    />
   );
 }

@@ -1,0 +1,1250 @@
+/*
+ * Theory and the lab room (B-17). Everything that moves here is real: a
+ * cosine for what swings, t² for what falls, uniform motion between walls.
+ * Motion is only declared where it is welcome, so without it each drawing
+ * rests in its own still pose.
+ */
+
+/* The lab stills' own clock, 0 to 1; its value here is the still pose. */
+@property --study-t {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.62;
+}
+
+@layer components {
+  /* ── The stage of an experiment ── */
+
+  .study-stage,
+  .study-art,
+  .study-hero {
+    background-color: var(--ink);
+    background-image:
+      radial-gradient(
+        ellipse 75% 95% at 50% -10%,
+        color-mix(in oklch, var(--primary) 24%, transparent),
+        transparent 70%
+      ),
+      linear-gradient(
+        color-mix(in oklch, var(--ink-muted) 6%, transparent) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        90deg,
+        color-mix(in oklch, var(--ink-muted) 6%, transparent) 1px,
+        transparent 1px
+      );
+    background-size:
+      auto,
+      28px 28px,
+      28px 28px;
+  }
+
+  .study-stage {
+    overflow: hidden;
+    border-radius: 1rem;
+    box-shadow:
+      inset 0 0 0 1px color-mix(in oklch, var(--ink-muted) 16%, transparent),
+      var(--shadow-raised);
+  }
+
+  .study-stage canvas {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .study-lab {
+    display: grid;
+    gap: 1.25rem 2rem;
+  }
+
+  .study-lab > * {
+    min-width: 0;
+  }
+
+  .study-lab-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+  }
+
+  .study-lab-side,
+  .study-lab-controls {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+  }
+
+  .study-lab-facts dl {
+    display: grid;
+    gap: 1px;
+    overflow: hidden;
+    border-radius: 0.875rem;
+    border: 1px solid var(--border);
+    background: var(--border);
+  }
+
+  .study-lab-facts dl > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.625rem 1rem;
+    background: var(--surface);
+    font-size: 0.875rem;
+  }
+
+  .study-lab-facts dt {
+    color: var(--muted-foreground);
+  }
+
+  .study-lab-facts dd {
+    white-space: nowrap;
+    font-size: 1rem;
+    font-weight: 650;
+  }
+
+  @media (max-width: 767px) and (min-height: 600px) {
+    .study-lab-stage {
+      position: sticky;
+      top: 4.5rem;
+      z-index: 10;
+    }
+
+    /* What takes the focus must not hide under it. */
+    .study-lab :is(input, .study-mission button) {
+      scroll-margin-top: 20rem;
+    }
+  }
+
+  @container (min-width: 36rem) {
+    .study-lab {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .study-lab-stage,
+    .study-lab-bar {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* Wide enough to see the stage and the sliders at once. */
+  @container (min-width: 60rem) {
+    .study-lab {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+      grid-template-rows: auto auto 1fr;
+    }
+
+    .study-lab-stage,
+    .study-lab-bar,
+    .study-lab-facts {
+      grid-column: 1;
+    }
+
+    .study-lab-side {
+      grid-column: 2;
+      grid-row: 1 / 4;
+    }
+
+    .study-lab-facts dl {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .study-lab-facts dl > div {
+      flex: 1 1 12rem;
+      flex-direction: column;
+      gap: 0.125rem;
+    }
+
+    .study-lab-facts dd {
+      font-family: var(--font-display);
+      font-size: 1.375rem;
+      line-height: 1.2;
+    }
+  }
+
+  /* ── Sliders: filled up to the value ── */
+
+  .study-slider {
+    --fill: calc(var(--at) * (100% - 1.5rem) + 0.75rem);
+    --track: linear-gradient(
+      to right,
+      var(--primary) var(--fill),
+      color-mix(in oklab, var(--input) 40%, transparent) var(--fill)
+    );
+    appearance: none;
+    background: none;
+  }
+
+  .study-slider::-webkit-slider-runnable-track {
+    height: 0.5rem;
+    border-radius: 1rem;
+    background: var(--track);
+  }
+
+  .study-slider::-moz-range-track {
+    height: 0.5rem;
+    border-radius: 1rem;
+    background: var(--track);
+  }
+
+  .study-slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-top: -0.5rem;
+    border: 5px solid var(--primary);
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+    transition: box-shadow 150ms;
+  }
+
+  .study-slider::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 5px solid var(--primary);
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  .study-slider:is(:hover, :active)::-webkit-slider-thumb {
+    box-shadow: 0 0 0 8px color-mix(in oklch, var(--primary) 18%, transparent);
+  }
+
+  .study-slider:focus-visible {
+    border-radius: 1rem;
+  }
+
+  @media (forced-colors: active) {
+    .study-slider {
+      appearance: auto;
+    }
+  }
+
+  /* ── A challenge, and the moment it is met ── */
+
+  .study-mission {
+    position: relative;
+    border: 2px dashed var(--border);
+    border-radius: 1.125rem;
+    padding: 1rem 1.125rem;
+    transition:
+      background-color 250ms,
+      border-color 250ms;
+  }
+
+  .study-mission-met {
+    border-style: solid;
+    border-color: var(--success);
+    background: var(--success-soft);
+  }
+
+  .study-tick {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: var(--success);
+  }
+
+  .study-tick path {
+    stroke: var(--success-foreground);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+  }
+
+  .study-tick i {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    margin: -3.5px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .study-tick i:nth-child(3n) {
+    background: var(--primary);
+  }
+
+  /* ── The tiles' stills ── */
+
+  .study-art {
+    display: block;
+    overflow: hidden;
+  }
+
+  .study-room .study-art {
+    /* Off screen nothing is drawn, and its clocks rest. */
+    aspect-ratio: 16 / 9;
+    content-visibility: auto;
+  }
+
+  .study-halo {
+    fill: var(--halo);
+  }
+
+  .study-lit {
+    fill: var(--lit);
+  }
+
+  .study-strobe {
+    opacity: calc(0.12 + 0.4 * clamp(0, (var(--study-t) - var(--at)) * 30, 1));
+  }
+
+  .study-drop {
+    transform: translateY(calc(var(--study-t) * var(--study-t) * 56px));
+  }
+
+  .study-nucleus {
+    opacity: clamp(0.16, (var(--at) - var(--study-t)) * 40, 1);
+  }
+
+  .study-traced {
+    clip-path: inset(-6px calc((1 - var(--study-t)) * 100%) -6px -6px);
+  }
+
+  .study-ghost {
+    opacity: 0.25;
+  }
+
+  .study-heat {
+    transform: translate(96px, 26px);
+  }
+
+  .study-hit {
+    opacity: 0;
+  }
+
+  .study-cart-1 {
+    transform: translateX(-32px);
+  }
+
+  .study-coil {
+    transform-origin: 12px 50px;
+  }
+
+  .study-swing {
+    transform-origin: 80px 12px;
+    transform: rotate(36deg);
+  }
+
+  .study-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: scale(calc((var(--i) + 0.5) / 6));
+    opacity: calc(0.9 - var(--i) * 0.14);
+  }
+
+  .study-fringes {
+    transform: translateX(80px);
+  }
+
+  .study-string {
+    transform-origin: 80px 45px;
+  }
+
+  .study-fly-x {
+    transform: translateX(32px);
+  }
+
+  @media (min-width: 64rem) {
+    .study-tiles > li {
+      grid-column: span 2;
+    }
+
+    /* Two left over would leave a hole: the first two are wider instead. */
+    .study-tiles > li:first-child:nth-last-child(3n + 2),
+    .study-tiles > li:first-child:nth-last-child(3n + 2) + li {
+      grid-column: span 3;
+    }
+  }
+
+  /* ── The lab room ── */
+
+  .study-hero {
+    color: var(--foreground);
+  }
+
+  .study-wave-figure {
+    display: grid;
+    gap: 0.75rem;
+    justify-items: center;
+  }
+
+  .study-wave-figure figcaption {
+    max-width: 26rem;
+    color: var(--ink-muted);
+    font-size: 0.8125rem;
+    text-align: center;
+  }
+
+  .study-wave {
+    position: relative;
+    width: 100%;
+    height: clamp(16rem, 36vw, 27rem);
+  }
+
+  .study-wave::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 7rem;
+    height: 0.5rem;
+    margin-left: -3.5rem;
+    border-radius: 0.25rem;
+    background: var(--ink-muted);
+  }
+
+  .study-wave > span {
+    --tone: color-mix(in oklch, var(--primary) var(--mix), var(--accent));
+    position: absolute;
+    top: 0.5rem;
+    left: calc(50% - 0.5px);
+    width: 1px;
+    height: calc(var(--long) * 0.94);
+    background: color-mix(in oklch, var(--ink-muted) 45%, transparent);
+    transform-origin: 50% 0;
+    transform: rotate(var(--still));
+  }
+
+  .study-wave > span::after {
+    content: "";
+    position: absolute;
+    bottom: -0.625rem;
+    left: 50%;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-left: -0.625rem;
+    border-radius: 50%;
+    background:
+      radial-gradient(
+        circle at 34% 30%,
+        color-mix(in oklch, var(--ink-foreground) 85%, transparent),
+        transparent 45%
+      ),
+      var(--tone);
+    box-shadow: 0 0 1.25rem color-mix(in oklch, var(--tone) 55%, transparent);
+  }
+
+  .study-pause {
+    display: none;
+    width: fit-content;
+    min-height: 2.75rem;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .study-pause input {
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: var(--primary);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .study-pause {
+      display: inline-flex;
+    }
+
+    .study-wave > span {
+      animation: study-pendulum var(--half) cubic-bezier(0.364, 0, 0.636, 1)
+        infinite alternate;
+    }
+
+    .study-tick {
+      animation: study-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
+    .study-tick::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 3px solid var(--success);
+      animation: study-ripple 800ms var(--ease-out-soft) both;
+    }
+
+    .study-tick path {
+      animation: study-draw 320ms 160ms ease-out both;
+    }
+
+    .study-tick i {
+      animation:
+        study-across 900ms linear both,
+        study-thrown 900ms both;
+    }
+
+    .study-clock {
+      animation: study-clock 7s linear -4s infinite;
+    }
+
+    .study-clock:has(.study-drop) {
+      animation-duration: 2.6s;
+      animation-delay: -1.2s;
+    }
+
+    .study-heat {
+      animation: study-heat 7s linear -4s infinite;
+    }
+
+    .study-cart-1 {
+      animation: study-cart-1 4.4s linear infinite;
+    }
+
+    .study-cart-2 {
+      animation: study-cart-2 4.4s linear infinite;
+    }
+
+    .study-hit {
+      animation: study-hit 4.4s linear infinite;
+    }
+
+    .study-coil,
+    .study-mass,
+    .study-swing,
+    .study-string {
+      animation: study-mass 0.8s cubic-bezier(0.364, 0, 0.636, 1) infinite
+        alternate;
+    }
+
+    .study-coil {
+      animation-name: study-coil;
+    }
+
+    .study-swing {
+      animation-name: study-swing;
+      animation-duration: 1.1s;
+      animation-delay: var(--late);
+      animation-fill-mode: backwards;
+    }
+
+    .study-string {
+      animation-name: study-string;
+      animation-duration: 0.7s;
+      animation-delay: var(--late);
+      animation-fill-mode: backwards;
+    }
+
+    .study-ring {
+      animation: study-ring 7.2s linear calc((var(--i) + 0.5) * -1.2s) infinite;
+    }
+
+    .study-fringes {
+      animation: study-fringes 4s ease-in-out infinite alternate;
+    }
+
+    .study-fly-x,
+    .study-fly-y {
+      animation: study-fly-x var(--d) linear var(--from) infinite alternate;
+    }
+
+    .study-fly-y {
+      animation-name: study-fly-y;
+    }
+
+    /* Elsewhere a still wakes when its link is pointed at. */
+    :where(.study-art) * {
+      animation-play-state: paused;
+    }
+
+    .study-room .study-art *,
+    :is(a:hover, a:focus-visible) .study-art * {
+      animation-play-state: running;
+    }
+
+    .study-room:has(.study-pause input:checked)
+      :is(.study-art *, .study-wave > span) {
+      animation-play-state: paused;
+    }
+  }
+
+  .study-title {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.125rem, 1.4rem + 3vw, 3.5rem);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  /* ── The map of a grade ── */
+
+  .study-map {
+    display: grid;
+    gap: 0.75rem;
+    overflow: hidden;
+    border-radius: 1.5rem;
+    padding: 1.25rem 1rem;
+    background: var(--ink);
+    background-image: radial-gradient(
+      ellipse 70% 90% at 50% 0%,
+      color-mix(in oklch, var(--primary) 22%, transparent),
+      transparent 75%
+    );
+    color: var(--foreground);
+  }
+
+  .study-map .study-title {
+    font-size: clamp(1.75rem, 1.3rem + 2vw, 2.75rem);
+  }
+
+  .study-plot {
+    --high: 8.5rem;
+    position: relative;
+  }
+
+  .study-plot > svg {
+    position: absolute;
+    inset: 0 0 auto;
+    width: 100%;
+    height: var(--high);
+    overflow: visible;
+  }
+
+  .study-plot polyline {
+    stroke: var(--ink-muted);
+    stroke-width: 1.5;
+    stroke-dasharray: 2 7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+    opacity: 0.7;
+  }
+
+  .study-plot .study-plot-lit {
+    stroke: var(--primary);
+    stroke-width: 3;
+    stroke-dasharray: none;
+    opacity: 1;
+  }
+
+  .study-plot ol {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  }
+
+  .study-plot a {
+    display: block;
+    height: 100%;
+    border-radius: 0.75rem;
+  }
+
+  .study-stop-lane {
+    display: block;
+    position: relative;
+    height: var(--high);
+  }
+
+  /* As tall as the plot, so that moving it by a share moves its stop so. */
+  .study-stop {
+    position: absolute;
+    inset: 0;
+    transform: translateY(var(--y));
+  }
+
+  .study-stop > span {
+    position: absolute;
+    top: -1.125rem;
+    left: calc(50% - 1.125rem);
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 3px solid var(--accent);
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--ink-foreground);
+    font-weight: 700;
+    font-size: 0.9375rem;
+    transition:
+      background-color 150ms,
+      color 150ms,
+      scale 150ms;
+  }
+
+  .study-plot a:is(:hover, :focus-visible) .study-stop > span {
+    background: var(--accent);
+    color: var(--accent-foreground);
+    scale: 1.15;
+  }
+
+  .study-stop-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .study-runner {
+    display: none;
+  }
+
+  @media (min-width: 48rem) {
+    .study-map {
+      gap: 1rem;
+      padding: 1.75rem 2rem;
+    }
+
+    .study-plot {
+      --high: 11rem;
+    }
+
+    .study-stop-name {
+      position: static;
+      display: block;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      padding: 1.25rem 0.5rem 0.5rem;
+      clip-path: none;
+      font-weight: 600;
+      font-size: 0.9375rem;
+      line-height: 1.35;
+      text-align: center;
+      text-wrap: balance;
+    }
+  }
+
+  /* ── A chapter: its topics are stops on one line ── */
+
+  .study-chapter:target {
+    border-color: var(--accent-text);
+    box-shadow: 0 0 0 3px var(--accent);
+  }
+
+  .study-chapter-no {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 3px solid var(--accent);
+    border-radius: 50%;
+    font-weight: 700;
+    font-size: 0.9375rem;
+  }
+
+  .study-line {
+    position: relative;
+    margin-top: 0.5rem;
+  }
+
+  .study-line > li {
+    position: relative;
+  }
+
+  .study-line > li::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(1.125rem - 1.5px);
+    width: 3px;
+    background: color-mix(in oklab, var(--accent) 55%, var(--surface));
+  }
+
+  .study-line > li:last-child::before {
+    bottom: 50%;
+  }
+
+  .study-line a {
+    position: relative;
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.75rem;
+    border-radius: 0.75rem;
+    padding: 0.375rem 0.5rem 0.375rem 0;
+    font-weight: 500;
+    line-height: 1.4;
+    transition: color 150ms;
+  }
+
+  .study-line a:hover {
+    color: var(--primary);
+  }
+
+  .study-line a > :first-child {
+    flex: none;
+    margin-inline: calc((2.25rem - var(--size)) / 2);
+  }
+
+  .study-halt,
+  .study-halt-lab {
+    --size: 0.875rem;
+    display: grid;
+    place-items: center;
+    width: var(--size);
+    height: var(--size);
+    border: 3px solid var(--foreground);
+    border-radius: 50%;
+    background: var(--surface);
+    transition: background-color 150ms;
+  }
+
+  .study-halt-lab {
+    --size: 1.75rem;
+    border: 0;
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  .study-halt-lab svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .study-line a:is(:hover, :focus-visible) .study-halt {
+    border-color: var(--primary);
+    background: var(--primary);
+  }
+
+  /* ── Reading ── */
+
+  .study-contents {
+    border-left: 2px solid var(--border);
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  .study-contents a {
+    display: flex;
+    min-height: 2.25rem;
+    align-items: center;
+    margin-left: -2px;
+    border-left: 2px solid transparent;
+    padding: 0.375rem 0.5rem 0.375rem 1rem;
+    color: var(--muted-foreground);
+  }
+
+  .study-contents a:hover {
+    border-left-color: var(--input);
+    color: var(--foreground);
+  }
+
+  .study-progress {
+    display: none;
+  }
+
+  @media (max-width: 1279px) {
+    .study-contents a {
+      min-height: 2.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .study-progress {
+        display: block;
+        position: fixed;
+        inset: calc(4rem - 1px) 0 auto;
+        z-index: 31;
+        height: 3px;
+        background: var(--accent);
+        transform-origin: 0 50%;
+        animation: study-read linear both;
+        animation-timeline: scroll(root);
+      }
+
+      /* The part under a line a third of the way down is being read. */
+      .theory-part {
+        view-timeline-inset: 33% 66%;
+      }
+
+      .study-contents a {
+        animation: study-here linear;
+      }
+
+      /* The maps run on the reader's own scrolling, never by themselves. */
+      .study-map {
+        view-timeline: --study-map;
+      }
+
+      .study-runner,
+      .study-runner > span,
+      .study-plot-lit,
+      .study-map[data-grade="11"] :is(polyline, .study-stop) {
+        animation: study-across-plot linear both;
+        animation-timeline: --study-map;
+        animation-range: entry 60% exit 20%;
+      }
+
+      .study-runner {
+        display: block;
+        position: absolute;
+        inset: 0 0 auto;
+        height: var(--high);
+        pointer-events: none;
+      }
+
+      .study-runner > span {
+        display: block;
+        height: 100%;
+        animation-name: study-flight;
+      }
+
+      .study-runner i {
+        position: absolute;
+        top: -0.4375rem;
+        left: -0.4375rem;
+        width: 0.875rem;
+        height: 0.875rem;
+        border-radius: 50%;
+        background: var(--ink-foreground);
+        box-shadow: 0 0 1.25rem 0.375rem var(--primary);
+      }
+
+      .study-map[data-grade="12"] .study-runner {
+        animation-name: study-across-decay;
+      }
+
+      .study-map[data-grade="12"] .study-runner > span {
+        animation-name: study-fade-away;
+      }
+
+      .study-plot-lit {
+        animation-name: study-lit;
+      }
+
+      /* Two wavelengths go by; a stop only ever moves up and down. */
+      .study-map[data-grade="11"] .study-plot polyline {
+        animation-name: study-travel;
+        animation-iteration-count: 2;
+      }
+
+      .study-map[data-grade="11"] .study-stop {
+        animation-name: study-buoy;
+        animation-timing-function: cubic-bezier(0.364, 0, 0.636, 1);
+        animation-iteration-count: 4;
+        animation-direction: alternate;
+      }
+    }
+  }
+
+  @keyframes study-read {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  @keyframes study-here {
+    from,
+    to {
+      border-left-color: var(--primary);
+      color: var(--foreground);
+      font-weight: 650;
+    }
+  }
+
+  @keyframes study-across-plot {
+    from {
+      transform: none;
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+
+  /* 0.12 at the top and 0.88 on the ground, as in grade-map.tsx. */
+  @keyframes study-flight {
+    from {
+      transform: translateY(88%);
+      animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1);
+    }
+    50% {
+      transform: translateY(12%);
+      animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333);
+    }
+    to {
+      transform: translateY(88%);
+    }
+  }
+
+  @keyframes study-across-decay {
+    from {
+      transform: translateX(8.333%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+
+  /* 2^−x over 5.5 half-lives: six chapters, from the first one's middle. */
+  @keyframes study-fade-away {
+    0.00% {
+      transform: translateY(12.00%);
+    }
+    9.09% {
+      transform: translateY(34.85%);
+    }
+    18.18% {
+      transform: translateY(51.00%);
+    }
+    27.27% {
+      transform: translateY(62.42%);
+    }
+    36.36% {
+      transform: translateY(70.50%);
+    }
+    45.45% {
+      transform: translateY(76.21%);
+    }
+    54.55% {
+      transform: translateY(80.25%);
+    }
+    63.64% {
+      transform: translateY(83.11%);
+    }
+    72.73% {
+      transform: translateY(85.12%);
+    }
+    81.82% {
+      transform: translateY(86.55%);
+    }
+    90.91% {
+      transform: translateY(87.56%);
+    }
+    100.00% {
+      transform: translateY(88.28%);
+    }
+  }
+
+  @keyframes study-lit {
+    from {
+      clip-path: inset(-20px 100% -20px 0);
+    }
+    to {
+      clip-path: inset(-20px 0 -20px 0);
+    }
+  }
+
+  @keyframes study-travel {
+    to {
+      transform: translateX(var(--wave));
+    }
+  }
+
+  @keyframes study-buoy {
+    from {
+      transform: translateY(var(--y));
+    }
+    to {
+      transform: translateY(var(--away));
+    }
+  }
+
+  @keyframes study-pendulum {
+    from {
+      transform: rotate(var(--release));
+    }
+    to {
+      transform: rotate(calc(-1 * var(--release)));
+    }
+  }
+
+  @keyframes study-pop {
+    from {
+      transform: scale(0.4);
+    }
+  }
+
+  @keyframes study-ripple {
+    to {
+      transform: scale(3);
+      opacity: 0;
+    }
+  }
+
+  @keyframes study-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+
+  /* A throw: even across, and up then down as t². */
+  @keyframes study-across {
+    from {
+      translate: 0;
+      opacity: 1;
+    }
+    70% {
+      opacity: 1;
+    }
+    to {
+      translate: var(--dx) 0;
+      opacity: 0;
+    }
+  }
+
+  @keyframes study-thrown {
+    from {
+      transform: none;
+      animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1);
+    }
+    40% {
+      transform: translateY(var(--up));
+      animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333);
+    }
+    to {
+      transform: translateY(calc(var(--up) * -1.25));
+    }
+  }
+
+  @keyframes study-clock {
+    from {
+      --study-t: 0;
+    }
+    75%,
+    to {
+      --study-t: 1;
+    }
+  }
+
+  /* Along the heating curve; the corners are where its steps begin. */
+  @keyframes study-heat {
+    from {
+      transform: translate(22px, 72px);
+    }
+    7.5% {
+      transform: translate(34px, 58px);
+    }
+    23.75% {
+      transform: translate(60px, 58px);
+    }
+    41.25% {
+      transform: translate(88px, 26px);
+    }
+    75%,
+    to {
+      transform: translate(142px, 26px);
+    }
+  }
+
+  @keyframes study-cart-1 {
+    from,
+    to {
+      transform: translateX(-43px);
+    }
+    25%,
+    75% {
+      transform: none;
+    }
+  }
+
+  @keyframes study-cart-2 {
+    from,
+    25%,
+    75%,
+    to {
+      transform: none;
+    }
+    50% {
+      transform: translateX(43px);
+    }
+  }
+
+  @keyframes study-hit {
+    from,
+    24.9%,
+    34%,
+    74.9%,
+    84%,
+    to {
+      opacity: 0;
+    }
+    25%,
+    75% {
+      opacity: 1;
+    }
+  }
+
+  /* The coil spans 70 from the wall, so ±20 of the mass is ±2/7 of it. */
+  @keyframes study-coil {
+    from {
+      transform: scaleX(1.2857);
+    }
+    to {
+      transform: scaleX(0.7143);
+    }
+  }
+
+  @keyframes study-mass {
+    from {
+      transform: translateX(20px);
+    }
+    to {
+      transform: translateX(-20px);
+    }
+  }
+
+  @keyframes study-swing {
+    from {
+      transform: rotate(36deg);
+    }
+    to {
+      transform: rotate(-36deg);
+    }
+  }
+
+  @keyframes study-string {
+    to {
+      transform: scaleY(-1);
+    }
+  }
+
+  @keyframes study-ring {
+    from {
+      transform: scale(0);
+      opacity: 0.95;
+    }
+    to {
+      transform: scale(1);
+      opacity: 0;
+    }
+  }
+
+  @keyframes study-fringes {
+    from {
+      transform: translateX(80px) scaleX(0.72);
+    }
+    to {
+      transform: translateX(80px) scaleX(1.25);
+    }
+  }
+
+  @keyframes study-fly-x {
+    from {
+      transform: none;
+    }
+    to {
+      transform: translateX(68px);
+    }
+  }
+
+  @keyframes study-fly-y {
+    from {
+      transform: none;
+    }
+    to {
+      transform: translateY(45px);
+    }
+  }
+}

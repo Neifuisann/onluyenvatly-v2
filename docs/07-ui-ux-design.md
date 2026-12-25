@@ -59,6 +59,7 @@ Primary and destructive buttons use opaque `--primary-hover` / `--danger-hover` 
 - **Bricolage Grotesque** (display) for page titles (`.heading-page`), section titles (`.heading-section`), big numbers and the score.
 - **JetBrains Mono** only where code is shown (lesson editor, raw import text, generated passwords); not preloaded.
 - Landing and auth slogans use two explicit lines with 1.35 line-height to keep Vietnamese accents clear. Auth feature descriptions use the panel's full width; the login introduction stays on one line, with compact copy on phones. Lesson-card question counts and durations stay intact, with whole labels wrapping when the card is narrow instead of truncating.
+- The landing page (`features/landing`, Server Components and CSS only) follows one question from the exam to the race. The hero is a question the visitor can answer: a wrong pick drifts away from the real motion, the right one never does. The sections after it show the exam format and marking, the worked solution, the experiments, the theory map and the race. With reduced motion every scene rests in a pose that still tells the story.
 - Registration uses a compact auth frame and a two-column field grid with 44 px controls, so the initial form fits common phone and laptop viewports. The mobile form omits the large decorative mascot; validation errors and smaller windows can still scroll naturally to keep every field reachable.
   - Production previews: [desktop (1366×768)](reviews/text-layout/register-desktop.png), [phone (360×740)](reviews/text-layout/register-mobile.png).
 - Question stems 1.125 rem (1.1875 rem from `sm`), line-height 1.7; KaTeX at 1.05em.
@@ -70,7 +71,10 @@ Primary and destructive buttons use opaque `--primary-hover` / `--danger-hover` 
 - Motion: 150–200 ms state changes, a press-in on buttons, `animate-rise`/`animate-pop` on first paint of key blocks, the score ring sweep. Entrance motion uses transforms only so text stays readable throughout. All off under `prefers-reduced-motion` (global rule in `globals.css`: durations and delays 0s, not 0.01ms, so a theme switch never holds the old color for a frame).
 - Shell: desktop sidebar on the page background with the active item on a raised pill, content in a rounded panel; phones get a slim blurred top bar and a floating blurred tab bar in the thumb zone.
 
+- Styles that need keyframes or custom properties live per area in `src/app/styles/` (`student`, `study`, `teacher` in `globals.css`; `landing` imported by `app/page.tsx` and `games` by the `(game)` layout, so other pages do not load them). Class names carry the area's prefix (`ld-`, `st-`, `gm-`…).
+
 ### 3.4 Iconography & imagery
+- **Topic scenes** (`lessons/components/topic-scene.tsx`): one small drawn experiment per topic on lesson cards, the lesson page and the dashboard hero. CSS moves them, only on hover or focus on a card, always in a hero.
 - lucide-react, 20 px, stroke 1.75 (2–2.25 when active).
 - **The Physics Bunny** (`<Mascot pose>`, WebP in `public/mascot`, built by `scripts/optimize-mascot.ts`, which also writes `mascot-sizes.ts`). Each pose has one job: wave (sign-in), rocket (landing, sign-up), waiting (pending approval), key (passwords), teacher (first-visit welcome, closing CTA), laptop (continue card, empty history), studying (next lesson, lessons), sleeping (test not open / closed), celebrate / ok / keep-going (score ≥ 8 / ≥ 5 / < 5, never blame), all-clear (nothing to review), idea (practice card, hints), podium (leaderboard), broken (errors), space (404), telescope (no results). Plain `<img>` with intrinsic sizes: no image-optimization quota (ADR-006).
 - Brand mark = the bunny's head (`public/brand/mark.webp`); favicon, apple-icon and PWA icons come from `scripts/build-icons.ts`.
@@ -128,6 +132,10 @@ The wireframes below describe the information hierarchy. The Lagoon redesign add
 └──────────────────────────────┘
 ```
 
+On desktops the rating card and its chart take two of the three columns; the two shortcuts stand one above the other beside it (B-16).
+
+As built (B-16): the next lesson (or the test in progress) is the navy hero with its topic scene; below it the rating with the tier track (`rating/components/tier-track.tsx`) and seven day dots, the shortcuts, and the experiments for the grade.
+
 ### 5.2 Test runner (core screen)
 ```
 ┌──────────────────────────────┐
@@ -154,6 +162,7 @@ The wireframes below describe the information hierarchy. The Lagoon redesign add
 ```
 Behaviour:
 - One question per screen on mobile, swipe or buttons to move; "Xem tất cả" switches to a scrolling list (preference is remembered). On desktop, the list is shown with the navigator in a sticky side panel.
+- In the list, the current question follows the student: the card being read (`domain/reading-position.ts`), clicked or focused. The number shown, the navigator ring and the shortcuts (A–E, 1–6, F) are all about that question (B-16; before, a shortcut in the list changed question 1 unseen).
 - Answers are saved locally on every change and synced every 60 s and on page hide. The save indicator is always visible.
 - Offline: banner "Mất kết nối – bài làm vẫn được lưu trên máy". Submit queues and retries with backoff; the deadline has 30 s of grace.
 - Submit is on the last question and in the navigator sheet → `SubmitDialog`.
@@ -198,6 +207,10 @@ If `revealAnswers = after_deadline`, show the score now and "Đáp án sẽ hi�
 As built (S7-06), **`/review` and practice mode**: mistakes are framed as "cần ôn". The page lists each open mistake as a card (type, "Sai n lần", the stem clamped to four lines, lesson, last seen, "Xem bài làm"), with a chapter select and type chips carrying counts; lessons whose answers are still hidden are marked "Chưa công bố đáp án" and stay out of practice, with a note saying how many. "Tạo bài ôn tập" offers 10/20/30 questions (large radio rows) for the current filters; with a practice open, a highlighted "Làm tiếp" card replaces it. The practice runs in the normal runner with a "Ôn tập · không tính xếp hạng" badge and no timer: under each question "Kiểm tra" (enabled once answered) shows "Chính xác!" / "Chưa đúng" / "Đúng một phần" with an icon (never color alone), the key in the letters this student sees, and a pointer to the detailed solution on the result page; the answer is then locked (tapping another option does nothing). The result page reads "Ôn tập cá nhân" with "Về trang ôn tập" instead of "Làm lại".
 
 As built (S4-03, `attempts/domain/review.ts`, owner decisions 2026-09-28): answers, explanations and per-question right/wrong marks are shown together or not at all, because marks alone would give mcq answers away for a retake. While hidden, the page shows the total score, the correct count, the rating change and each question with only the student's own choice (built from the answer-free view; the answer key is not read). `after_deadline` opens at the lesson's reveal time, `startsAt + time limit + 30 s` (04 scheduled tests); an unscheduled `after_deadline` stays hidden. Admins always see the review. The "Sai" filter counts everything short of full marks (wrong, partial tf, blank). The score counts up once after hydration (the server HTML has the final value; no motion with reduced motion). The overview's start panel shows the start time, the reveal/close time, extra tries, and "Bài chưa mở" / "Bài đã đóng" instead of the start button.
+
+**Question map (B-16):** above the filter, points per question type and one chip per question (✓, half circle, ✕, – with its color) leading to its review; a hidden question is shown again first. Only where the answers may be shown. Server-rendered links, one click handler in the browser.
+
+As built (B-16): the score is a meter with a needle on the 0–10 scale; a "Bước tiếp theo" card proposes one action chosen from the result (`attempts/result-copy.ts`).
 
 ### 5.5 Catalog
 Search is sticky at the top, followed by grade chips `Tất cả · 10 · 11 · 12` and a "Bộ lọc" button (chapter, tag, status: Chưa làm / Đã làm, sort). Cards are in 1 column on mobile, 2 on tablet, 3 on desktop. The list is paginated with "Xem thêm", not infinite scroll, because that's cheaper and better for the back button.
@@ -260,7 +273,9 @@ As built (S5-03): "Cài đặt" is a second ARIA tab (←/→ between tabs; both
 
 ### 5.7 Teacher screens (S8-01, 2026-09-30)
 The admin area uses the same Lagoon language as the student side. Every page starts with `PageHeader` (optional back link, display title with status chips, lead, actions on the right); settings blocks and panels are `SectionCard`s. Link-based switches (lesson status, student view/status/grade, explanation views, stats sort) are one muted pill track with the current choice raised (`SegmentedNav`, like the catalog's grade switch). Page-level empty states show the bunny (telescope for no matches, all-clear for an empty queue, graph for stats without attempts).
-- `/admin`: greeting lead, a navy hero with the approval queue ("5 học sinh đang chờ duyệt" → "Duyệt ngay", waiting bunny) or today's submissions (graph bunny), icon tiles, the 30-day chart (today's bar in sun yellow) and the hardest questions with a rate bar.
+- `/admin`: greeting lead, a navy hero with the approval queue ("5 học sinh đang chờ duyệt" → "Duyệt ngay") or today's submissions, with the 30-day chart in the same band (today's bar in sun yellow), one strip of figures and the hardest questions with a rate bar.
+- `/admin/mix` (B-16): three steps beside a drawing of one exam fanning into versions. `/admin/mix/[id]` numbers its steps 1–4; the map's "Đề gốc" row is a slider (hover, drag, arrow keys) that follows one question through every version, and "Đáp án" turns the map into the answer table.
+- Lesson statistics: "Câu nào làm khó cả lớp?" on a fixed 0–100 % scale with the three hardest in red, a 0–10 score histogram with the average marked, right / wrong / blank bars per question, and "In thống kê" with its own print rules.
 - `/admin/lessons`: pill search, status switch, an Azota-style table of 20 rows per page (S5-07: one column per fact: Tên bài with topic glyph and grade · chapter, Trạng thái badge (dot + text) with "Có nháp" under it, Số câu, Lượt làm, Ngày tạo, Cập nhật as date over time, then Thống kê / Nhân bản / Lưu trữ / Xóa icons; columns fold under the title on narrower screens), sortable by the header arrows (newest change first by default), and numbered pages (`Pagination`: first, last, current ± 1, "…" for longer runs; "Trang trước/sau" become arrows on phones). Only the unfiltered manual order ("Sắp theo thứ tự riêng") is reorderable per page.
 - `/admin/lessons/create`: three cards (Tự soạn, Nhập từ file bằng AI, Tạo từ bài có sẵn); the whole card is the target. The compose view is a source list (filter by name and grade, ticks, counts per type per lesson) beside a sticky panel: questions per type with "có N" and "Tối đa", the total, the title, "Bốc câu và tạo bài nháp".
 - `/admin/audit` ("Nhật ký"): an area switch, then one card list like the results (initials avatar, the action in bold with its time, the actor and role, the target as a link plus the recorded ids/counts as small mono chips) and numbered pages; the sleeping bunny when the log is empty, the telescope for an empty area.
@@ -283,11 +298,13 @@ One arena for the projector and the phones: every game screen sits on the navy `
   - full-width tiles on phones, a 2 × 2 grid from `sm`.
   - One tap answers; keys 1–6 work on a keyboard.
   - The feedback sheet rises from the bottom: result, "+points", the gap to the player ahead and a five-lane mini track. It stays at least 1.5 s.
-- **Lobby:** my racer bobs (1.6 s loop; nothing moves with reduced motion), and the roster chips pop in as players join. Picking a racer uses two radio groups (icons, colors) with a large live preview.
-- **Projector** (`/host/[id]`, 1280 px): the PIN at 8–9 rem in sun yellow, split 3 + 3 digits for reading aloud, beside a white QR card. During the race, the class track; at the end, a podium that rises third → first, one burst of confetti (hidden with reduced motion), and cards for the questions the class missed most, with their keys.
+- **Lobby:** my racer bobs (nothing moves with reduced motion). Picking a racer uses two radio groups (eight drawn racers, eight colors) with a large live preview. The start is lights and 3-2-1 on the server clock, the same moment on the phones and the projector.
+- **Projector** (`/host/[id]`, 1280 px): the PIN at 8–9 rem in sun yellow, split 3 + 3 digits for reading aloud, and a white QR card beside a starting grid where each racer takes a box on joining. During the race, a perspective track with captions for overtakes sits above the lanes; it is dropped when the lanes need the space. The lanes size themselves to the screen (`domain/stage-layout.ts`): few racers get tall lanes, a full class of 60 gets three columns, and nobody is below the edge of a screen no one can scroll. At the end, a podium that rises third → first, confetti (hidden with reduced motion), and cards for the questions the class missed most, with their keys.
+- **Names on narrow lanes** keep the given name, which comes last in Vietnamese ("Minh Anh", or "N. Minh Anh" beside another one), never "Nguyễn Thị…" (`domain/lane-names.ts`). Screen readers get the full name.
 - **Buttons:** variants `accent` (sun-yellow main action), `stage` (quiet text on the stage) and size `xl` (56 px), so phone game screens compose classes with `clsx` and never need tailwind-merge (08 §4).
 
 ## 6. Content & tone (Vietnamese UI copy)
+- Lists of students are in class-register order: by given name, the last word (`src/lib/names.ts`). Where a full name does not fit, show its last two words, never its beginning.
 - Talk to the student with "bạn". Keep it short and positive: "Làm tốt lắm!", "Còn 6 câu cần ôn lại."
 - Error messages say what happened and what to do: "Mất kết nối. Bài làm đã được lưu trên máy, hệ thống sẽ tự gửi lại."
 - Scores use a comma decimal (7,75) and dates look like `28/09/2026 21:30`, always `Asia/Ho_Chi_Minh`.
@@ -302,3 +319,13 @@ One arena for the projector and the phones: every game screen sits on the navy `
 - Sprint 1: tokens + typography + AppShell + auth screens in Storybook-less "/dev/ui" page (a hidden route that lists components; free and no extra tooling).
 - Sprint 3: runner and result screens tested with 3 students on real phones (hallway test, 15 min each).
 - Sprint 8: accessibility pass (axe in Playwright + manual keyboard and TalkBack check). As built: `tests/e2e/a11y.ts` `expectAccessible` (both themes, serious/critical, no sideways scroll) on every page spec; skip links on the app shell and public pages; the TalkBack check is still manual.
+
+### Experiments on theory pages (B-17)
+Fifteen topics open with one of ten experiments (`src/features/labs/`): spring, pendulum, ripple tank, standing wave, Young's slits, decay, collision, free fall, ideal gas, change of state. `domain/topics.ts` says which page gets which; the index marks those topics with a flask. `/thi-nghiem` lists them by grade with a still drawing each (`LabArt`), the dashboard shows four for the student's grade, and the desktop sidebar links to theory and experiments (the phone tab bar stays at five).
+- One frame for all: a stage, sliders, measured values, and challenges marked by the physics. A new experiment is one entry in `labs.ts` (sliders, facts, challenges, `draw`) plus its copy; `labs.test.ts` checks it.
+- The stage is a canvas on `ink`, dark in both themes. It is drawn only while on screen, at most twice the CSS resolution, and starts paused with reduced motion. "Dừng" is always there while something moves.
+- The page ships a small loader; the experiments load when the reader comes near. No request, no storage, no quota.
+- The canvas is an image whose label carries the measured values; everything is reachable by keyboard.
+- The spring's mass, the pendulum's bob, S₁/S₂ and the piston can also be dragged on the stage; the sliders remain for the keyboard. On phones the stage is sticky, so it stays in view beside the slider being moved.
+- `/thi-nghiem` opens with a pendulum wave: 15 lengths with l ∝ T² that line up again every 40 s, in CSS. One checkbox stops all motion on the page.
+- `/ly-thuyet` draws each grade as a map: its chapters sit on a trajectory, a wave or a decay curve, and its topics are stops on a line. Reading pages have a progress line, a table of contents that marks the current section, and formula cards.

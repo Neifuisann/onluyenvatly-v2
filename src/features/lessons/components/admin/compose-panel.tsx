@@ -19,8 +19,8 @@ import {
   MAX_COMPOSE_SOURCES,
   sumCounts,
 } from "../../domain/compose";
-import { stemKey } from "../../domain/parser";
 import type { TypeCounts } from "../../domain/summary";
+import { foldVietnamese } from "../../domain/topic";
 import {
   adminLessonsCopy,
   questionTypeLabels,
@@ -50,11 +50,11 @@ export function ComposePanel({ sources }: { sources: ComposeSource[] }) {
   const byId = useMemo(() => new Map(sources.map((s) => [s.id, s])), [sources]);
   const deferredQuery = useDeferredValue(query);
   const shown = useMemo(() => {
-    const words = stemKey(deferredQuery).split(" ").filter(Boolean);
+    const words = foldVietnamese(deferredQuery).split(" ").filter(Boolean);
     return sources.filter(
       (s) =>
         (grade === null || s.grade === grade) &&
-        words.every((w) => stemKey(s.title).includes(w)),
+        words.every((w) => foldVietnamese(s.title).includes(w)),
     );
   }, [sources, deferredQuery, grade]);
 

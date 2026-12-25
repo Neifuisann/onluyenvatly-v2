@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Mascot } from "@/components/mascot";
 import { buttonVariants } from "@/components/ui/button";
 import { notFoundCopy as t } from "@/lib/messages";
@@ -15,13 +14,11 @@ export function NotFoundContent() {
         <h1 className="heading-page">{t.title}</h1>
         <p className="text-muted-foreground">{t.body}</p>
       </div>
-      <Link
-        href="/"
-        className={buttonVariants({ size: "lg" })}
-        prefetch={false}
-      >
+      {/* A plain link: this tree is part of every page (above), and `Link`
+          would load twice on each of them. */}
+      <a href="/" className={buttonVariants({ size: "lg" })}>
         {t.home}
-      </Link>
+      </a>
     </div>
   );
 }

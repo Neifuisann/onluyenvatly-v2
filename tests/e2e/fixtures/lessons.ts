@@ -415,6 +415,20 @@ export const e2eLessons: E2eLesson[] = [
       questions: runnerQuestions.slice(0, 2),
     }),
   ),
+  // B-16 mixer and worked solutions: every question type; the spec writes
+  // the solution the second question lacks.
+  ...(["d", "m"] as const).map(
+    (p): E2eLesson => ({
+      legacyId: `e2e-mixer-${p}`,
+      title: `E2E – Trộn đề (${p})`,
+      chapter: `Trộn đề E2E (${p})`,
+      tags: ["e2e-mixer"],
+      sortOrder: 505,
+      config: { ...DEFAULT_LESSON_CONFIG, countsForRating: false },
+      status: "published",
+      questions: runnerQuestions,
+    }),
+  ),
   // S6-05 statistics: archived (off the catalog and every student page);
   // the seed adds version 2 and the attempts of fixtures/stats.ts.
   {

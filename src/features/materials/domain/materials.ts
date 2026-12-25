@@ -21,6 +21,15 @@ export const topicHref = (grade: number, chapter: string, slug: string) =>
 
 export const gradeAnchor = (grade: number) => `lop-${grade}`;
 
+export const chapterAnchor = (grade: number, chapter: string) =>
+  `${gradeAnchor(grade)}-${chapter}`;
+
+/** "II. Gia tốc" → "ii-gia-toc": the address of a heading on its page. */
+export const headingSlug = (text: string) =>
+  foldVietnamese(text)
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
 /** Every topic in reading order: grade, then chapter, then topic. */
 export function allTopics(catalog: MaterialCatalog): TopicRef[] {
   return catalog.flatMap((g) =>
@@ -102,12 +111,18 @@ export function searchTopics(
   return hits.sort((a, b) => inTitle(a) - inTitle(b));
 }
 
-/** v1 `/materials/grade10/…/file` URLs → their v2 page (S8-05). */
+/** v1 `/materials/grade10/…/file` URLs, and pages that moved (S8-05, B-17). */
 export function materialRedirects(
   catalog: MaterialCatalog,
 ): Array<{ source: string; destination: string }> {
-  return allTopics(catalog).map((r) => ({
-    source: `/materials/${r.topic.legacyPath}`,
-    destination: r.href,
-  }));
+  return allTopics(catalog).flatMap((r) => [
+    ...(r.topic.legacyPaths ?? []).map((path) => ({
+      source: `/materials/${path}`,
+      destination: r.href,
+    })),
+    ...(r.topic.movedFrom ?? []).map((path) => ({
+      source: `/ly-thuyet/${path}`,
+      destination: r.href,
+    })),
+  ]);
 }

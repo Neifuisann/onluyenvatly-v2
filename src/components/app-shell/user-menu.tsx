@@ -9,6 +9,7 @@ import Link from "next/link";
 import { logout, logoutAll } from "@/features/auth/actions";
 import { mediaUrl } from "@/lib/media";
 import { authCopy, shellCopy } from "@/lib/messages";
+import { shortName } from "@/lib/names";
 import { cn } from "@/lib/utils";
 
 export type ShellUser = {
@@ -107,7 +108,14 @@ export function UserMenu({
         />
         <span className={cn("min-w-0 flex-1 text-left", compact && "sr-only")}>
           <span className="block truncate font-semibold text-sm leading-tight">
-            {user.fullName}
+            {user.fullName.length > 16 && !compact ? (
+              <>
+                <span aria-hidden>{shortName(user.fullName)}</span>
+                <span className="sr-only">{user.fullName}</span>
+              </>
+            ) : (
+              user.fullName
+            )}
           </span>
           <span className="block text-muted-foreground text-xs">
             {roleLabel[user.role]}

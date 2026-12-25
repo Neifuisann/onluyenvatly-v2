@@ -214,6 +214,7 @@ test("duplicate, reorder (keys and drag), archive, restore and delete", async ({
   page,
 }, info) => {
   test.skip(info.project.name !== "chromium", "mutates shared lessons");
+  test.slow();
   await page.goto(`/admin/lessons?q=${encodeURIComponent(SOURCE)}`);
   const status = page.locator("main output");
   // Leftovers of an interrupted run would break the order checks.
@@ -238,34 +239,47 @@ test("duplicate, reorder (keys and drag), archive, restore and delete", async ({
   const source = list.indexOf(SOURCE);
   expect(list[source + 1]).toBe(COPY);
 
+  // Another spec may add or remove a lesson between loading the list and the
+  // move; the page then refuses and asks for a reload, so do that and retry.
+  const move = async (act: () => Promise<void>, order: string[]) => {
+    await expect(async () => {
+      await page.reload();
+      list = await titles(page);
+      const top = Math.min(list.indexOf(SOURCE), list.indexOf(COPY));
+      expect(top).toBeGreaterThanOrEqual(0);
+      // A first try that did move it is not repeated.
+      if (list[top] === order[0]) return;
+      await act();
+      const place = offset + top + 1 + order.indexOf(COPY);
+      await expect(status).toContainText(`tới vị trí ${place}/`, {
+        timeout: 3000,
+      });
+      await page.reload();
+      list = await titles(page);
+      expect(list.slice(top, top + 2)).toEqual(order);
+    }).toPass({ timeout: 25_000 });
+  };
+  const handle = page.getByRole("button", { name: `Kéo để sắp xếp “${COPY}”` });
+
   // Keyboard: ↑ on the copy's handle swaps it above the source, and it sticks.
-  await page
-    .getByRole("button", { name: `Kéo để sắp xếp “${COPY}”` })
-    .press("ArrowUp");
-  await expect(status).toContainText(`tới vị trí ${offset + source + 1}/`);
-  await page.reload();
-  list = await titles(page);
-  expect(list.slice(source, source + 2)).toEqual([COPY, SOURCE]);
+  await move(() => handle.press("ArrowUp"), [COPY, SOURCE]);
 
   // Pointer drag: the copy's handle dropped on the lower half of the source row.
-  const handle = page.getByRole("button", { name: `Kéo để sắp xếp “${COPY}”` });
   const target = page.locator("main tbody tr").filter({
     has: page.getByRole("link", { name: SOURCE, exact: true }),
   });
-  await target.first().scrollIntoViewIfNeeded();
-  const from = await handle.boundingBox();
-  const to = await target.first().boundingBox();
-  if (!from || !to) throw new Error("rows not laid out");
-  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(from.x + from.width / 2, to.y + to.height * 0.9, {
-    steps: 8,
-  });
-  await page.mouse.up();
-  await expect(status).toContainText(`tới vị trí ${offset + source + 2}/`);
-  await page.reload();
-  list = await titles(page);
-  expect(list.slice(source, source + 2)).toEqual([SOURCE, COPY]);
+  await move(async () => {
+    await target.first().scrollIntoViewIfNeeded();
+    const from = await handle.boundingBox();
+    const to = await target.first().boundingBox();
+    if (!from || !to) throw new Error("rows not laid out");
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(from.x + from.width / 2, to.y + to.height * 0.9, {
+      steps: 8,
+    });
+    await page.mouse.up();
+  }, [SOURCE, COPY]);
 
   const copyRow = page.locator("main tbody tr").filter({ hasText: COPY });
   await page

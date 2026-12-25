@@ -126,7 +126,7 @@ function listWhere(viewer: Viewer, f: StudentListFilters): SQL | undefined {
 
 /**
  * The student list. "Xem thêm" is cumulative: page n returns the first
- * n × 50 students, in accent-free name order.
+ * n × 50 students, in class-register order (by given name).
  */
 export async function getStudents(
   viewer: Viewer,
@@ -148,7 +148,12 @@ export async function getStudents(
       .from(users)
       .leftJoin(ratings, eq(ratings.userId, users.id))
       .where(where)
-      .orderBy(sql`lower(immutable_unaccent(${users.fullName}))`, asc(users.id))
+      .orderBy(
+        // Class-register order: the given name is the last word.
+        sql`lower(immutable_unaccent(regexp_replace(trim(${users.fullName}), '^.* ', '')))`,
+        sql`lower(immutable_unaccent(${users.fullName}))`,
+        asc(users.id),
+      )
       .limit(f.page * PAGE_SIZE),
     db.select({ n: count() }).from(users).where(where),
   ]);

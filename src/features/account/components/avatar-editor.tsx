@@ -1,116 +1,40 @@
 "use client";
 
-import { ImagePlus, Trash2 } from "lucide-react";
-import { useRef, useState, useTransition } from "react";
+import { type ReactNode, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
-import { mediaUrl } from "@/lib/media";
-import {
-  createAvatarUploadUrl,
-  removeMyAvatar,
-  saveMyAvatar,
-} from "../actions";
-import { AVATAR_SIDE, MAX_AVATAR_BYTES } from "../domain/avatar-limits";
-import { accountCopy as t } from "../messages";
-
-type Status = { tone: "ok" | "error"; text: string } | null;
-
-/** Center-crops to a square and encodes a small WebP in the browser. */
-async function squareWebp(
-  file: File,
-): Promise<{ blob: Blob; side: number } | null> {
-  if (!/^image\/(png|jpeg|webp|gif|bmp|avif)$/.test(file.type)) return null;
-  let bitmap: ImageBitmap;
-  try {
-    bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-  } catch {
-    return null;
-  }
-  const side = Math.min(bitmap.width, bitmap.height);
-  const out = Math.min(AVATAR_SIDE, side);
-  const canvas = document.createElement("canvas");
-  canvas.width = out;
-  canvas.height = out;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return null;
-  ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(
-    bitmap,
-    (bitmap.width - side) / 2,
-    (bitmap.height - side) / 2,
-    side,
-    side,
-    0,
-    0,
-    out,
-    out,
-  );
-  bitmap.close();
-  for (const quality of [0.85, 0.7, 0.5]) {
-    const blob = await new Promise<Blob | null>((r) =>
-      canvas.toBlob(r, "image/webp", quality),
-    );
-    if (blob?.type !== "image/webp") return null;
-    if (blob.size <= MAX_AVATAR_BYTES) return { blob, side: out };
-  }
-  return null;
-}
+import { removeMyAvatar } from "../actions";
+import { accountFormCopy as t } from "../form-copy";
+import type { AvatarStatus } from "./upload-avatar";
 
 /**
  * Avatar (S8-04): pick → crop/resize here → signed upload → save. The old
  * picture is deleted by the server. Initials stand in when there is none.
  */
 export function AvatarEditor({
-  path,
+  hasAvatar,
+  src,
   initials,
+  icons,
 }: {
-  path: string | null;
+  hasAvatar: boolean;
+  /** Null without a picture, or where Storage is not configured. */
+  src: string | null;
   initials: string;
+  /** Drawn on the server, so the page ships no icon code for them. */
+  icons: { choose: ReactNode; remove: ReactNode };
 }) {
-  const [status, setStatus] = useState<Status>(null);
+  const [status, setStatus] = useState<AvatarStatus | null>(null);
   const [pending, start] = useTransition();
   const input = useRef<HTMLInputElement>(null);
-  const src = path ? mediaUrl(path) : null;
 
   function upload(file: File) {
     start(async () => {
       setStatus({ tone: "ok", text: t.avatarUploading });
-      const square = await squareWebp(file);
-      if (!square) {
-        setStatus({ tone: "error", text: t.avatarFailed });
-        return;
-      }
-      const ticket = await createAvatarUploadUrl({
-        contentType: "image/webp",
-        bytes: square.blob.size,
-        width: square.side,
-        height: square.side,
-      }).catch(() => null);
-      if (!ticket) {
-        setStatus({ tone: "error", text: t.avatarUploadFailed });
-        return;
-      }
-      if (!ticket.ok) {
-        setStatus({ tone: "error", text: ticket.message });
-        return;
-      }
-      const res = await fetch(ticket.data.uploadUrl, {
-        method: "PUT",
-        headers: {
-          "content-type": "image/webp",
-          "cache-control": "max-age=31536000",
-          "x-upsert": "false",
-        },
-        body: square.blob,
-      }).catch(() => null);
-      if (!res?.ok) {
-        setStatus({ tone: "error", text: t.avatarUploadFailed });
-        return;
-      }
-      const saved = await saveMyAvatar(ticket.data.path);
+      const steps = await import("./upload-avatar").catch(() => null);
       setStatus(
-        saved.ok
-          ? { tone: "ok", text: t.avatarSaved }
-          : { tone: "error", text: saved.message },
+        steps
+          ? await steps.uploadAvatar(file)
+          : { tone: "error", text: t.avatarUploadFailed },
       );
     });
   }
@@ -155,10 +79,10 @@ export function AvatarEditor({
             disabled={pending}
             onClick={() => input.current?.click()}
           >
-            <ImagePlus aria-hidden />
+            {icons.choose}
             {src ? t.avatarChange : t.avatarChoose}
           </Button>
-          {path && (
+          {hasAvatar && (
             <Button
               type="button"
               variant="ghost"
@@ -174,7 +98,7 @@ export function AvatarEditor({
                 })
               }
             >
-              <Trash2 aria-hidden />
+              {icons.remove}
               {t.avatarRemove}
             </Button>
           )}

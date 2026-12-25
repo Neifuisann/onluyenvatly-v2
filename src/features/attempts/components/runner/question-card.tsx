@@ -29,6 +29,7 @@ export function QuestionCard({
   return (
     <section
       id={`q-${index}`}
+      data-question
       aria-labelledby={headingId}
       // Focus target when jumping here from the navigator.
       tabIndex={-1}

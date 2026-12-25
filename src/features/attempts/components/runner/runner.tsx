@@ -11,7 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -42,6 +42,7 @@ import type { RunnerQuestion } from "./types";
 import { useAutosave } from "./use-autosave";
 import { useExamGuard } from "./use-exam-guard";
 import { useLeaveGuard } from "./use-leave-guard";
+import { useReadingPosition } from "./use-reading-position";
 import { useSubmit } from "./use-submit";
 
 export type RunnerProps = {
@@ -133,6 +134,8 @@ function RunnerScreen({
   const [navOpen, setNavOpen] = useState(false);
   const [submitOpen, setSubmitOpen] = useState(false);
   const [resultOpen, setResultOpen] = useState(false);
+  const header = useRef<HTMLElement>(null);
+  const scrollToCard = useReadingPosition(view === "list", header);
   const Main = preview ? "div" : "main";
   const total = questions.length;
   const last = current === total - 1;
@@ -154,11 +157,10 @@ function RunnerScreen({
       localStorage.setItem(VIEW_KEY, next);
     } catch {}
     if (next === "list")
-      requestAnimationFrame(() =>
-        document
-          .getElementById(`q-${api.getState().current}`)
-          ?.scrollIntoView({ block: "start" }),
-      );
+      requestAnimationFrame(() => {
+        const el = document.getElementById(`q-${api.getState().current}`);
+        if (el) scrollToCard(el);
+      });
   };
 
   /** Moves to a question; in list mode scrolls to it. Focus follows for screen readers. */
@@ -170,12 +172,12 @@ function RunnerScreen({
       requestAnimationFrame(() => {
         const el = document.getElementById(`q-${api.getState().current}`);
         if (!el) return;
-        if (view === "list") el.scrollIntoView({ block: "start" });
+        if (view === "list") scrollToCard(el);
         else window.scrollTo({ top: 0 });
         if (focus) el.focus({ preventScroll: true });
       });
     },
-    [api, view],
+    [api, view, scrollToCard],
   );
 
   // Desktop shortcuts: 1–6 / A–E choose, ←/→ move, F flag, Enter next.
@@ -222,6 +224,7 @@ function RunnerScreen({
       )}
     >
       <header
+        ref={header}
         className={cn(
           "border-border/60 border-b bg-background/80 backdrop-blur-xl",
           // In the editor the admin header stays on top.

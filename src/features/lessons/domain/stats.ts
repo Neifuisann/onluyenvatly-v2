@@ -64,6 +64,9 @@ export type TfStatementStat = {
   blank: number;
   /** correct / attempts that had the question; null when none did. */
   correctRate: number | null;
+  /** Distinct students who marked it wrong, in Vietnamese name order. */
+  wrongStudents: string[];
+  blankStudents: string[];
 };
 
 export type TfDetail = { type: "tf"; statements: TfStatementStat[] };
@@ -72,14 +75,19 @@ export type ShortAnswerStat = {
   answer: string;
   count: number;
   correct: boolean;
+  /** Distinct students who gave it, in Vietnamese name order. */
+  students: string[];
 };
 
 export type ShortDetail = {
   type: "short";
   top: ShortAnswerStat[];
+  /** The answers after the top 5: rarer, but still somebody's mistake. */
+  rest: ShortAnswerStat[];
   /** Distinct normalized answers, including those beyond the top 5. */
   distinct: number;
   blank: number;
+  blankStudents: string[];
 };
 
 export type QuestionStats = {
@@ -114,6 +122,9 @@ export type LessonStats = {
 const round2 = (x: number) => Math.round(x * 100 + 1e-9) / 100;
 const byName = new Intl.Collator("vi").compare;
 
+/** user id → name: a student counts once however often they tried. */
+type Names = Map<string, string>;
+
 type Acc = {
   q: Question;
   position: number;
@@ -122,13 +133,13 @@ type Acc = {
   fullMarks: number;
   shareSum: number;
   // mcq
-  options: { count: number; students: Map<string, string> }[];
+  options: { count: number; students: Names }[];
   blank: number;
-  blankStudents: Map<string, string>;
+  blankStudents: Names;
   // tf
-  tf: { correct: number; blank: number }[];
+  tf: { correct: number; blank: number; wrong: Names; blanks: Names }[];
   // short
-  short: Map<string, ShortAnswerStat>;
+  short: Map<string, Omit<ShortAnswerStat, "students"> & { students: Names }>;
 };
 
 function newAcc(q: Question, position: number): Acc {
@@ -146,7 +157,14 @@ function newAcc(q: Question, position: number): Acc {
     blank: 0,
     blankStudents: new Map(),
     tf:
-      q.type === "tf" ? q.statements.map(() => ({ correct: 0, blank: 0 })) : [],
+      q.type === "tf"
+        ? q.statements.map(() => ({
+            correct: 0,
+            blank: 0,
+            wrong: new Map(),
+            blanks: new Map(),
+          }))
+        : [],
     short: new Map(),
   };
 }
@@ -186,38 +204,61 @@ function countMcq(
   option.students.set(a.userId, a.name);
 }
 
-function countTf(acc: Acc, q: TfQuestion, answer: unknown) {
-  const given = Array.isArray(answer) ? answer : null;
+/** How one statement was answered, as the grader sees it. */
+export function statementMark(
+  key: boolean,
+  answer: unknown,
+  index: number,
+): "right" | "wrong" | "blank" {
+  if (isBlank(answer)) return "blank";
+  // A malformed (non-array) answer is wrong everywhere, not blank.
+  if (!Array.isArray(answer)) return "wrong";
+  const v: unknown = answer[index];
+  if (v === null || v === undefined) return "blank";
+  return v === key ? "right" : "wrong";
+}
+
+function countTf(acc: Acc, q: TfQuestion, answer: unknown, a: StatsAttempt) {
   q.statements.forEach((s, i) => {
     const row = acc.tf[i];
     if (!row) return;
-    const v: unknown = given ? given[i] : isBlank(answer) ? null : undefined;
-    if (v === null || v === undefined) {
-      // A whole blank answer leaves every statement blank; a malformed
-      // (non-array) one is wrong, as the grader sees it.
-      if (given || isBlank(answer)) row.blank++;
-    } else if (v === s.answer) row.correct++;
+    const mark = statementMark(s.answer, answer, i);
+    if (mark === "right") row.correct++;
+    else if (mark === "wrong") row.wrong.set(a.userId, a.name);
+    else {
+      row.blank++;
+      row.blanks.set(a.userId, a.name);
+    }
   });
 }
 
-function countShort(acc: Acc, q: ShortQuestion, answer: unknown) {
+function countShort(
+  acc: Acc,
+  q: ShortQuestion,
+  answer: unknown,
+  a: StatsAttempt,
+) {
   if (isBlank(answer)) {
     acc.blank++;
+    acc.blankStudents.set(a.userId, a.name);
     return;
   }
   if (typeof answer !== "string") return;
   const key = normalizeShortAnswer(answer);
   const hit = acc.short.get(key);
-  if (hit) hit.count++;
-  else
+  if (hit) {
+    hit.count++;
+    hit.students.set(a.userId, a.name);
+  } else
     acc.short.set(key, {
       answer: key,
       count: 1,
       correct: shortAnswerMatches(answer, q.answer, q.tolerance),
+      students: new Map([[a.userId, a.name]]),
     });
 }
 
-function names(map: Map<string, string>): string[] {
+function names(map: Names): string[] {
   return [...map.values()].sort(byName);
 }
 
@@ -240,28 +281,35 @@ function finish(acc: Acc): QuestionStats {
     detail = {
       type: "tf",
       statements: q.statements.map((s, index) => {
-        const row = acc.tf[index] ?? { correct: 0, blank: 0 };
+        const row = acc.tf[index];
+        const correct = row?.correct ?? 0;
         return {
           index,
           answer: s.answer,
-          correct: row.correct,
-          blank: row.blank,
-          correctRate: seen > 0 ? row.correct / seen : null,
+          correct,
+          blank: row?.blank ?? 0,
+          correctRate: seen > 0 ? correct / seen : null,
+          wrongStudents: row ? names(row.wrong) : [],
+          blankStudents: row ? names(row.blanks) : [],
         };
       }),
     };
   else {
-    const all = [...acc.short.values()].sort(
-      (a, b) =>
-        b.count - a.count ||
-        Number(b.correct) - Number(a.correct) ||
-        byName(a.answer, b.answer),
-    );
+    const all = [...acc.short.values()]
+      .sort(
+        (a, b) =>
+          b.count - a.count ||
+          Number(b.correct) - Number(a.correct) ||
+          byName(a.answer, b.answer),
+      )
+      .map((x) => ({ ...x, students: names(x.students) }));
     detail = {
       type: "short",
       top: all.slice(0, TOP_SHORT_ANSWERS),
+      rest: all.slice(TOP_SHORT_ANSWERS),
       distinct: all.length,
       blank: acc.blank,
+      blankStudents: names(acc.blankStudents),
     };
   }
   return {
@@ -326,8 +374,8 @@ export function computeLessonStats(
       acc.shareSum += share;
       if (share >= 1 - 1e-9) acc.fullMarks++;
       if (q.type === "mcq") countMcq(acc, q, item, answer, a);
-      else if (q.type === "tf") countTf(acc, q, answer);
-      else countShort(acc, q, answer);
+      else if (q.type === "tf") countTf(acc, q, answer, a);
+      else countShort(acc, q, answer, a);
     });
   }
 
@@ -364,7 +412,15 @@ export function sortQuestionStats(
   );
 }
 
-export type StatsParams = { version: number | null; sort: StatsSort };
+/** "Theo câu" / "Theo học sinh". */
+export const STATS_VIEWS = ["questions", "students"] as const;
+export type StatsView = (typeof STATS_VIEWS)[number];
+
+export type StatsParams = {
+  version: number | null;
+  sort: StatsSort;
+  view: StatsView;
+};
 
 type RawParams = Record<string, string | string[] | undefined>;
 const first = (v: string | string[] | undefined) =>
@@ -379,6 +435,7 @@ const ParamsSchema = z.object({
     .nullable()
     .catch(null),
   sort: z.enum(STATS_SORTS).catch("order"),
+  view: z.enum(STATS_VIEWS).catch("questions"),
 });
 
 /** Never throws: anything invalid falls back to the defaults. */
@@ -386,6 +443,7 @@ export function parseStatsParams(params: RawParams): StatsParams {
   return ParamsSchema.parse({
     version: first(params.version) || null,
     sort: first(params.sort),
+    view: first(params.view),
   });
 }
 
@@ -398,6 +456,7 @@ export function statsHref(
   const params = new URLSearchParams();
   if (next.version) params.set("version", String(next.version));
   if (next.sort !== "order") params.set("sort", next.sort);
+  if (next.view !== "questions") params.set("view", next.view);
   const qs = params.toString();
   return `/admin/lessons/${lessonId}/stats${qs ? `?${qs}` : ""}`;
 }

@@ -27,6 +27,7 @@ export const E2E_SPEC_ADMINS = [
   "explanations",
   "import",
   "games",
+  "mixer",
 ] as const;
 export type E2eSpecAdmin = (typeof E2E_SPEC_ADMINS)[number];
 export const e2eSpecAdminUsername = (spec: E2eSpecAdmin, project: string) =>
@@ -64,6 +65,29 @@ export const e2eStudents = [
     key: "active3",
     phone: "0900000003",
     fullName: "Học Sinh Ba",
+    status: "active",
+    grade: 10,
+  },
+  // Of the catalog and the leaderboard spec: an account takes 5 logins a
+  // minute, so specs that run together do not share one.
+  {
+    key: "catalog",
+    phone: "0900000042",
+    fullName: "Học Sinh Danh Mục",
+    status: "active",
+    grade: 10,
+  },
+  {
+    key: "catalog2",
+    phone: "0900000043",
+    fullName: "Học Sinh Danh Mục Hai",
+    status: "active",
+    grade: 10,
+  },
+  {
+    key: "unrated",
+    phone: "0900000044",
+    fullName: "Học Sinh Chưa Xếp Hạng",
     status: "active",
     grade: 10,
   },

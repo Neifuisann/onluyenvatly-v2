@@ -359,11 +359,15 @@ Implemented in `src/features/lessons/domain/` (`parser.ts`, `serializer.ts`, wit
 - `[Video 1:23]` (or `[Video 1:02:03]`, `[Video 83]`) on its own line (B-13): `at`, the second a video lesson asks the question. Questions with the same second are asked together; without one, at the end of the video. A second marker wins with a warning; an unreadable time is an error.
 - Short answers: `Answer: 0,63` is stored canonically as `"0.63"`. `Answer: 1.5 ± 0.05` (or `+-`) sets an absolute tolerance.
 - Images: a line `![alt](media:2026/09/x.webp =640x360)` (size optional) sets the image of the stem, or of the MCQ option just above it. One image per element; true/false statements take none. A stem may be only an image (`Câu 1:` followed by the image line); such questions keep their id across edits by image path. More images can sit inline in the text.
-- `Giải thích:` runs until the next `Câu N:` and keeps blank lines.
+- `Giải thích:` runs until the next `Câu N:` and keeps blank lines. `Hướng dẫn giải:`, `Lời giải:` and `Lời giải chi tiết:` mean the same (B-16); the serializer writes `Giải thích:`.
 - Escaping: a text line that would read as structural (e.g. a stem line starting with `A.`) is written as `\A. …`. The `\` is stripped only when the rest of the line is structural, so LaTeX lines such as `\frac{…}` are untouched.
 - Every issue has a 1-based line and column, an error/warning severity and a Vietnamese message (`features/lessons/messages.ts`) for the editor's validation panel.
 - Question ids: the text carries none. Parsing with the lesson's previous questions reuses ids by stem (ignoring case, spacing and accents), then by position and type. New questions get `q_` + 8 random characters.
 - v1 → v2 normalization (10 §4) lives in `legacy.ts`. It is tested against synthetic v1-shaped lessons in `tests/fixtures/v1-sample/` and, once exported (S0-05), the real fixtures in `tests/fixtures/v1/`.
+
+**Pasting an exam (B-16).** `domain/tidy.ts` turns an exam copied from Word or a PDF into this format in the browser, without AI. It splits options that share a line, drops "PHẦN I" headings, copies "Sử dụng thông tin sau cho Câu 3 và Câu 4" into those questions, and takes the key from an answer table, "Chọn B" / "Đáp án: B", "(Đ)"/"(S)", or the one option underlined, highlighted, coloured or bold in Word (`components/editor/word-html.ts` reads the clipboard's HTML, which also keeps superscripts). A paste is replaced only when the result has fewer parse errors than the original; Undo brings the original back. Word's equations come along as LaTeX (`domain/omml-latex.ts`); pictures cannot be pasted, each leaves `[Hình]` and the status line counts them.
+
+**Opening a Word file (B-16).** "File Word" in the editor's toolbar, or dropping a .docx on the text, reads the file in the browser (`domain/docx-read.ts`: `lib/zip.ts` with a limit on inflated size, then the XML), so automatic numbering, equations and the Symbol font survive too. The questions go through the same `tidyExam`; the pictures they use are then uploaded one by one through the normal image path. WMF/EMF drawings and MathType objects cannot be read by a browser: they leave `[Hình]` / `[Công thức]`, counted in the status line. The AI import stays for PDFs, photos and papers without a regular layout. They are patterns, not understanding: the teacher still checks the preview.
 
 ### 3.4 Corrections to a published version (B-10)
 A published version is normally immutable: an attempt is graded against the content it started on. The one exception is a **correction** from `/admin/lessons/[id]/questions`, Azota's "Chấm lại điểm": a wrong key, points, a question given free or removed, or one question's text. `correctLesson` (`lessons/correction-service.ts`) applies it to the CURRENT version in place and regrades in one transaction:
@@ -375,6 +379,7 @@ A published version is normally immutable: an attempt is graded against the cont
 - audit `lesson.correct` `{ versionId, kinds, questions, regraded, rated }`.
 
 Older versions' attempts keep their own content. A submit racing a correction may grade with the content it had already loaded; the next correction (or none) leaves it as graded.
+- A worked solution (`explanation`, B-16) is a correction too, but it changes no score: attempts are regraded only for the other kinds.
 
 ## 4. Grading rules (pure function `grade()`)
 Implemented in `src/features/grading/domain/` (`grade.ts`, `points.ts`, `short-answer.ts`); items are built in `src/features/attempts/domain/build-items.ts`. All money-style: marks are rounded half up to cents and sums are done in integer cents.

@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import { cn } from "@/lib/utils";
 import { voteExplanation } from "../actions";
 import type { Vote } from "../domain/explain";
-import { explainCopy as t } from "../messages";
+import { explainFormCopy as t } from "../explain-copy";
 
 type Counts = { votesUp: number; votesDown: number; vote: Vote };
 

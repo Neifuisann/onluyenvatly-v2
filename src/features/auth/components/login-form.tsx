@@ -7,7 +7,7 @@ import { FormField, fieldA11y } from "@/components/form-field";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { authCopy } from "@/lib/messages";
+import { authCopy } from "@/lib/auth-copy";
 import { login } from "../actions";
 import { PasswordInput } from "./password-input";
 import { useFocusError } from "./use-focus-error";

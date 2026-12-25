@@ -1,12 +1,11 @@
-import { cva, type VariantProps } from "class-variance-authority";
 import type * as React from "react";
-import { cn } from "@/lib/utils";
+import { type VariantProps, variants } from "@/lib/variants";
 
 /**
  * 07 §3.3: pill buttons, ≥ 44 px touch targets for the default size. A short
  * press-in on `:active` confirms the tap on phones (off with reduced motion).
  */
-export const buttonVariants = cva(
+export const buttonVariants = variants(
   "inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold text-sm transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-out active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:size-5 [&_svg]:shrink-0",
   {
     variants: {
@@ -34,7 +33,7 @@ export const buttonVariants = cva(
         icon: "size-11",
       },
     },
-    defaultVariants: { variant: "default", size: "default" },
+    defaults: { variant: "default", size: "default" },
   },
 );
 
@@ -45,7 +44,7 @@ export function Button({ className, variant, size, ...props }: ButtonProps) {
   return (
     <button
       data-slot="button"
-      className={cn(buttonVariants({ variant, size }), className)}
+      className={buttonVariants({ variant, size, className })}
       {...props}
     />
   );

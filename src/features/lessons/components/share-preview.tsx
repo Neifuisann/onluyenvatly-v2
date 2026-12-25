@@ -15,7 +15,7 @@ import {
   shareCopy as t,
 } from "../messages";
 import type { SharePreview } from "../queries";
-import { TopicGlyph } from "./topic-glyph";
+import { TopicScene } from "./topic-scene";
 
 const LETTERS = "ABCDEFGH";
 
@@ -34,27 +34,31 @@ export function SharePreviewContent({
   return (
     <article className="mx-auto max-w-3xl space-y-8 px-4 py-8 sm:px-6 sm:py-12">
       <header className="animate-rise space-y-4">
-        <div className="flex items-center gap-3">
-          <TopicGlyph
+        <div className="relative isolate space-y-3 overflow-hidden rounded-xl bg-ink p-5 text-ink-foreground shadow-raised sm:p-8">
+          <TopicScene
             topic={lessonTopic(lesson.chapter, lesson.title)}
-            className="size-14 rounded-2xl [&>svg]:size-7"
+            seed={lesson.id}
+            live
+            bare
+            className="st-lesson-scene -mx-5 -mt-5 mb-1 sm:-mx-8 sm:-mt-8"
           />
-          <p className="text-muted-foreground text-sm leading-snug">
-            <span className="block font-semibold text-foreground">
+          <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-ink-muted text-sm">
+            <span aria-hidden className="size-2 rounded-full bg-accent" />
+            <span className="font-semibold text-ink-foreground">
               {lesson.grade ? catalogCopy.grade(lesson.grade) : t.eyebrow}
             </span>
-            {lesson.chapter}
+            {lesson.chapter && <span>{lesson.chapter}</span>}
           </p>
+          <h1 className="heading-page break-words sm:text-[2.5rem]">
+            {lesson.title}
+          </h1>
+          {lesson.description && (
+            <MathText
+              text={lesson.description}
+              className="max-w-prose text-ink-muted sm:text-lg"
+            />
+          )}
         </div>
-        <h1 className="heading-page break-words sm:text-[2.5rem]">
-          {lesson.title}
-        </h1>
-        {lesson.description && (
-          <MathText
-            text={lesson.description}
-            className="max-w-prose text-muted-foreground sm:text-lg"
-          />
-        )}
         <ul aria-label={t.facts} className="flex flex-wrap gap-2">
           <li className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 font-medium text-sm">
             <ListChecks aria-hidden className="size-4 text-primary" />

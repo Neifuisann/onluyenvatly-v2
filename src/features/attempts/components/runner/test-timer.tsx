@@ -2,7 +2,7 @@
 
 import { Timer } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { formatClock } from "@/lib/dates";
+import { formatClock } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { timerCopy as t } from "../../messages";
 
@@ -68,8 +68,9 @@ export function TestTimer({
           left > WARN_S && "bg-muted text-foreground",
           left <= WARN_S &&
             left > DANGER_S &&
-            "bg-warning text-warning-foreground",
-          left <= DANGER_S && "bg-danger text-danger-foreground",
+            "st-last-minutes bg-warning text-warning-foreground",
+          left <= DANGER_S &&
+            "st-final-minute bg-danger text-danger-foreground",
         )}
       >
         <Timer aria-hidden className="size-4" />

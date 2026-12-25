@@ -66,3 +66,20 @@ test("landing CTA opens registration and social preview is a real image", async 
   await expect(page).toHaveURL(/\/register$/);
   await expect(page.getByLabel("Họ và tên")).toBeVisible();
 });
+
+test("the hero question is marked by its spring", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const demo = page.getByRole("region", { name: "Làm thử một câu" });
+  await expect(demo.getByRole("status")).toHaveText(/Chọn một đáp án/);
+  await demo.getByRole("button", { name: "2π s", exact: true }).click();
+  await expect(demo.getByRole("status")).toContainText("Chậm hơn con lắc thật");
+  const right = demo.getByRole("button", { name: "0,2π s" });
+  await right.click();
+  await expect(right).toHaveAttribute("aria-pressed", "true");
+  await expect(demo.getByRole("status")).toContainText("Chính xác");
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(
+    violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")),
+  ).toEqual([]);
+});

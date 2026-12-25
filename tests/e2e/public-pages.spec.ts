@@ -42,6 +42,83 @@ test("theory index: grades, search, and a topic page with its pager", async ({
   expect(response?.status()).toBe(404);
 });
 
+test("a theory experiment runs, measures and marks a challenge", async ({
+  page,
+}) => {
+  await page.goto("/ly-thuyet/11/song/bai-3-song-dung");
+  const lab = page.getByRole("region", { name: "Sóng dừng trên dây" });
+  await lab.scrollIntoViewIfNeeded();
+  const stage = lab.getByRole("img", { name: /^Sóng dừng trên dây/ });
+  await expect(stage).toBeVisible();
+  await expect(lab.getByText("Chưa có sóng dừng")).toBeVisible();
+
+  // The string moves, and "Dừng" really stops it.
+  const picture = () =>
+    stage.evaluate((el) => (el as HTMLCanvasElement).toDataURL());
+  const first = await picture();
+  await expect.poll(picture).not.toBe(first);
+  await lab.getByRole("button", { name: "Dừng" }).click();
+  await expect(lab.getByRole("button", { name: "Chạy" })).toBeVisible();
+  const still = await picture();
+  await page.waitForTimeout(300);
+  expect(await picture()).toBe(still);
+
+  // By keyboard: 13 Hz → 30 Hz makes three loops.
+  const slider = lab.getByRole("slider", { name: "Tần số f" });
+  await slider.focus();
+  for (let i = 0; i < 17; i++) await page.keyboard.press("ArrowRight");
+  await expect(slider).toHaveAttribute("aria-valuetext", "30 Hz");
+  await expect(lab.getByText("Sóng dừng, 3 bụng")).toBeVisible();
+  await expect(lab.getByText("Chính xác!")).toBeVisible();
+  await expectAccessible(page);
+  await lab.getByRole("button", { name: "Thử thách tiếp theo" }).click();
+  await expect(lab.getByText("Tạo sóng dừng có 5 bụng.")).toBeVisible();
+});
+
+test("the lab room lists every experiment and opens one with its theory", async ({
+  page,
+}) => {
+  await page.goto("/thi-nghiem");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Phòng thí nghiệm" }),
+  ).toBeVisible();
+  await expectAccessible(page);
+  await page.getByRole("link", { name: /Khí lí tưởng/ }).click();
+  await expect(page).toHaveURL(/\/thi-nghiem\/gas$/);
+  await expect(page.getByRole("img", { name: /^Khí lí tưởng/ })).toBeVisible();
+  // Compressing at constant temperature doubles the pressure.
+  await expect(page.getByText("99,7 kPa")).toBeVisible();
+  const volume = page.getByRole("slider", { name: "Thể tích V" });
+  await volume.focus();
+  for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowLeft");
+  await expect(page.getByText("199,4 kPa")).toBeVisible();
+  await expect(page.getByText("Chính xác!")).toBeVisible();
+  await expectAccessible(page);
+  await page
+    .getByRole("link", { name: "Phương trình trạng thái khí lí tưởng" })
+    .click();
+  await expect(page).toHaveURL(/\/ly-thuyet\/12\/khi-li-tuong\//);
+
+  // Old addresses still open their page, now in grade 11.
+  await page.goto("/ly-thuyet/12/dao-dong-co/bai-3-con-lac-don");
+  await expect(page).toHaveURL(/\/ly-thuyet\/11\/dao-dong\/bai-3-con-lac-don$/);
+  const missing = await page.goto("/thi-nghiem/khong-co");
+  expect(missing?.status()).toBe(404);
+});
+
+test("with reduced motion an experiment waits for the reader", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/ly-thuyet/10/chuyen-dong/roi-tu-do");
+  const lab = page.getByRole("region", { name: "Rơi tự do" });
+  await lab.scrollIntoViewIfNeeded();
+  await lab.getByRole("button", { name: "Chạy" }).click();
+  // It runs once, about two seconds, and offers to run again.
+  await expect(lab.getByRole("button", { name: "Dừng" })).toBeVisible();
+  await expect(lab.getByRole("button", { name: "Chạy" })).toBeVisible();
+});
+
 test("a v1 materials link lands on its theory page", async ({ page }) => {
   await page.goto("/materials/grade10/motion_kinematics/roi_tu_do");
   await expect(page).toHaveURL(/\/ly-thuyet\/10\/chuyen-dong\/roi-tu-do$/);

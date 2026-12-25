@@ -86,6 +86,9 @@ export function StaticTex({
   return <TexContext value={cache}>{children}</TexContext>;
 }
 
+/** The formulas fetched so far, by `texKey` (the Word export, B-16). */
+export const useTexCache = () => useContext(TexContext);
+
 /** Cache key of a formula. */
 export const texKey = key;
 

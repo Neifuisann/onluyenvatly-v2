@@ -132,6 +132,14 @@ test("lesson stats match the hand-computed fixture", async ({ page }) => {
   await expect(statements.nth(2)).toContainText("Chọn đúng: 20% (1/5)");
   await expect(statements.nth(2)).toContainText("Bỏ trống: 2");
   await expect(statements.nth(3)).toContainText("Chọn đúng: 40% (2/5)");
+  // B-16: who missed each statement.
+  await expect(statements.nth(0)).not.toContainText("Sai (");
+  await expect(statements.nth(2)).toContainText(
+    /Sai \(2\):\s*Lê Thống Kê Chi, Trần Thống Kê Bình/,
+  );
+  await expect(statements.nth(2)).toContainText(
+    /Bỏ trống \(2\):\s*Hoàng Thống Kê Giang, Phạm Thống Kê Dũng/,
+  );
 
   const short = page.getByRole("article", { name: "Câu 3 · Trả lời ngắn" });
   await expect(short).toContainText("Đúng hoàn toàn 60% (3/5)");
@@ -141,8 +149,44 @@ test("lesson stats match the hand-computed fixture", async ({ page }) => {
   await expect(answers).toHaveCount(4);
   await expect(answers.nth(0)).toHaveText(/^1\.5\s*Đúng\s*2 lượt$/);
   await expect(answers.nth(1)).toHaveText(/^1\.50\s*Đúng\s*1 lượt$/);
-  await expect(answers.nth(2)).toHaveText(/^2\s*Sai\s*1 lượt$/);
-  await expect(answers.nth(3)).toHaveText(/Bỏ trống\s*1 lượt/);
+  await expect(answers.nth(2)).toHaveText(
+    /^2\s*Sai\s*1 lượt\s*Sai \(1\):\s*Lê Thống Kê Chi$/,
+  );
+  await expect(answers.nth(3)).toHaveText(
+    /Bỏ trống\s*1 lượt\s*Phạm Thống Kê Dũng/,
+  );
+});
+
+test("B-16: the student table shows who missed which statement", async ({
+  page,
+}) => {
+  await openStats(page);
+  await page
+    .getByRole("navigation", { name: "Cách xem" })
+    .getByRole("link", { name: "Theo học sinh" })
+    .click();
+  await expect(page).toHaveURL(/view=students/);
+  const row = (name: string) =>
+    page
+      .getByRole("row")
+      .filter({ has: page.getByRole("rowheader", { name, exact: true }) });
+  // By given name: An, Bình, Chi, Dũng, Giang, then the footer.
+  await expect(page.locator("tbody").getByRole("rowheader")).toHaveText([
+    "Nguyễn Thống Kê An",
+    "Trần Thống Kê Bình",
+    "Lê Thống Kê Chi",
+    "Phạm Thống Kê Dũng",
+    "Hoàng Thống Kê Giang",
+  ]);
+  const chi = row("Lê Thống Kê Chi");
+  await expect(chi).toContainText("0,33");
+  await expect(chi.getByRole("img", { name: "Sai: B" })).toBeVisible();
+  await expect(chi.getByRole("img", { name: "a) Đúng" })).toBeVisible();
+  await expect(chi.getByRole("img", { name: "c) Sai" })).toBeVisible();
+  await expect(chi.getByRole("img", { name: "Sai: 2" })).toBeVisible();
+  const dung = row("Phạm Thống Kê Dũng");
+  await expect(dung.getByRole("img", { name: "d) Bỏ trống" })).toBeVisible();
+  await expectAccessible(page);
 });
 
 test("hardest-first sort and the version picker", async ({ page }) => {

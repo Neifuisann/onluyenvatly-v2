@@ -1,8 +1,17 @@
-import { Download, KeyRound, Monitor, Smartphone } from "lucide-react";
+import {
+  Download,
+  ImagePlus,
+  KeyRound,
+  LogOut,
+  Monitor,
+  Smartphone,
+  Trash2,
+} from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader, SectionCard } from "@/components/page-header";
+import { Alert } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import {
   DeletionPanel,
@@ -16,6 +25,7 @@ import { getMyAccount, getMySessions } from "@/features/account/queries";
 import { requireStudent } from "@/features/auth/guards";
 import { initials } from "@/features/rating/domain/leaderboard";
 import { formatDateTime } from "@/lib/dates";
+import { mediaUrl } from "@/lib/media";
 
 export const metadata: Metadata = { title: t.title };
 
@@ -41,8 +51,13 @@ export default async function SettingsPage() {
 
       <SectionCard id="avatar-title" title={t.avatarTitle} lead={t.avatarLead}>
         <AvatarEditor
-          path={account.avatarPath}
+          hasAvatar={account.avatarPath !== null}
+          src={account.avatarPath ? mediaUrl(account.avatarPath) : null}
           initials={initials(account.fullName)}
+          icons={{
+            choose: <ImagePlus aria-hidden />,
+            remove: <Trash2 aria-hidden />,
+          }}
         />
       </SectionCard>
 
@@ -134,7 +149,11 @@ export default async function SettingsPage() {
                   </p>
                 </div>
                 {!s.current && (
-                  <RevokeSessionButton handle={s.handle} device={device} />
+                  <RevokeSessionButton
+                    handle={s.handle}
+                    device={device}
+                    icon={<LogOut aria-hidden />}
+                  />
                 )}
               </li>
             );
@@ -166,14 +185,16 @@ export default async function SettingsPage() {
         lead={t.deleteLead}
         className="border-danger/40 dark:border-danger/40"
       >
-        <DeletionPanel
-          isAdmin={user.role === "admin"}
-          requestedAt={
-            account.deletionRequestedAt
-              ? formatDateTime(account.deletionRequestedAt)
-              : null
-          }
-        />
+        {account.deletionRequestedAt && (
+          <Alert>
+            {t.deleteRequested(formatDateTime(account.deletionRequestedAt))}
+          </Alert>
+        )}
+        {user.role === "admin" ? (
+          <p className="text-muted-foreground">{t.deleteAdmin}</p>
+        ) : (
+          <DeletionPanel requested={account.deletionRequestedAt !== null} />
+        )}
       </SectionCard>
     </div>
   );

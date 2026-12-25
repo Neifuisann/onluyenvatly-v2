@@ -55,7 +55,7 @@ test("ranks classmates, marks my row, switches class and week (B-03)", async ({
   await page.goto("/leaderboard");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Xếp hạng");
   // The first class by name; I'm also in "Lớp E2E 11".
-  await expect(page.getByText(/Các bạn lớp Lớp E2E,/)).toBeVisible();
+  await expect(page.getByText(/Các bạn Lớp E2E,/)).toBeVisible();
   const classes = page.getByRole("list", { name: "Lớp học" });
   await expect(classes.getByRole("link")).toHaveText(["Lớp E2E", "Lớp E2E 11"]);
 
@@ -100,7 +100,7 @@ test("ranks classmates, marks my row, switches class and week (B-03)", async ({
 
 test("an unrated student is nudged to take a test", async ({ browser }) => {
   const context = await browser.newContext({
-    storageState: await loginState(browser, "active3"),
+    storageState: await loginState(browser, "unrated"),
   });
   const page = await context.newPage();
   await page.goto("/leaderboard");

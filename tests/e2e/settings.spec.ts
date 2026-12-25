@@ -73,6 +73,51 @@ test("profile: a validation error, then a saved class", async ({ page }) => {
   );
 });
 
+test("avatar: a picture is cropped, uploaded, shown and removed", async ({
+  page,
+}) => {
+  await page.goto("/settings");
+  const section = page.getByRole("region", { name: "Ảnh đại diện" });
+  const picker = section.locator('input[type="file"]');
+  await picker.setInputFiles({
+    name: "ghi-chu.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("not a picture"),
+  });
+  await expect(section.getByText(/Không xử lý được ảnh này/)).toBeVisible();
+
+  // 3:2, so the crop to a square shows.
+  const png = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 600;
+    canvas.height = 400;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("no canvas");
+    ctx.fillStyle = "teal";
+    ctx.fillRect(0, 0, 600, 400);
+    return canvas.toDataURL("image/png").split(",")[1] ?? "";
+  });
+  await picker.setInputFiles({
+    name: "anh.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(png, "base64"),
+  });
+  await expect(section.getByText("Đã cập nhật ảnh đại diện.")).toBeVisible();
+  const image = section.getByRole("img", { name: "Ảnh đại diện của bạn" });
+  await expect
+    .poll(() =>
+      image.evaluate((el: HTMLImageElement) => [
+        el.naturalWidth > 0,
+        el.naturalWidth === el.naturalHeight,
+      ]),
+    )
+    .toEqual([true, true]);
+
+  await section.getByRole("button", { name: "Xóa ảnh" }).click();
+  await expect(section.getByText("Đã xóa ảnh đại diện.")).toBeVisible();
+  await expect(image).toHaveCount(0);
+});
+
 test("privacy is saved when toggled", async ({ page }) => {
   await page.goto("/settings");
   const box = page.getByLabel("Chỉ hiện tên viết tắt trên bảng xếp hạng");
@@ -97,21 +142,28 @@ test("export downloads my data as JSON", async ({ page }) => {
 
 test("deletion: wrong password, request, then cancel", async ({ page }) => {
   await page.goto("/settings");
-  const password = page.getByLabel("Nhập mật khẩu để xác nhận");
-  await password.fill("wrong-password");
-  await page.getByRole("button", { name: "Gửi yêu cầu xóa" }).click();
+  const open = page.getByRole("button", { name: "Xóa tài khoản…" });
+  await open.click();
   const dialog = page.getByRole("dialog", { name: "Xóa tài khoản" });
+  const password = dialog.getByLabel("Nhập mật khẩu để xác nhận");
+  await expect(password).toBeFocused();
+  await expectAccessible(page);
+  await dialog.getByRole("button", { name: "Không, giữ tài khoản" }).click();
+  await expect(dialog).toHaveCount(0);
+
+  await open.click();
+  await password.fill("wrong-password");
   await dialog.getByRole("button", { name: "Gửi yêu cầu xóa" }).click();
   await expect(password).toHaveAttribute("aria-invalid", "true");
 
   await password.fill(E2E_PASSWORD);
-  await page.getByRole("button", { name: "Gửi yêu cầu xóa" }).click();
   await dialog.getByRole("button", { name: "Gửi yêu cầu xóa" }).click();
   await expect(
     page.getByText(/Bạn đã gửi yêu cầu xóa tài khoản lúc/),
   ).toBeVisible();
+  await expect(dialog).toHaveCount(0);
 
   await page.getByRole("button", { name: "Hủy yêu cầu" }).click();
   await expect(page.getByText("Đã hủy yêu cầu xóa tài khoản.")).toBeVisible();
-  await expect(password).toBeVisible();
+  await expect(open).toBeVisible();
 });

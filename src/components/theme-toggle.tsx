@@ -1,19 +1,13 @@
 "use client";
 
 import { Monitor, Moon, Sun } from "lucide-react";
-import { shellCopy } from "@/lib/messages";
 import {
   nextThemePref,
   resolveDark,
   THEME_STORAGE_KEY,
   type ThemePref,
 } from "@/lib/theme";
-
-const labels: Record<ThemePref, string> = {
-  system: shellCopy.themeSystem,
-  light: shellCopy.themeLight,
-  dark: shellCopy.themeDark,
-};
+import { themeCopy } from "@/lib/theme-copy";
 
 function currentPref(): ThemePref {
   const p = document.documentElement.dataset.themePref;
@@ -46,7 +40,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       // Private mode: the choice lasts for this page only.
     }
     apply(next);
-    e.currentTarget.title = `${shellCopy.themeToggle}: ${labels[next]}`;
+    e.currentTarget.title = `${themeCopy.toggle}: ${themeCopy[next]}`;
   }
 
   const icon = "size-5 hidden";
@@ -54,8 +48,8 @@ export function ThemeToggle({ className }: { className?: string }) {
     <button
       type="button"
       onClick={toggle}
-      aria-label={shellCopy.themeToggle}
-      title={shellCopy.themeToggle}
+      aria-label={themeCopy.toggle}
+      title={themeCopy.toggle}
       className={`inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground ${className ?? ""}`}
     >
       <Monitor

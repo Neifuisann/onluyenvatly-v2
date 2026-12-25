@@ -1,23 +1,7 @@
 import Link from "next/link";
 import { shellCopy } from "@/lib/messages";
 import { cn } from "@/lib/utils";
-
-/** The brand mark: the Physics Bunny's head with its atom orbit. */
-export function LogoMark({ className }: { className?: string }) {
-  return (
-    // Pre-sized static art (160 px WebP), see scripts/optimize-mascot.ts.
-    // biome-ignore lint/performance/noImgElement: ADR-006, no optimization quota for static art
-    <img
-      src="/brand/mark.webp"
-      alt=""
-      aria-hidden
-      width={40}
-      height={40}
-      draggable={false}
-      className={cn("size-10 shrink-0 select-none", className)}
-    />
-  );
-}
+import { LogoMark } from "./logo-mark";
 
 export function Logo({
   href = "/",

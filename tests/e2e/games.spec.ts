@@ -419,6 +419,7 @@ test("room rules: same question, locked room, knocked out", async ({
 
   // Once started, the locked room turns B away.
   await host.getByRole("button", { name: "Bắt đầu đua" }).click();
+  await expect(host.getByRole("heading", { name: "Đường đua" })).toBeVisible();
   await playerB.goto(`/play/${pin}`);
   await expect(playerB.getByText("Cuộc đua đã bắt đầu")).toBeVisible();
   await expect(
@@ -547,4 +548,58 @@ test("a zombie room: the longest survivor wins (B-14)", async ({
   await expect(podium.getByRole("listitem").nth(0)).toContainText("Trụ 0 đợt");
   await attachShot(host, info, "zombie-host-final");
   await close();
+});
+
+test("a full class fits the projector without scrolling", async ({
+  browser,
+}, info) => {
+  test.setTimeout(120_000);
+  const p = project(info);
+  const context = await browser.newContext({
+    storageState: await loginAdminOnce(browser, info, "games", "/admin/games"),
+    viewport: { width: 1366, height: 768 },
+  });
+  const host = await context.newPage();
+  await createRoom(host, p, async () => {});
+  // Sixty racers, without sixty browsers: only the poll's answer is made up.
+  const players = Array.from({ length: 60 }, (_, i) => ({
+    id: i + 1,
+    name: `Nguyễn Thị Tay Đua ${i + 1}`,
+    racer: "rabbit",
+    color: i % 8,
+    score: 4000 - i * 50,
+    answered: 4,
+    correct: 3,
+    bestStreak: 2,
+    lives: null,
+    rank: i + 1,
+    finished: false,
+    eliminated: false,
+  }));
+  await host.route("**/api/games/*/state*", async (route) => {
+    const serverNow = new Date().toISOString();
+    await route.fulfill({
+      json: {
+        ok: true,
+        data: {
+          rev: 1,
+          status: "running",
+          questionCount: 5,
+          startedAt: serverNow,
+          scheduledAt: null,
+          serverNow,
+          players,
+          meId: null,
+          settings: {},
+          mode: "race",
+          zombie: null,
+        },
+      },
+    });
+  });
+  const lanes = host.getByRole("list").getByRole("listitem");
+  await expect(lanes).toHaveCount(60);
+  await expect(lanes.last()).toContainText("Nguyễn Thị Tay Đua 60");
+  await expect(lanes.last()).toBeInViewport({ ratio: 1 });
+  await context.close();
 });
