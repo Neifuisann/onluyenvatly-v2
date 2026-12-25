@@ -1145,16 +1145,18 @@
   }
 
   .study-formula-symbols {
+    /* As wide as the widest symbol, so a long one never runs into its text. */
     display: grid;
-    gap: 0.25rem;
+    grid-template-columns: minmax(3.75rem, max-content) minmax(0, 1fr);
+    gap: 0.25rem 0.5rem;
     font-size: 0.875rem;
     line-height: 1.45;
   }
 
   .study-formula-symbols > div {
     display: grid;
-    grid-template-columns: 3.75rem minmax(0, 1fr);
-    gap: 0.5rem;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
   }
 
   .study-formula-unit {
@@ -1921,12 +1923,8 @@
     }
 
     .study-formula-symbols {
-      gap: 0;
-    }
-
-    .study-formula-symbols > div {
-      grid-template-columns: 12mm minmax(0, 1fr);
-      gap: 1.5mm;
+      grid-template-columns: minmax(12mm, max-content) minmax(0, 1fr);
+      gap: 0 1.5mm;
     }
 
     .study-formula-condition {

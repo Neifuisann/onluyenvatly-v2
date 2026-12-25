@@ -37,7 +37,10 @@ const ICONS: Record<CalloutKind, LucideIcon> = {
   related: Link2,
 };
 
-/** A labelled box (definition, example, note, …). */
+/**
+ * A labelled box (definition, example, note, …). A note, not an `aside`: a
+ * page has many, and each would be one more landmark with the same name.
+ */
 export function Callout({
   kind = "note",
   children,
@@ -47,13 +50,17 @@ export function Callout({
 }) {
   const Icon = ICONS[kind] ?? Pin;
   return (
-    <aside data-callout={kind} aria-label={t.callout[kind] ?? t.callout.note}>
+    <div
+      role="note"
+      data-callout={kind}
+      aria-label={t.callout[kind] ?? t.callout.note}
+    >
       {children}
       {/* Last, so the text's own first line stays the box's first child. */}
       <span aria-hidden data-mark>
         <Icon />
       </span>
-    </aside>
+    </div>
   );
 }
 

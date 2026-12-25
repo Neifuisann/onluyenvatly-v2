@@ -10,7 +10,12 @@ import type {
   MaterialChapter,
 } from "../../materials/domain/types.ts";
 import { reviewHref } from "../../review/domain/practice.ts";
-import { chapterKey, type LessonRef, lessonPlace } from "./chapters.ts";
+import {
+  chapterKey,
+  EXTRA_CHAPTERS,
+  type LessonRef,
+  lessonPlace,
+} from "./chapters.ts";
 import type { AccuracyRow } from "./profile.ts";
 
 /** My marks on one lesson and question type, each question's latest answer. */
@@ -27,7 +32,6 @@ export const STRONG = 0.8;
 export const GROWING = 0.5;
 
 /** Electives and further reading: on the map only once I've worked on them. */
-const EXTRA_CHAPTERS = ["chuyen-de", "doc-them"];
 
 export type ChapterState =
   | "strong"

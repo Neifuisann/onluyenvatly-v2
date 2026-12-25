@@ -66,7 +66,10 @@ export function ReportView({
         }
       />
       {ready && <ReportSummary report={report} />}
-      <ReportControls classId={data.id} params={p} />
+      {/* Nothing assigned yet: there is nothing to choose from. */}
+      {(ready || hasDates(p)) && (
+        <ReportControls classId={data.id} params={p} />
+      )}
 
       {ready ? (
         <>

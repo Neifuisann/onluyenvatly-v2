@@ -103,6 +103,10 @@ export const filmCopy = {
     grade: (g: number) => `Lớp ${g}`,
     pages: (n: number) => `${n} trang`,
     all: "Mở trang lý thuyết",
+    cardsTitle: (n: number) => `${n} thẻ công thức`,
+    cardsBody:
+      "Lật thẻ để tự nhớ. Thẻ chưa thuộc quay lại sớm, thẻ đã thuộc quay lại sau. In được bảng A4 cho từng lớp.",
+    cardsLink: "Học bằng thẻ",
   },
 
   race: {

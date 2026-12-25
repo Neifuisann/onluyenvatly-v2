@@ -127,7 +127,7 @@ export default async function ReviewPage({
           <section aria-labelledby="mistakes" className="flex flex-col gap-4">
             <h2 id="mistakes" className="heading-section">
               {t.listTitle}{" "}
-              <span className="font-normal text-muted-foreground text-sm">
+              <span className="num font-normal font-sans text-muted-foreground text-sm tracking-normal">
                 ({summary.matching})
               </span>
             </h2>

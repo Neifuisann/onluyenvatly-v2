@@ -276,12 +276,97 @@
       --ld-swing: 2.75rem;
     }
   }
+
+  /* A hand of formula cards: it opens as it comes into view (below). */
+  .ld-fan {
+    --ld-open: 1;
+    display: grid;
+    height: 12.5rem;
+    place-items: center;
+  }
+
+  .ld-card {
+    display: flex;
+    grid-area: 1 / 1;
+    width: 6rem;
+    height: 8.5rem;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 0.625rem;
+    border: 1px solid var(--border);
+    border-radius: 0.875rem;
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+    transform: translateX(calc(var(--ld-i) * var(--ld-open) * 5.6rem))
+      rotate(calc(var(--ld-i) * var(--ld-open) * 6deg));
+    transform-origin: 50% 100%;
+    transition: transform 300ms ease-out;
+  }
+
+  .ld-card:nth-child(even) {
+    z-index: 1;
+    border-color: transparent;
+    background: var(--ink);
+    color: var(--ink-foreground);
+  }
+
+  .ld-card-name {
+    font-size: 0.75rem;
+    line-height: 1.3;
+  }
+
+  .ld-card-formula {
+    align-self: center;
+    margin-block: auto;
+    font-family: KaTeX_Main, "Times New Roman", serif;
+    font-size: 1.125rem;
+    font-style: italic;
+    white-space: nowrap;
+  }
+
+  @media (min-width: 640px) {
+    .ld-fan {
+      height: 18rem;
+    }
+
+    .ld-card {
+      width: 9rem;
+      height: 12.5rem;
+      padding: 1rem;
+      transform: translateX(calc(var(--ld-i) * var(--ld-open) * 8.4rem))
+        rotate(calc(var(--ld-i) * var(--ld-open) * 6deg));
+    }
+
+    .ld-card-name {
+      font-size: 0.875rem;
+    }
+
+    .ld-card-formula {
+      font-size: 1.75rem;
+    }
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .ld-fan:hover {
+      --ld-open: 1.05;
+    }
+  }
 }
 
 @layer components {
   @supports (animation-timeline: view()) and
     (animation-range: entry 0% exit 0%) {
     @media (prefers-reduced-motion: no-preference) {
+      .ld-fan {
+        view-timeline: --ld-fan block;
+      }
+
+      .ld-card {
+        animation: ld-deal linear backwards;
+        animation-timeline: --ld-fan;
+        animation-range: entry 30% cover 45%;
+      }
+
       /* The thread: the trace is uncovered exactly where the pen is. */
       .ld-thread-pen {
         display: block;
@@ -808,5 +893,11 @@
   }
   to {
     transform: translateX(100%);
+  }
+}
+
+@keyframes ld-deal {
+  from {
+    transform: translateY(1.5rem) rotate(0deg);
   }
 }

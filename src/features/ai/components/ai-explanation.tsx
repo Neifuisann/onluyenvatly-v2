@@ -2,8 +2,7 @@ import { BadgeCheck, Sparkles } from "lucide-react";
 import { MathText } from "@/components/math-text/math-text";
 import { explainCopy as t } from "../messages";
 import type { ReviewExplanation } from "../queries";
-import { ExplainButton } from "./explain-button";
-import { ExplanationVotes } from "./explanation-votes";
+import { ExplainButton, ExplanationVotes } from "./explain-parts";
 
 /**
  * The AI part of a reviewed question (S7-02): the stored explanation
