@@ -86,7 +86,9 @@ export function SlipSheet({
           <dt className="text-muted-foreground text-sm">{t.average}</dt>
           <dd className="num font-bold font-display text-4xl leading-tight tracking-tight">
             {slip.average === null ? (
-              <span className="text-xl">{t.noScore}</span>
+              <span className="font-sans font-semibold text-xl tracking-normal">
+                {t.noScore}
+              </span>
             ) : (
               <>
                 {formatScore(slip.average)}

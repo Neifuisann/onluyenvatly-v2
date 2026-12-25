@@ -5,6 +5,7 @@
  * teacher set, the title, and tags that all agree. Pure.
  */
 import {
+  allTopics,
   foldVietnamese,
   type TopicRef,
 } from "../../materials/domain/materials.ts";
@@ -34,6 +35,53 @@ export const chapterKey = (grade: number, slug: string) => `${grade}/${slug}`;
 
 const keyOf = (r: TopicRef) => chapterKey(r.grade, r.chapter.slug);
 
+/** Electives and further reading: no chapter of the textbook. */
+export const EXTRA_CHAPTERS: readonly string[] = ["chuyen-de", "doc-them"];
+
+/**
+ * Chapters of the programme before 2018, and everyday names, whose words point
+ * at the wrong page ("Lượng tử ánh sáng" is not about "điện"). Folded, with i.
+ */
+const OLD_NAMES: readonly (readonly [RegExp, string])[] = [
+  [/\bluong tu anh sang\b/, "12/chuyen-de"],
+  [/\b(tinh chat )?song (cua )?anh sang\b/, "11/song"],
+  [/\bdao dong (va song )?dien tu\b/, "12/doc-them"],
+  [/\bdao dong co\b/, "11/dao-dong"],
+  [/\bnhiet hoc\b/, "12/vat-li-nhiet"],
+  [/\bdong luc hoc chat diem\b/, "10/luc-va-dong-luc-hoc"],
+  [/\bdong hoc chat diem\b/, "10/chuyen-dong"],
+  [/\b(tinh hoc|can bang (cua )?vat ran)\b/, "10/luc-va-dong-luc-hoc"],
+  [/\bcac dinh luat bao toan\b/, "10/nang-luong"],
+];
+
+const firstOf = (catalog: MaterialCatalog, key: string): TopicRef | null =>
+  allTopics(catalog).find((r) => keyOf(r) === key) ?? null;
+
+function byOldName(catalog: MaterialCatalog, name: string): TopicRef | null {
+  const text = spelling(foldVietnamese(name));
+  const key = OLD_NAMES.find(([words]) => words.test(text))?.[1];
+  return key ? firstOf(catalog, key) : null;
+}
+
+/**
+ * The tag `chuong2` is the second chapter of the lesson's grade: the catalog
+ * keeps the textbook's order. Several (or `chuong34`) make a mixed test.
+ */
+function byNumber(
+  catalog: MaterialCatalog,
+  { tags, grade }: LessonRef,
+): TopicRef | null {
+  const chapterTags = tags
+    .map((t) => /^chuong ?(\d+)$/.exec(foldVietnamese(t).trim())?.[1])
+    .filter((n) => n !== undefined);
+  const [n] = chapterTags;
+  if (!n || new Set(chapterTags).size > 1) return null;
+  const own = catalog.find((g) => g.grade === grade)?.chapters[Number(n) - 1];
+  return grade && own && !EXTRA_CHAPTERS.includes(own.slug)
+    ? firstOf(catalog, chapterKey(grade, own.slug))
+    : null;
+}
+
 /** The chapter with that name, looked for in the lesson's own grade first. */
 function byName(
   catalog: MaterialCatalog,
@@ -58,13 +106,21 @@ const byWords = (
 function find(catalog: MaterialCatalog, lesson: LessonRef): TopicRef | null {
   const { title, chapter, grade } = lesson;
   const hit =
-    (chapter ? byName(catalog, chapter, grade) : null) ??
+    (chapter
+      ? (byOldName(catalog, chapter) ?? byName(catalog, chapter, grade))
+      : null) ??
+    byOldName(catalog, title) ??
     byWords(catalog, title, grade) ??
-    (chapter ? byWords(catalog, chapter, grade) : null);
+    (chapter ? byWords(catalog, chapter, grade) : null) ??
+    byNumber(catalog, lesson);
   if (hit) return hit;
   // A mixed test lists several chapters in its tags: then it has none.
   const tagged = lesson.tags.flatMap(
-    (t) => byName(catalog, t, grade) ?? byWords(catalog, t, grade) ?? [],
+    (t) =>
+      byOldName(catalog, t) ??
+      byName(catalog, t, grade) ??
+      byWords(catalog, t, grade) ??
+      [],
   );
   const [first] = tagged;
   return first && tagged.every((r) => keyOf(r) === keyOf(first)) ? first : null;

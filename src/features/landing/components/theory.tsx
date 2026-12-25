@@ -4,6 +4,8 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { catalog } from "@/content/ly-thuyet/catalog";
+import { formulas } from "@/features/formulas/data";
+import { FORMULAS_PATH } from "@/features/formulas/domain/sheet";
 import { gradeAnchor } from "@/features/materials/domain/materials";
 import { filmCopy } from "../messages";
 import { Scene } from "./scene";
@@ -22,6 +24,13 @@ const TONE: Record<number, string> = {
   11: "bg-accent",
   12: "bg-foreground",
 };
+
+/** The fan of cards: formulas that read well on one line, without KaTeX. */
+const CARDS = [
+  ["Tốc độ truyền sóng", "v = λf"],
+  ["Phương trình Clapeyron", "pV = nRT"],
+  ["Hệ thức Einstein", "E = mc²"],
+] as const;
 
 /** Every theory page is one bar of a wave machine; scrolling moves the wave. */
 export function Theory() {
@@ -98,6 +107,34 @@ export function Theory() {
           <ArrowRight aria-hidden />
         </Link>
         <p className="text-muted-foreground">{t.body}</p>
+      </div>
+      <div className="grid items-center gap-8 pt-6 md:grid-cols-2">
+        <div className="space-y-4">
+          <h3 className="ld-subtitle num">{t.cardsTitle(formulas.length)}</h3>
+          <p className="max-w-md text-lg text-muted-foreground">
+            {t.cardsBody}
+          </p>
+          <Link
+            href={FORMULAS_PATH}
+            prefetch={false}
+            className={buttonVariants({ size: "lg", variant: "secondary" })}
+          >
+            {t.cardsLink}
+            <ArrowRight aria-hidden />
+          </Link>
+        </div>
+        <div aria-hidden className="ld-fan">
+          {CARDS.map(([name, formula], i) => (
+            <div
+              key={name}
+              className="ld-card"
+              style={{ "--ld-i": i - (CARDS.length - 1) / 2 } as CSSProperties}
+            >
+              <span className="ld-card-name">{name}</span>
+              <span className="ld-card-formula">{formula}</span>
+            </div>
+          ))}
+        </div>
       </div>
     </Scene>
   );

@@ -8,6 +8,7 @@ import {
   buildReport,
   buildSlip,
   type ClassReportData,
+  hasDates,
   type ReportParams,
   reportHref,
 } from "../../domain/report";
@@ -35,6 +36,14 @@ export function SlipsView({
   });
   const chosen = studentId ? rows.filter((r) => r.id === studentId) : rows;
   const period = reportPeriod(p, data);
+  // A slip without a single lesson has nothing to tell a parent.
+  const ready = rows.length > 0 && columns.length > 0;
+  const [title, description] =
+    rows.length === 0
+      ? ([reportCopy.noStudentsTitle, reportCopy.noStudentsBody] as const)
+      : hasDates(p)
+        ? ([reportCopy.noRangeTitle, reportCopy.noRangeBody] as const)
+        : ([reportCopy.noLessonsTitle, reportCopy.noLessonsBody] as const);
 
   return (
     <div className="teacher-report report-slips mx-auto flex max-w-4xl flex-col gap-6">
@@ -43,11 +52,9 @@ export function SlipsView({
         back={{ href: reportHref(data.id, p), label: t.back }}
         title={t.title}
         lead={t.lead}
-        actions={
-          chosen.length > 0 && <PrintButton label={t.print(chosen.length)} />
-        }
+        actions={ready && <PrintButton label={t.print(chosen.length)} />}
       />
-      {rows.length > 0 ? (
+      {ready ? (
         <>
           <Form
             action={`/admin/classes/${data.id}/report/slips`}
@@ -95,9 +102,9 @@ export function SlipsView({
         </>
       ) : (
         <EmptyState
-          mascot="teacher"
-          title={reportCopy.noStudentsTitle}
-          description={reportCopy.noStudentsBody}
+          mascot={rows.length === 0 ? "teacher" : "laptop"}
+          title={title}
+          description={description}
         />
       )}
     </div>

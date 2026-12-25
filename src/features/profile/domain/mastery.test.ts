@@ -77,6 +77,40 @@ describe("lessonPlace", () => {
     expect(placeOf({ tags: ["Dao động", "Sóng"], grade: 11 })).toBeNull();
   });
 
+  it("knows the chapter names of the old programme", () => {
+    for (const [name, place] of [
+      ["Lượng tử ánh sáng", "12/chuyen-de"],
+      ["Tính chất sóng của ánh sáng", "11/song"],
+      ["Sóng ánh sáng", "11/song"],
+      ["Dao động và sóng điện từ", "12/doc-them"],
+      ["Dao động cơ", "11/dao-dong"],
+      ["Nhiệt học", "12/vat-li-nhiet"],
+      ["Động học chất điểm", "10/chuyen-dong"],
+      ["Động lực học chất điểm", "10/luc-va-dong-luc-hoc"],
+      ["Cân bằng của vật rắn", "10/luc-va-dong-luc-hoc"],
+      ["Các định luật bảo toàn", "10/nang-luong"],
+    ] as const) {
+      expect(placeOf({ chapter: name }), name).toBe(place);
+      expect(placeOf({ title: `Luyện tập ${name}` }), name).toBe(place);
+      expect(placeOf({ tags: [name] }), name).toBe(place);
+    }
+    expect(placeOf({ title: "Động học phân tử chất khí" })).toBe(
+      "12/khi-li-tuong",
+    );
+  });
+
+  it("reads the tag chuong2 as the grade's second chapter", () => {
+    const tags = ["chuong2", "lt12"];
+    expect(placeOf({ tags })).toBe("12/khi-li-tuong");
+    expect(placeOf({ tags, grade: 11 })).toBe("11/song");
+    // The title still says more than the number.
+    expect(placeOf({ tags, title: "Phóng xạ" })).toBe("12/hat-nhan-nguyen-tu");
+    for (const mixed of [["chuong34"], ["chuong1", "chuong2"], ["chuong5"]])
+      expect(placeOf({ tags: mixed })).toBeNull();
+    expect(placeOf({ tags, grade: null })).toBeNull();
+    expect(placeOf({ tags, grade: 9 })).toBeNull();
+  });
+
   it("leaves mixed tests and the subject's own name out", () => {
     expect(placeOf({ title: "KT CK1 K12 25-26" })).toBeNull();
     expect(placeOf({ chapter: "Vật lí" })).toBeNull();
