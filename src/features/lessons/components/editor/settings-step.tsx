@@ -89,7 +89,8 @@ export function SettingsStep({
       | "shuffleQuestions"
       | "shuffleOptions"
       | "countsForRating"
-      | "examGuard",
+      | "examGuard"
+      | "hints",
     hint?: string,
   ) => (
     <label className={rowClass}>
@@ -499,6 +500,7 @@ export function SettingsStep({
         <div className="grid gap-2">
           {toggle("countsForRating")}
           {!game && !video && toggle("examGuard")}
+          {!game && !video && toggle("hints", t.hintsHint)}
         </div>
       </Section>
     </form>

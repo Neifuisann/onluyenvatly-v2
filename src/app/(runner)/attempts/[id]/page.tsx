@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { toMathPayload } from "@/components/math-text/math-payload";
+import type { RunnerHints } from "@/features/attempts/components/runner/hint";
 import { Runner } from "@/features/attempts/components/runner/runner";
 import { toRunnerQuestion } from "@/features/attempts/components/runner/to-runner-question";
 import {
@@ -124,22 +126,41 @@ export default async function AttemptPage({
         return item && source ? [{ i, item, source }] : [];
       })
     : [];
-  const [lesson, questions, checkedQuestions] = await Promise.all([
-    lessonId ? getLessonOverview(lessonId, true) : null,
-    itemPublicQuestions(attempt, sources),
-    checkedItems.length > 0
-      ? itemQuestions(
-          { ...attempt, items: checkedItems.map((c) => c.item) },
-          checkedItems.map((c) => c.source),
-        )
-      : [],
-  ]);
+  const hintItems = attempt.hints.flatMap((i) => {
+    const item = attempt.items[i];
+    const source = sources?.[i];
+    return item && source ? [{ i, item, source }] : [];
+  });
+  const [lesson, questions, checkedQuestions, hintQuestions] =
+    await Promise.all([
+      lessonId ? getLessonOverview(lessonId, true) : null,
+      itemPublicQuestions(attempt, sources),
+      checkedItems.length > 0
+        ? itemQuestions(
+            { ...attempt, items: checkedItems.map((c) => c.item) },
+            checkedItems.map((c) => c.source),
+          )
+        : [],
+      hintItems.length > 0
+        ? itemQuestions(
+            { ...attempt, items: hintItems.map((h) => h.item) },
+            hintItems.map((h) => h.source),
+          )
+        : [],
+    ]);
   if ((lessonId && !lesson) || !questions) notFound();
 
   const checked: Record<number, PracticeFeedback> = {};
   checkedItems.forEach(({ i, item }, k) => {
     const q = checkedQuestions?.[k];
     if (q) checked[i] = practiceFeedback(q, item, attempt.answers[i] ?? null);
+  });
+
+  // Only the hints already opened: the rest are asked for one by one.
+  const hints: RunnerHints = {};
+  hintItems.forEach(({ i }, k) => {
+    const hint = hintQuestions?.[k]?.hint;
+    if (hint) hints[i] = toMathPayload(hint);
   });
 
   return (
@@ -158,6 +179,7 @@ export default async function AttemptPage({
       serverNow={now.toISOString()}
       startedAt={attempt.startedAt.toISOString()}
       examGuard={lesson?.examGuard ?? false}
+      {...(lesson?.hints && { hints })}
       {...(practice && { practice: { checked } })}
       {...(!lessonId && { exitHref: "/review" })}
     />

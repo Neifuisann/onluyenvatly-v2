@@ -67,6 +67,7 @@ describe("round trip", () => {
       revealAnswers: "after_deadline",
       countsForRating: false,
       examGuard: true,
+      hints: true,
       tfScoring: "proportional",
       game: null,
       video: null,

@@ -69,6 +69,7 @@ describe("resultsCsv", () => {
     timeTakenSec: 1234,
     submittedAt: new Date("2026-10-01T14:30:00Z"),
     guardCount: 3,
+    hintCount: 2,
   };
 
   it("writes the documented columns in order, no phone or birth date", () => {
@@ -77,10 +78,10 @@ describe("resultsCsv", () => {
       .split("\r\n");
     expect(header).toBe(RESULTS_CSV_HEADER.join(","));
     expect(header).toBe(
-      "Họ tên,Lớp,Khối,Bài,Điểm (/10),Điểm,Tối đa,Thời gian (giây),Nộp lúc,Cảnh báo",
+      "Họ tên,Lớp,Khối,Bài,Điểm (/10),Điểm,Tối đa,Thời gian (giây),Nộp lúc,Cảnh báo,Gợi ý đã xem",
     );
     expect(line).toBe(
-      `'=Trần Thị B,12A1,12,"Dao động, sóng",7.75,7.75,10,1234,01/10/2026 21:30,3`,
+      `'=Trần Thị B,12A1,12,"Dao động, sóng",7.75,7.75,10,1234,01/10/2026 21:30,3,2`,
     );
     expect(end).toBe("");
   });
@@ -103,7 +104,7 @@ describe("resultsCsv", () => {
       ],
       "Ôn tập cá nhân",
     );
-    expect(csv.split("\r\n")[1]).toBe("An,,,Ôn tập cá nhân,,,10,,,0");
+    expect(csv.split("\r\n")[1]).toBe("An,,,Ôn tập cá nhân,,,10,,,0,2");
   });
 });
 

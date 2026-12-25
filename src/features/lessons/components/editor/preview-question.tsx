@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  BookOpenCheck,
   Check,
   CircleAlert,
   CircleCheck,
@@ -194,10 +195,19 @@ export function PreviewQuestion({
           )}
         </p>
       )}
+      {showExplanation && q.hint && (
+        <section className="rounded-lg bg-accent-soft/60 p-3.5 text-sm">
+          <h3 className="mb-1 flex items-center gap-1.5 font-semibold">
+            <Lightbulb aria-hidden className="size-4 text-accent-text" />
+            {t.hint}
+          </h3>
+          <PreviewMathText text={q.hint} />
+        </section>
+      )}
       {showExplanation && q.explanation?.trim() && (
         <section className="rounded-lg bg-muted/70 p-3.5 text-sm">
           <h3 className="mb-1 flex items-center gap-1.5 font-semibold">
-            <Lightbulb aria-hidden className="size-4 text-accent-text" />
+            <BookOpenCheck aria-hidden className="size-4 text-accent-text" />
             {t.explanation}
           </h3>
           <PreviewMathText text={q.explanation} />

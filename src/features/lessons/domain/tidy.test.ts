@@ -255,3 +255,18 @@ b. Nhiệt độ 27 K. (S)`,
     expect(performance.now() - started).toBeLessThan(3000);
   });
 });
+
+describe("a pasted hint", () => {
+  it("stays a hint, apart from the last option", () => {
+    const out = tidyPaste(
+      plainLines(
+        "Câu 1. Đơn vị của lực là\nA. J B. N C. W D. Pa\nGợi ý: Tên nhà bác học\nngười Anh\nĐáp án: B",
+      ),
+    );
+    expect(parseLessonText(out?.text ?? "").questions[0]).toMatchObject({
+      options: [{ text: "J" }, { text: "N" }, { text: "W" }, { text: "Pa" }],
+      hint: "Tên nhà bác học\nngười Anh",
+      answer: 1,
+    });
+  });
+});

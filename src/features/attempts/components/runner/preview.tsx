@@ -21,6 +21,7 @@ export type RunnerPreview = {
   mark: (index: number, answer: AttemptAnswer | undefined) => ItemMark;
   /** Per item, pre-rendered: the key, and the explanation if any. */
   keys: ReactNode[];
+  hints: (ReactNode | null)[];
   explanations: (ReactNode | null)[];
 };
 
@@ -41,6 +42,7 @@ export function PreviewKey({ index }: { index: number }) {
   const answer = useRunner((s) => s.answers[index]);
   if (!preview) return null;
   const m = preview.mark(index, answer);
+  const hint = preview.hints[index];
   const explanation = preview.explanations[index];
   return (
     <div className="space-y-2 rounded-md border border-dashed bg-muted/50 p-3 text-sm">
@@ -56,6 +58,12 @@ export function PreviewKey({ index }: { index: number }) {
           : t.outcome[m.outcome]}
       </p>
       <div>{preview.keys[index]}</div>
+      {hint && (
+        <div>
+          <p className="font-medium">{t.hint}</p>
+          {hint}
+        </div>
+      )}
       {explanation && (
         <div>
           <p className="font-medium">{t.explanation}</p>

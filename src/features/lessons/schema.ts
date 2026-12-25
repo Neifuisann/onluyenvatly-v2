@@ -59,6 +59,9 @@ export type Media = z.infer<typeof MediaSchema>;
 /** Characters of a worked solution. */
 export const MAX_EXPLANATION = 20_000;
 
+/** Characters of a hint. */
+export const MAX_HINT = 5_000;
+
 const base = {
   id: QuestionIdSchema,
   /** Markdown-lite + LaTeX (`$…$`, `$$…$$`). May be blank when `image` is set. */
@@ -68,6 +71,11 @@ const base = {
   points: z.number().min(0).max(100).optional(),
   /** Teacher-written, shown only after submit. */
   explanation: z.string().max(MAX_EXPLANATION).optional(),
+  /**
+   * Teacher-written (`Gợi ý:`). With the lesson's `hints` on, a student may
+   * open it during the test: sent on request only, and recorded.
+   */
+  hint: nonBlank(MAX_HINT, "Gợi ý chưa có nội dung.").optional(),
   /** Everyone gets the question's points, whatever they answered (`[Tặng điểm]`). */
   free: z.literal(true).optional(),
   /**
@@ -258,6 +266,8 @@ export const LessonConfigSchema = z
     countsForRating: z.boolean(),
     /** Copy-block + blur tracking during the test. */
     examGuard: z.boolean(),
+    /** Students may open a question's hint during a test (never in a game or video). */
+    hints: z.boolean().default(false),
     tfScoring: z.enum(["thpt2025", "proportional"]),
     /**
      * Played as a game instead of a test (B-11). Every shot is graded on the
@@ -334,6 +344,7 @@ export const DEFAULT_LESSON_CONFIG: LessonConfig = {
   revealAnswers: "after_submit",
   countsForRating: true,
   examGuard: false,
+  hints: false,
   tfScoring: "thpt2025",
   game: null,
   video: null,

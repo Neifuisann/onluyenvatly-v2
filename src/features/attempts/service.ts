@@ -533,6 +533,58 @@ export async function checkPracticeAnswer(
   });
 }
 
+/**
+ * "Xem gợi ý" during a test: the teacher's hint of one question, when the
+ * lesson allows it. The opening is recorded before the hint leaves the
+ * server, so the teacher's list is complete; opening it again records
+ * nothing new. Never the key or the explanation (ADR-004).
+ */
+export async function openHint(
+  userId: string,
+  attemptId: string,
+  index: number,
+  now = new Date(),
+): Promise<Result<{ hint: string }>> {
+  const [a] = await db
+    .select({
+      userId: attempts.userId,
+      mode: attempts.mode,
+      status: attempts.status,
+      lessonId: attempts.lessonId,
+      lessonVersionId: attempts.lessonVersionId,
+      items: attempts.items,
+      hints: attempts.hints,
+      deadlineAt: attempts.deadlineAt,
+      allowed: sql<boolean>`coalesce((${lessons.config}->>'hints')::boolean, false)`,
+    })
+    .from(attempts)
+    .leftJoin(lessons, eq(lessons.id, attempts.lessonId))
+    .where(eq(attempts.id, attemptId))
+    .limit(1);
+  if (!a || a.userId !== userId) return err("NOT_FOUND");
+  if (a.mode !== "test" || !a.allowed) return err("FORBIDDEN");
+  if (a.status !== "in_progress") return err("ATTEMPT_CLOSED");
+  if (isPastGrace(a.deadlineAt, now)) return err("DEADLINE_PASSED");
+  const item = a.items[index];
+  if (!item) return err("VALIDATION");
+  const [question] = (await itemQuestions({ ...a, items: [item] })) ?? [];
+  if (!question?.hint) return err("NOT_FOUND");
+  if (!a.hints.includes(index)) {
+    const [recorded] = await db
+      .update(attempts)
+      .set({
+        // Two taps at once record it once.
+        hints: sql`case when ${index}::smallint = any(${attempts.hints}) then ${attempts.hints} else array_append(${attempts.hints}, ${index}::smallint) end`,
+      })
+      .where(
+        and(eq(attempts.id, attemptId), eq(attempts.status, "in_progress")),
+      )
+      .returning({ id: attempts.id });
+    if (!recorded) return err("ATTEMPT_CLOSED");
+  }
+  return ok({ hint: question.hint });
+}
+
 /** Unique item indexes inside the test, ascending. */
 const cleanFlags = (flags: number[], count: number) =>
   [...new Set(flags.filter((i) => i < count))].sort((a, b) => a - b);

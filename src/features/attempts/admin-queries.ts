@@ -75,6 +75,8 @@ export type ResultRow = {
   timeTakenSec: number | null;
   submittedAt: Date | null;
   guardCount: number;
+  /** Questions whose hint the student opened. */
+  hintCount: number;
 };
 
 /**
@@ -99,6 +101,7 @@ export async function getResults(
       timeTakenSec: attempts.timeTakenSec,
       submittedAt: attempts.submittedAt,
       guardCount: sql<number>`jsonb_array_length(${attempts.guardEvents})::int`,
+      hintCount: sql<number>`cardinality(${attempts.hints})`,
     })
     .from(attempts)
     .innerJoin(users, eq(users.id, attempts.userId))
@@ -129,6 +132,7 @@ export async function getResultsForExport(
       timeTakenSec: attempts.timeTakenSec,
       submittedAt: attempts.submittedAt,
       guardCount: sql<number>`jsonb_array_length(${attempts.guardEvents})::int`,
+      hintCount: sql<number>`cardinality(${attempts.hints})`,
     })
     .from(attempts)
     .innerJoin(users, eq(users.id, attempts.userId))
@@ -189,6 +193,7 @@ export async function getLessonStudents(
       latestTimeTakenSec: sql<
         number | null
       >`(array_agg(${attempts.timeTakenSec} order by ${latest}))[1]`,
+      latestHints: sql<number>`(array_agg(cardinality(${attempts.hints}) order by ${latest}))[1]`,
       latestSubmittedAt: sql<Date | null>`max(${attempts.submittedAt})`.mapWith(
         attempts.submittedAt,
       ),
@@ -253,6 +258,8 @@ export type LessonStudentAttempt = {
   startedAt: Date;
   submittedAt: Date | null;
   guardCount: number;
+  /** Questions whose hint the student opened. */
+  hintCount: number;
 };
 
 /**
@@ -293,6 +300,7 @@ export async function getLessonStudentAttempts(
       startedAt: attempts.startedAt,
       submittedAt: attempts.submittedAt,
       guardCount: sql<number>`jsonb_array_length(${attempts.guardEvents})::int`,
+      hintCount: sql<number>`cardinality(${attempts.hints})`,
     })
     .from(attempts)
     .where(and(eq(attempts.userId, userId), eq(attempts.lessonId, lessonId)))

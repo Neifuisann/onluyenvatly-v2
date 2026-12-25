@@ -149,6 +149,7 @@ export default async function AttemptResultPage({
               node: (
                 <ReviewItem
                   entry={entry}
+                  hinted={attempt.hints.includes(entry.index)}
                   ai={
                     hash && (
                       <AiExplanation

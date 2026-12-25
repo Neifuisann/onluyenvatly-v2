@@ -16,6 +16,7 @@ export type LineKind =
   | { kind: "points"; raw: string }
   | { kind: "free" }
   | { kind: "video"; raw: string }
+  | { kind: "hint"; rest: string }
   | { kind: "explanation"; rest: string }
   | {
       kind: "image";
@@ -39,6 +40,8 @@ export const TRAILING_POINTS =
 const FREE = /^\[\s*(?:tặng điểm|free)\s*\]$/iu;
 /** Video lessons: `[Video 1:23]`, when the question is asked. */
 const VIDEO = /^\[\s*video\s*:?\s*([^\]]*?)\s*\]$/iu;
+/** What a student may open during the test; runs until the next marker line. */
+const HINT = /^gợi ý\s*:\s*(.*)$/iu;
 /** Papers say it in many ways; the serializer always writes `Giải thích:`. */
 const EXPLANATION =
   /^(?:giải thích|hướng dẫn giải|lời giải(?: chi tiết)?)\s*:\s*(.*)$/iu;
@@ -72,6 +75,8 @@ export function classifyLine(line: string): LineKind {
   if (FREE.test(line)) return { kind: "free" };
   m = VIDEO.exec(line);
   if (m) return { kind: "video", raw: m[1] ?? "" };
+  m = HINT.exec(line);
+  if (m) return { kind: "hint", rest: m[1] ?? "" };
   m = EXPLANATION.exec(line);
   if (m) return { kind: "explanation", rest: m[1] ?? "" };
   m = IMAGE.exec(line);
@@ -112,7 +117,7 @@ export function escapeLine(line: string, context: Context): string {
   return isSpecial(line, context) ? `\\${line}` : line;
 }
 
-/** An explanation as the parser would read it back: NFC, lines trimmed. */
+/** A hint or explanation as the parser would read it back: NFC, lines trimmed. */
 export function normalizeExplanation(text: string): string {
   return normalizeInput(text)
     .split("\n")

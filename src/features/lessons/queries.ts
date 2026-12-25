@@ -168,6 +168,7 @@ export async function getLessonOverview(
       status: lessons.status,
       maxAttempts: sql<number | null>`(${lessons.config}->>'maxAttempts')::int`,
       examGuard: sql<boolean>`coalesce((${lessons.config}->>'examGuard')::boolean, false)`,
+      hints: sql<boolean>`coalesce((${lessons.config}->>'hints')::boolean, false)`,
       countsForRating: sql<boolean>`coalesce((${lessons.config}->>'countsForRating')::boolean, false)`,
       revealAnswers: sql<
         LessonConfig["revealAnswers"]

@@ -2,8 +2,8 @@
 
 import {
   ArrowDown,
+  BookOpenCheck,
   Gift,
-  Lightbulb,
   PenLine,
   RotateCcw,
   Save,
@@ -23,7 +23,7 @@ import { questionsCopy as t } from "../../messages";
 import type { LessonConfig, Question } from "../../schema";
 import { questionTexts, TexProvider } from "../editor/preview-math";
 import { PreviewQuestion } from "../editor/preview-question";
-import { Solution } from "./solution-editor";
+import { type NoteKind, QuestionNote } from "./question-note";
 
 const iconButton =
   "flex size-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-[1.125rem]";
@@ -46,15 +46,15 @@ export function QuestionCorrections({
   lessonId: number;
   /** The current version's questions, removed ones included. */
   questions: Question[];
-  config: Pick<LessonConfig, "points">;
+  config: Pick<LessonConfig, "points" | "hints">;
   submitted: number;
   /** Corrections are refused (draft or archived): read-only. */
   locked: boolean;
 }) {
   const [draft, setDraft] = useState(questions);
   const [confirm, setConfirm] = useState(false);
-  /** The question whose worked solution is being written (one at a time). */
-  const [writing, setWriting] = useState<string>();
+  /** The solution or hint being written (one at a time). */
+  const [writing, setWriting] = useState<{ id: string; kind: NoteKind }>();
   const [message, setMessage] = useState<{ text: string; error: boolean }>();
   const [pending, startTransition] = useTransition();
 
@@ -69,8 +69,10 @@ export function QuestionCorrections({
     [questions, draft],
   );
   const dirty = corrections.length > 0;
-  // A worked solution changes nobody's marks: nothing to confirm.
-  const marksChange = corrections.some((c) => c.kind !== "explanation");
+  // A worked solution or a hint changes nobody's marks: nothing to confirm.
+  const marksChange = corrections.some(
+    (c) => c.kind !== "explanation" && c.kind !== "hint",
+  );
   // The working copy: formulas of a solution render while it is typed.
   const texts = useMemo(() => questionTexts(draft), [draft]);
   const live = useMemo(() => liveQuestions(draft), [draft]);
@@ -107,12 +109,12 @@ export function QuestionCorrections({
 
   /** Opens the next question without a solution, after the one being written. */
   const nextUnsolved = () => {
-    const from = live.findIndex((q) => q.id === writing) + 1;
+    const from = live.findIndex((q) => q.id === writing?.id) + 1;
     const next = [...live.slice(from), ...live.slice(0, from)].find(
-      (q) => !q.explanation?.trim() && q.id !== writing,
+      (q) => !q.explanation?.trim() && q.id !== writing?.id,
     );
     if (!next) return;
-    setWriting(next.id);
+    setWriting({ id: next.id, kind: "solution" });
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     // After the field has opened and taken the focus.
     setTimeout(() =>
@@ -156,7 +158,10 @@ export function QuestionCorrections({
           {pending ? t.saving : t.save}
         </Button>
         <div className="flex min-w-0 basis-full items-center gap-2 text-sm sm:gap-3">
-          <Lightbulb aria-hidden className="size-4 shrink-0 text-accent-text" />
+          <BookOpenCheck
+            aria-hidden
+            className="size-4 shrink-0 text-accent-text"
+          />
           <span className="num shrink-0">
             {t.solutionProgress(solved, live.length)}
           </span>
@@ -337,18 +342,35 @@ export function QuestionCorrections({
                         {t.freeBadge}
                       </p>
                     )}
-                    <Solution
-                      number={label}
-                      type={q.type}
-                      value={q.explanation ?? ""}
-                      open={writing === q.id}
-                      locked={locked}
-                      onOpen={() => setWriting(q.id)}
-                      onDone={() => setWriting(undefined)}
-                      onChange={(explanation) =>
-                        update(q.id, (x) => ({ ...x, explanation }))
-                      }
-                    />
+                    <div className="flex flex-wrap gap-3">
+                      {(["hint", "solution"] as const).map((kind) => (
+                        <QuestionNote
+                          key={kind}
+                          kind={kind}
+                          number={label}
+                          type={q.type}
+                          value={
+                            (kind === "hint" ? q.hint : q.explanation) ?? ""
+                          }
+                          note={
+                            kind === "hint" && !config.hints
+                              ? t.hintsOff
+                              : undefined
+                          }
+                          open={writing?.id === q.id && writing.kind === kind}
+                          locked={locked}
+                          onOpen={() => setWriting({ id: q.id, kind })}
+                          onDone={() => setWriting(undefined)}
+                          onChange={(text) =>
+                            update(q.id, (x) =>
+                              kind === "hint"
+                                ? { ...x, hint: text }
+                                : { ...x, explanation: text },
+                            )
+                          }
+                        />
+                      ))}
+                    </div>
                   </>
                 }
               />

@@ -17,6 +17,8 @@ export type LessonStudent = {
   bestScore10: number | null;
   latestTimeTakenSec: number | null;
   latestSubmittedAt: Date | null;
+  /** Questions whose hint they opened in the latest try. */
+  latestHints: number;
 };
 
 export const STUDENT_SORTS = ["recent", "name", "score"] as const;

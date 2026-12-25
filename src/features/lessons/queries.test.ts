@@ -216,6 +216,7 @@ describe("lesson overview and legacy lookup", () => {
       status: "published",
       maxAttempts: 3,
       examGuard: true,
+      hints: false,
       countsForRating: true,
       revealAnswers: "after_submit",
       startsAt: null,

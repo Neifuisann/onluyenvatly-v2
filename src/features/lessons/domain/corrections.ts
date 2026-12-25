@@ -28,6 +28,8 @@ export type Correction =
   | { kind: "remove"; questionId: string }
   /** The worked solution (B-16); empty removes it. Marks never change. */
   | { kind: "explanation"; questionId: string; explanation: string }
+  /** The hint, the same way. */
+  | { kind: "hint"; questionId: string; hint: string }
   | { kind: "content"; question: Question };
 
 export type CorrectionResult =
@@ -36,7 +38,7 @@ export type CorrectionResult =
       questions: Question[];
       /** Ids whose stored JSON changed. */
       changed: string[];
-      /** Of those, the ones whose marks may change: not just a solution. */
+      /** Of those, the ones whose marks may change: not just a solution or a hint. */
       regrade: string[];
       /** New item points per question id (only where they change). */
       points: Map<string, number>;
@@ -72,6 +74,13 @@ export function withExplanation(q: Question, text: string): Question {
   return (explanation ? { ...rest, explanation } : rest) as Question;
 }
 
+/** The question with this hint; none when it is blank. */
+export function withHint(q: Question, text: string): Question {
+  const { hint: _, ...rest } = q;
+  const hint = normalizeExplanation(text);
+  return (hint ? { ...rest, hint } : rest) as Question;
+}
+
 function apply(q: Question, c: Correction): Question | string {
   switch (c.kind) {
     case "mcq-answer":
@@ -102,6 +111,8 @@ function apply(q: Question, c: Correction): Question | string {
       return { ...q, removed: true };
     case "explanation":
       return withExplanation(q, c.explanation);
+    case "hint":
+      return withHint(q, c.hint);
     case "content":
       if (!sameShape(q, c.question)) return M.shapeChanged;
       // Same id; a corrected question is live.
@@ -165,9 +176,12 @@ export function applyCorrections(
     const before = questions[i] as Question;
     if (canonical(before) === canonical(after)) return;
     changed.push(after.id);
-    const solution = after.explanation ?? "";
-    if (canonical(withExplanation(before, solution)) === canonical(after))
-      return;
+    // A new solution or hint moves no mark.
+    const sameMarks = withHint(
+      withExplanation(before, after.explanation ?? ""),
+      after.hint ?? "",
+    );
+    if (canonical(sameMarks) === canonical(after)) return;
     regrade.push(after.id);
     const p = newItemPoints(before, after, config);
     if (p !== undefined) points.set(after.id, p);
@@ -230,6 +244,9 @@ export function diffCorrections(
     const explanation = normalizeExplanation(a.explanation ?? "");
     if (explanation !== normalizeExplanation(b.explanation ?? ""))
       out.push({ kind: "explanation", questionId, explanation });
+    const hint = normalizeExplanation(a.hint ?? "");
+    if (hint !== normalizeExplanation(b.hint ?? ""))
+      out.push({ kind: "hint", questionId, hint });
   });
   return out;
 }

@@ -4,6 +4,7 @@ import { Flag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { questionTypeNames, runnerCopy as t } from "../../messages";
+import { QuestionHint } from "./hint";
 import { McqOptions } from "./mcq-options";
 import { PracticeCheck } from "./practice";
 import { PreviewKey } from "./preview";
@@ -87,6 +88,7 @@ export function QuestionCard({
         <TrueFalseTable index={index} statements={question.statements ?? []} />
       )}
       {question.type === "short" && <ShortAnswerInput index={index} />}
+      {question.hasHint && <QuestionHint index={index} />}
       <PreviewKey index={index} />
       <PracticeCheck index={index} />
     </section>

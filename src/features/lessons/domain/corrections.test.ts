@@ -237,6 +237,24 @@ describe("worked solutions (B-16)", () => {
   });
 });
 
+describe("hints", () => {
+  it("set, clear and diff a hint without regrading", () => {
+    const on = run([
+      { kind: "hint", questionId: "q_mcq", hint: " Dùng $v = s/t$. " },
+    ]);
+    if (!on.ok) throw new Error(on.message);
+    expect(on.questions[0]?.hint).toBe("Dùng $v = s/t$.");
+    expect(on.changed).toEqual(["q_mcq"]);
+    expect(on.regrade).toEqual([]);
+    expect(diffCorrections(questions, on.questions)).toEqual([
+      { kind: "hint", questionId: "q_mcq", hint: "Dùng $v = s/t$." },
+    ]);
+    expect(diffCorrections(on.questions, questions)).toEqual([
+      { kind: "hint", questionId: "q_mcq", hint: "" },
+    ]);
+  });
+});
+
 describe("the [Tặng điểm] marker", () => {
   it("parses and round-trips", () => {
     const { questions: parsed, issues } = parseLessonText(

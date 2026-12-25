@@ -1,11 +1,11 @@
-import { ShieldAlert } from "lucide-react";
+import { Lightbulb, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import { Avatar } from "@/components/app-shell/user-menu";
 import { cardClass } from "@/components/ui/card";
 import { formatClock, formatDateTime, formatScore } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import type { ResultRow } from "../../admin-queries";
-import { resultsCopy as t } from "../../messages";
+import { hintCopy, resultsCopy as t } from "../../messages";
 
 /** The result screen's bands (≥ 8 / ≥ 5 / below), as a tint; the number carries it. */
 function scoreTone(score: number | null) {
@@ -64,6 +64,12 @@ export function ResultsList({ rows }: { rows: readonly ResultRow[] }) {
                   <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 font-semibold text-accent-text">
                     <ShieldAlert aria-hidden className="size-3.5" />
                     {t.guardBadge(r.guardCount)}
+                  </span>
+                )}
+                {r.hintCount > 0 && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 font-semibold text-foreground">
+                    <Lightbulb aria-hidden className="size-3.5" />
+                    {hintCopy.badge(r.hintCount)}
                   </span>
                 )}
               </p>

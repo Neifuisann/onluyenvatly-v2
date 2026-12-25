@@ -18,12 +18,12 @@ export function toRunnerQuestion(
       {q.image && <QuestionImage media={q.image} />}
     </>
   );
+  const base = { points, stem, ...(q.hasHint && { hasHint: true }) };
   switch (q.type) {
     case "mcq":
       return {
         type: "mcq",
-        points,
-        stem,
+        ...base,
         // Keys only satisfy the linter: each entry is rendered on its own.
         options: q.options.map((o, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: fixed display order
@@ -36,14 +36,13 @@ export function toRunnerQuestion(
     case "tf":
       return {
         type: "tf",
-        points,
-        stem,
+        ...base,
         statements: q.statements.map((s, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: fixed a–h order
           <MathText key={i} text={s.text} />
         )),
       };
     case "short":
-      return { type: "short", points, stem };
+      return { type: "short", ...base };
   }
 }

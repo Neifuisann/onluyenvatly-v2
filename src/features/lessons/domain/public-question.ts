@@ -3,7 +3,7 @@
  * question data reaches a browser before submit.
  *
  * Every field is copied explicitly (never spread), so answers, tolerance,
- * explanations and any unexpected keys in stored JSON are dropped by
+ * hints, explanations and any unexpected keys in stored JSON are dropped by
  * construction.
  */
 import type { Media, Question, QuestionType } from "../schema.ts";
@@ -14,6 +14,8 @@ type PublicBase = {
   id: string;
   stem: string;
   image?: PublicMedia;
+  /** The teacher wrote a hint; its text is sent on request (`openHint`). */
+  hasHint?: true;
 };
 
 export type PublicQuestion =
@@ -81,6 +83,7 @@ export function toPublicQuestion(
     id: q.id,
     stem: q.stem,
     ...(q.image && { image: copyMedia(q.image) }),
+    ...(q.hint && { hasHint: true as const }),
   };
   switch (q.type) {
     case "mcq": {

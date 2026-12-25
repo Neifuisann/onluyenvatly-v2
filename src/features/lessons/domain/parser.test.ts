@@ -190,6 +190,52 @@ describe("parseLessonText", () => {
   });
 });
 
+describe("Gợi ý:", () => {
+  const parse = (text: string) => parseLessonText(text, counter());
+
+  it("runs over several lines, before the explanation", () => {
+    const { questions, issues } = parse(
+      "Câu 1: T = ?\nAnswer: 2\nGợi ý: Dùng $T = 1/f$.\n\nĐổi ra giây.\n[0.5 pts]\nGiải thích: Vì f = 0,5 Hz.\nGợi ý: vẫn là lời giải",
+    );
+    expect(issues).toEqual([]);
+    expect(questions[0]).toMatchObject({
+      hint: "Dùng $T = 1/f$.\n\nĐổi ra giây.",
+      points: 0.5,
+      explanation: "Vì f = 0,5 Hz.\nGợi ý: vẫn là lời giải",
+    });
+  });
+
+  it("does not swallow options written after it", () => {
+    const { questions, issues } = parse(
+      "Câu 1: Đơn vị của lực?\nGợi ý: Tên nhà bác học\nA. J\n*B. N",
+    );
+    expect(issues).toEqual([]);
+    expect(questions[0]).toMatchObject({
+      stem: "Đơn vị của lực?",
+      hint: "Tên nhà bác học",
+      options: [{ text: "J" }, { text: "N" }],
+      answer: 1,
+    });
+  });
+
+  it("is absent when blank, and joins two with a warning", () => {
+    expect(
+      parse("Câu 1: x?\nAnswer: 1\nGợi ý:").questions[0],
+    ).not.toHaveProperty("hint");
+    const two = parse("Câu 1: x?\nAnswer: 1\nGợi ý: a\nGợi ý: b");
+    expect(two.questions[0]?.hint).toBe("a\nb");
+    expect(two.issues).toMatchObject([
+      { code: "DUPLICATE_HINT", severity: "warning", line: 4 },
+    ]);
+  });
+
+  it("refuses a picture instead of moving it to the question", () => {
+    expect(
+      errors("Câu 1: x?\nAnswer: 1\nGợi ý: a\n![](media:a.webp)"),
+    ).toMatchObject([{ code: "HINT_IMAGE", line: 4 }]);
+  });
+});
+
 describe("question ids across edits", () => {
   const previous: Question[] = [
     { id: "q_aaaa", type: "short", stem: "Tính chu kì", answer: "1" },

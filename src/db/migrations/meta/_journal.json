@@ -176,6 +176,13 @@
       "when": 1791891326289,
       "tag": "0024_class_join_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1798178594249,
+      "tag": "0025_question_hints",
+      "breakpoints": true
     }
   ]
 }

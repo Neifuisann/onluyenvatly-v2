@@ -1,9 +1,8 @@
-import { Analytics } from "@vercel/analytics/next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import { InAppBrowserPrompt } from "@/components/in-app-browser-prompt";
+import { SiteMetrics } from "@/components/site-metrics";
 import { shellCopy } from "@/lib/messages";
 import { siteUrl } from "@/lib/site";
 import { themeScript } from "@/lib/theme";
@@ -83,8 +82,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         {children}
         <InAppBrowserPrompt />
-        <Analytics />
-        <SpeedInsights />
+        <SiteMetrics />
       </body>
     </html>
   );

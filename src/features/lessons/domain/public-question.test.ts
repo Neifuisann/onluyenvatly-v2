@@ -9,7 +9,13 @@ import {
   withOptionOrder,
 } from "./public-question";
 
-const SECRET_KEYS = new Set(["answer", "tolerance", "explanation", "correct"]);
+const SECRET_KEYS = new Set([
+  "answer",
+  "tolerance",
+  "explanation",
+  "hint",
+  "correct",
+]);
 
 /** Every object key anywhere in a JSON-able value. */
 function keysDeep(value: unknown, out = new Set<string>()): Set<string> {
@@ -131,6 +137,24 @@ describe("toPublicQuestion", () => {
     expect(() => toPublicQuestion(q, [0, 0])).toThrow();
     expect(() => toPublicQuestion(q, [0])).toThrow();
     expect(() => toPublicQuestion(q, [1, 2])).toThrow();
+  });
+});
+
+describe("a question with a hint", () => {
+  it("says there is one, never what it is", () => {
+    const pub = toPublicQuestion({
+      id: "q_1",
+      type: "short",
+      stem: "T = ?",
+      answer: "1",
+      hint: "Dùng công thức chu kì.",
+    });
+    expect(pub).toEqual({
+      id: "q_1",
+      type: "short",
+      stem: "T = ?",
+      hasHint: true,
+    });
   });
 });
 

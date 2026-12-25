@@ -61,6 +61,19 @@ export const runnerCopy = {
   retry: "Thử lại",
 } as const;
 
+/** "Xem gợi ý" under a question, when the lesson allows hints. */
+export const hintCopy = {
+  open: "Xem gợi ý",
+  openLabel: (n: number) => `Xem gợi ý câu ${n}`,
+  opening: "Đang mở…",
+  note: "Giáo viên sẽ biết bạn đã xem.",
+  title: "Gợi ý",
+  titleFor: (n: number) => `Gợi ý câu ${n}`,
+  failed: "Chưa mở được gợi ý. Thử lại.",
+  opened: "Đã xem gợi ý",
+  badge: (n: number) => `Xem ${n} gợi ý`,
+} as const;
+
 /** Asked before leaving the runner: Back, the X, reload (07 §5.2). */
 export const leaveCopy = {
   title: "Thoát bài làm?",
@@ -166,6 +179,7 @@ export const previewCopy = {
   key: "Đáp án",
   keyTf: (parts: string) => `Đáp án: ${parts}`,
   tolerance: (t: string) => `sai số ± ${t}`,
+  hint: "Gợi ý",
   explanation: "Giải thích",
   outcome: {
     correct: "Trả lời đúng",
@@ -292,6 +306,8 @@ export const lessonResultsCopy = {
   best: (score: string) => `Cao nhất ${score}`,
   timeTaken: "Thời gian làm bài",
   submittedAt: "Thời gian nộp bài",
+  hints: "Đã xem gợi ý",
+  hintsOpened: (n: number) => `${n} câu`,
   open: (name: string) => `Xem các lần làm của ${name}`,
   emptyTitle: "Chưa có học sinh nộp bài",
   emptyBody: "Khi học sinh nộp bài này, danh sách sẽ hiện ở đây.",

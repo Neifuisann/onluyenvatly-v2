@@ -179,6 +179,7 @@ test("the result page shows the guard timeline to the teacher", async ({
 
   // An attempt without events says so.
   await page.goBack();
+  await expect(list(page).first()).toBeVisible();
   await page.goto(
     `/admin/results?q=${encodeURIComponent(plain(student.fullName))}`,
   );
@@ -214,17 +215,17 @@ test("the CSV export keeps the filters", async ({ page }, info) => {
   expect([...bytes.subarray(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
   const lines = bytes.subarray(3).toString("utf8").split("\r\n");
   expect(lines[0]).toBe(
-    "Họ tên,Lớp,Khối,Bài,Điểm (/10),Điểm,Tối đa,Thời gian (giây),Nộp lúc,Cảnh báo",
+    "Họ tên,Lớp,Khối,Bài,Điểm (/10),Điểm,Tối đa,Thời gian (giây),Nộp lúc,Cảnh báo,Gợi ý đã xem",
   );
   expect(lines).toHaveLength(4);
   expect(lines[1]).toMatch(
     new RegExp(
-      `^${student.fullName},10A1,10,${RUNNER},2\\.5,0\\.5,2,300,\\d\\d/\\d\\d/\\d{4} \\d\\d:\\d\\d,0$`,
+      `^${student.fullName},10A1,10,${RUNNER},2\\.5,0\\.5,2,300,\\d\\d/\\d\\d/\\d{4} \\d\\d:\\d\\d,0,0$`,
     ),
   );
   expect(lines[2]).toMatch(
     new RegExp(
-      `^${student.fullName},10A1,10,${RUNNER},10,2,2,120,\\d\\d/\\d\\d/\\d{4} \\d\\d:\\d\\d,3$`,
+      `^${student.fullName},10A1,10,${RUNNER},10,2,2,120,\\d\\d/\\d\\d/\\d{4} \\d\\d:\\d\\d,3,0$`,
     ),
   );
   expect(lines[3]).toBe("");

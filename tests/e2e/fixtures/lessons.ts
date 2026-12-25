@@ -311,6 +311,23 @@ export const e2eLessons: E2eLesson[] = [
     questions: runnerQuestions.slice(0, 2),
   },
   {
+    legacyId: "e2e-hints",
+    title: "E2E – Có gợi ý",
+    grade: 12,
+    chapter: "Dao động cơ",
+    tags: ["e2e-runner"],
+    sortOrder: -193,
+    config: { ...DEFAULT_LESSON_CONFIG, hints: true },
+    status: "published",
+    questions: runnerQuestions
+      .slice(0, 2)
+      .map((q, i) =>
+        i === 0
+          ? { ...q, hint: "MÁCH-NHỎ: dùng $T = \\frac{1}{f}$ trước." }
+          : q,
+      ),
+  },
+  {
     legacyId: "e2e-reveal-later",
     title: "E2E – Đáp án sau giờ làm",
     grade: 12,

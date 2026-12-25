@@ -57,6 +57,7 @@ const attemptColumns = {
   answers: attempts.answers,
   flagged: attempts.flagged,
   checked: attempts.checked,
+  hints: attempts.hints,
   game: attempts.game,
   video: attempts.video,
   guardEvents: attempts.guardEvents,

@@ -30,6 +30,7 @@ import {
   saveCopy,
   runnerCopy as t,
 } from "../../messages";
+import { HintProvider, type RunnerHints } from "./hint";
 import { PracticeProvider, type RunnerPractice } from "./practice";
 import { PreviewProvider, PreviewResult, type RunnerPreview } from "./preview";
 import { QuestionCard } from "./question-card";
@@ -71,6 +72,8 @@ export type RunnerProps = {
    */
   practice?: RunnerPractice;
   exitHref?: string;
+  /** Set when the lesson lets students open hints: those opened so far. */
+  hints?: RunnerHints;
 };
 
 type View = "single" | "list";
@@ -87,6 +90,12 @@ export function Runner(props: RunnerProps) {
       <PracticeProvider attemptId={props.attemptId} practice={props.practice}>
         {screen}
       </PracticeProvider>
+    );
+  if (props.hints)
+    screen = (
+      <HintProvider attemptId={props.attemptId} initial={props.hints}>
+        {screen}
+      </HintProvider>
     );
   return (
     <RunnerProvider
