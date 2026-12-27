@@ -13,6 +13,7 @@ import {
   useState,
 } from "react";
 import { Alert } from "@/components/ui/alert";
+import { badgeVariants } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { VideoState } from "@/db/schema";
 import {
@@ -408,7 +409,12 @@ function VideoScreen({
           <h1 className="min-w-0 flex-1 truncate font-bold font-display text-base sm:text-lg">
             {title}
           </h1>
-          <p className="num shrink-0 rounded-full bg-muted px-3 py-1 font-semibold text-muted-foreground text-xs tabular-nums sm:text-sm">
+          <p
+            className={badgeVariants({
+              tone: "neutral",
+              className: "num sm:px-3 sm:py-1 sm:text-sm",
+            })}
+          >
             {t.answered(answered, total)}
           </p>
         </header>

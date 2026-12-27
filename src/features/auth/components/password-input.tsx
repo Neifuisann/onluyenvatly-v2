@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { Checkbox } from "@/components/ui/choice";
 import { Input } from "@/components/ui/input";
 import { fieldCopy } from "@/lib/field-copy";
 
@@ -17,10 +18,8 @@ export function PasswordInput(
         htmlFor={toggleId}
         className="flex min-h-11 w-fit cursor-pointer items-center gap-2 text-muted-foreground text-sm"
       >
-        <input
+        <Checkbox
           id={toggleId}
-          type="checkbox"
-          className="size-4 accent-primary"
           checked={visible}
           onChange={(e) => setVisible(e.target.checked)}
         />

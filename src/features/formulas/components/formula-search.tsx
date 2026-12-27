@@ -1,8 +1,7 @@
 "use client";
 
-import { Search } from "lucide-react";
 import { useDeferredValue, useState } from "react";
-import { Input } from "@/components/ui/input";
+import { SearchInput } from "@/components/ui/search-input";
 import { type SearchItem, searchFormulas } from "../domain/search";
 import { formulasCopy as t } from "../messages";
 
@@ -29,23 +28,14 @@ export function FormulaSearch({
       <label htmlFor="formula-search" className="sr-only">
         {t.searchLabel}
       </label>
-      <div className="relative">
-        <Search
-          aria-hidden
-          className="-translate-y-1/2 pointer-events-none absolute top-1/2 left-4 size-5 text-muted-foreground"
-        />
-        <Input
-          id="formula-search"
-          type="search"
-          autoComplete="off"
-          autoCapitalize="off"
-          spellCheck={false}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t.searchPlaceholder}
-          className="h-12 rounded-full pl-12"
-        />
-      </div>
+      <SearchInput
+        id="formula-search"
+        autoCapitalize="off"
+        spellCheck={false}
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder={t.searchPlaceholder}
+      />
       <div aria-live="polite">
         {deferred && (
           <div className="space-y-2">

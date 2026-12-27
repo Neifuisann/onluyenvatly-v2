@@ -1,9 +1,8 @@
 import Form from "next/form";
-import Link from "next/link";
+import { SegmentedNav } from "@/components/segmented-nav";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { cn } from "@/lib/utils";
 import {
   STATS_SORTS,
   STATS_VIEWS,
@@ -72,25 +71,11 @@ function Segmented({
   items: { key: string; text: string; href: string; active: boolean }[];
 }) {
   return (
-    <nav aria-label={label} className="flex w-fit rounded-full bg-muted p-1">
-      {items.map(({ key, text, href, active }) => (
-        <Link
-          key={key}
-          href={href}
-          prefetch={false}
-          scroll={false}
-          aria-current={active ? "page" : undefined}
-          className={cn(
-            "flex h-9 items-center rounded-full px-3.5 font-medium text-sm transition-[background-color,color,box-shadow] duration-150",
-            active
-              ? "bg-surface text-foreground shadow-card"
-              : "text-muted-foreground hover:text-foreground",
-          )}
-        >
-          {text}
-        </Link>
-      ))}
-    </nav>
+    <SegmentedNav
+      label={label}
+      landmark
+      items={items.map(({ text, ...item }) => ({ ...item, label: text }))}
+    />
   );
 }
 

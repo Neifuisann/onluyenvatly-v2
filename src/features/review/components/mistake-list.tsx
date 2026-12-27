@@ -2,6 +2,7 @@ import { Check, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { MathText } from "@/components/math-text/math-text";
 import { QuestionImage } from "@/components/math-text/question-image";
+import { Badge } from "@/components/ui/badge";
 import type { PublicQuestion } from "@/features/lessons/domain/public-question";
 import { formatDateTime } from "@/lib/dates";
 import { RESOLVE_STREAK } from "../domain/mistakes";
@@ -31,26 +32,20 @@ export function MistakeList({
             className="flex flex-col gap-3 rounded-lg border border-border/70 bg-surface p-5 shadow-card dark:border-border"
           >
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              {type && (
-                <span className="rounded-full bg-muted px-2.5 py-1 font-semibold">
-                  {t.types[type]}
-                </span>
-              )}
-              <span className="rounded-full bg-danger-soft px-2.5 py-1 font-semibold text-danger-text">
-                {t.wrongCount(row.wrongCount)}
-              </span>
+              {type && <Badge tone="strong">{t.types[type]}</Badge>}
+              <Badge tone="danger">{t.wrongCount(row.wrongCount)}</Badge>
               {/* Whether an answer was right waits for the answers (ADR-004). */}
               {row.practicable && row.correctStreak === RESOLVE_STREAK - 1 && (
-                <span className="flex items-center gap-1 rounded-full bg-success-soft px-2.5 py-1 font-semibold text-success-text">
+                <Badge tone="success">
                   <Check aria-hidden className="size-3" strokeWidth={3} />
                   {t.almost}
-                </span>
+                </Badge>
               )}
               {!row.practicable && (
-                <span className="flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-muted-foreground">
+                <Badge tone="neutral">
                   <EyeOff aria-hidden className="size-3" />
                   {t.hidden}
-                </span>
+                </Badge>
               )}
             </div>
             {q ? (

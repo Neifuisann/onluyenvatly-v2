@@ -1,5 +1,6 @@
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
+import { SegmentedNav } from "@/components/segmented-nav";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -165,32 +166,15 @@ export function FilterBar({
         </div>
 
         <div className="flex items-center gap-2">
-          <ul
-            aria-label={t.gradeGroup}
-            className="flex max-w-full overflow-x-auto rounded-full bg-muted p-1 [scrollbar-width:none]"
-          >
-            {GRADES.map((g) => {
-              const active = filters.grade === g;
-              return (
-                <li key={g ?? "all"} className="shrink-0">
-                  <Link
-                    href={catalogHref(filters, { grade: g, page: 1 }, basePath)}
-                    prefetch={false}
-                    scroll={false}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "inline-flex h-9 items-center whitespace-nowrap rounded-full px-3.5 font-medium text-sm transition-[background-color,color,box-shadow] duration-150",
-                      active
-                        ? "bg-surface text-foreground shadow-card"
-                        : "text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    {g ? t.grade(g) : t.gradeAll}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+          <SegmentedNav
+            label={t.gradeGroup}
+            items={GRADES.map((g) => ({
+              key: String(g ?? "all"),
+              href: catalogHref(filters, { grade: g, page: 1 }, basePath),
+              label: g ? t.grade(g) : t.gradeAll,
+              active: filters.grade === g,
+            }))}
+          />
           {/* Phones keep the grade chips whole; the panel has the same link. */}
           {hasFilters(filters) && (
             <Link

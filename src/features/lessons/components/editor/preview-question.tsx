@@ -10,6 +10,7 @@ import {
   X,
 } from "lucide-react";
 import { QuestionImage } from "@/components/math-text/question-image";
+import { Badge } from "@/components/ui/badge";
 import { formatScore } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { questionTypeLabels, editorCopy as t } from "../../messages";
@@ -75,9 +76,9 @@ export function PreviewQuestion({
     >
       {!onGoTo ? (
         <header className="flex flex-wrap items-center gap-2 text-muted-foreground text-sm">
-          <span className="num rounded-full bg-ink px-3 py-1 font-bold font-display text-ink-foreground text-sm">
+          <Badge tone="ink" size="md" className="num font-bold font-display">
             {t.questionLabel(index + 1)}
-          </span>
+          </Badge>
           <span className="font-medium">{questionTypeLabels[q.type]}</span>
           <span aria-hidden>·</span>
           <span className="num">{formatScore(points)}đ</span>
@@ -95,9 +96,9 @@ export function PreviewQuestion({
             aria-label={t.goToQuestion(index + 1)}
             className="group -m-1.5 flex w-[calc(100%+0.75rem)] flex-wrap items-center gap-2 rounded-lg p-1.5 text-left text-muted-foreground text-sm transition-colors hover:bg-muted/60"
           >
-            <span className="num rounded-full bg-ink px-3 py-1 font-bold font-display text-ink-foreground text-sm">
+            <Badge tone="ink" size="md" className="num font-bold font-display">
               {t.questionLabel(index + 1)}
-            </span>
+            </Badge>
             <span className="font-medium">{questionTypeLabels[q.type]}</span>
             <span aria-hidden>·</span>
             <span className="num">{formatScore(points)}đ</span>

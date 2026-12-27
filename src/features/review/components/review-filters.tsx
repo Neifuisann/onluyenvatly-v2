@@ -1,8 +1,7 @@
-import Link from "next/link";
+import { SegmentedNav } from "@/components/segmented-nav";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/input";
 import { QUESTION_TYPES } from "@/features/lessons/schema";
-import { cn } from "@/lib/utils";
 import {
   type BankSummary,
   type ReviewParams,
@@ -22,13 +21,6 @@ export function ReviewFilters({
   summary: BankSummary;
 }) {
   const typeCount = QUESTION_TYPES.reduce((s, q) => s + summary.types[q], 0);
-  const chip = (active: boolean) =>
-    cn(
-      "flex min-h-10 items-center rounded-full px-3.5 font-medium text-sm transition-[background-color,color,box-shadow]",
-      active
-        ? "bg-surface text-foreground shadow-card"
-        : "text-muted-foreground hover:text-foreground",
-    );
   return (
     <section aria-label={t.filtersLabel} className="flex flex-col gap-4">
       {summary.chapters.length > 0 && (
@@ -62,30 +54,23 @@ export function ReviewFilters({
           </Button>
         </form>
       )}
-      <nav
-        aria-label={t.type}
-        className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-muted p-1 [scrollbar-width:none] [&>*]:shrink-0"
-      >
-        <Link
-          href={reviewHref(params, { type: null })}
-          prefetch={false}
-          aria-current={params.type === null ? "page" : undefined}
-          className={chip(params.type === null)}
-        >
-          {t.withCount(t.allTypes, typeCount)}
-        </Link>
-        {QUESTION_TYPES.map((q) => (
-          <Link
-            key={q}
-            href={reviewHref(params, { type: q })}
-            prefetch={false}
-            aria-current={params.type === q ? "page" : undefined}
-            className={chip(params.type === q)}
-          >
-            {t.withCount(t.types[q], summary.types[q])}
-          </Link>
-        ))}
-      </nav>
+      <SegmentedNav
+        label={t.type}
+        items={[
+          {
+            key: "all",
+            href: reviewHref(params, { type: null }),
+            label: t.withCount(t.allTypes, typeCount),
+            active: params.type === null,
+          },
+          ...QUESTION_TYPES.map((q) => ({
+            key: q,
+            href: reviewHref(params, { type: q }),
+            label: t.withCount(t.types[q], summary.types[q]),
+            active: params.type === q,
+          })),
+        ]}
+      />
     </section>
   );
 }

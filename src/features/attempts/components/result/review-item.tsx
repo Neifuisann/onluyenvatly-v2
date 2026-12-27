@@ -9,6 +9,7 @@ import {
 import type { ReactNode } from "react";
 import { MathText } from "@/components/math-text/math-text";
 import { QuestionImage } from "@/components/math-text/question-image";
+import { Badge } from "@/components/ui/badge";
 import type { AttemptAnswer } from "@/db/schema";
 import { OPTION_LETTERS, type Outcome } from "@/features/grading/domain/grade";
 import type { McqQuestion, TfQuestion } from "@/features/lessons/schema";
@@ -61,10 +62,10 @@ export function ReviewItem({
         </h3>
         <p className="flex flex-wrap items-center gap-2 text-sm">
           {hinted && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 font-medium">
-              <Lightbulb aria-hidden className="size-4" />
+            <Badge tone="strong" size="md">
+              <Lightbulb aria-hidden />
               {hintCopy.opened}
-            </span>
+            </Badge>
           )}
           <span
             className={cn(

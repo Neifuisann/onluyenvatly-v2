@@ -8,6 +8,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatVideoTime, videoTimeOf } from "@/features/lessons/domain/video";
 import type { Question } from "@/features/lessons/schema";
@@ -252,10 +253,10 @@ export function VideoTimeChip({
   return (
     <div className="flex flex-wrap items-center gap-2 border-border/70 border-t pt-3 text-sm dark:border-border">
       {at === undefined ? (
-        <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 font-medium text-muted-foreground text-xs">
-          <MonitorPlay aria-hidden className="size-3.5" />
+        <Badge tone="neutral">
+          <MonitorPlay aria-hidden />
           {t.atEndChip}
-        </span>
+        </Badge>
       ) : (
         <span className="inline-flex items-center overflow-hidden rounded-full bg-primary-soft font-semibold text-primary text-xs">
           <button

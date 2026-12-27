@@ -1,7 +1,9 @@
 "use client";
 
 import { type ReactNode, useState, useTransition } from "react";
+import { FormStatus } from "@/components/form-status";
 import { Button } from "@/components/ui/button";
+import { ChoiceCard, ChoiceText, Switch } from "@/components/ui/choice";
 import {
   cancelAccountDeletion,
   revokeMySession,
@@ -16,9 +18,8 @@ export function PrivacyToggle({ initial }: { initial: boolean }) {
   const [pending, start] = useTransition();
   return (
     <div className="space-y-2">
-      <label className="flex min-h-11 cursor-pointer items-start gap-3">
-        <input
-          type="checkbox"
+      <ChoiceCard>
+        <Switch
           checked={checked}
           disabled={pending}
           aria-describedby="initials-hint"
@@ -35,28 +36,16 @@ export function PrivacyToggle({ initial }: { initial: boolean }) {
               );
             });
           }}
-          className="mt-0.5 size-5 shrink-0 accent-primary"
         />
-        <span>
-          <span className="font-medium">{t.initialsLabel}</span>
-          <span
-            id="initials-hint"
-            className="block text-muted-foreground text-sm"
-          >
-            {t.initialsHint}
-          </span>
-        </span>
-      </label>
-      <p
-        aria-live="polite"
-        className={
-          message?.ok === false
-            ? "text-danger-text text-sm"
-            : "text-muted-foreground text-sm"
-        }
-      >
+        <ChoiceText
+          label={t.initialsLabel}
+          hint={t.initialsHint}
+          hintId="initials-hint"
+        />
+      </ChoiceCard>
+      <FormStatus tone={message?.ok === false ? "error" : "success"}>
         {message?.text}
-      </p>
+      </FormStatus>
     </div>
   );
 }

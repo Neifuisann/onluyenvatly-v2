@@ -18,6 +18,7 @@ import {
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { MathText } from "@/components/math-text/math-text";
+import { badgeVariants } from "@/components/ui/badge";
 import { cardClass } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { lessonTopic } from "../domain/topic";
@@ -101,19 +102,19 @@ export function LessonOverviewContent({
             {(lesson.status !== "published" || lesson.game || lesson.video) && (
               <div className="flex flex-wrap gap-2">
                 {lesson.status !== "published" && (
-                  <p className="inline-flex rounded-full bg-accent-soft px-3 py-1 font-semibold text-accent-text text-sm">
+                  <p className={badgeVariants({ tone: "accent", size: "md" })}>
                     {t.unpublished}
                   </p>
                 )}
                 {lesson.game && (
-                  <p className="inline-flex items-center gap-1.5 rounded-full bg-danger-soft px-3 py-1 font-semibold text-danger-text text-sm">
-                    <Gamepad2 aria-hidden className="size-4" />
+                  <p className={badgeVariants({ tone: "danger", size: "md" })}>
+                    <Gamepad2 aria-hidden />
                     {t.game}
                   </p>
                 )}
                 {lesson.video && (
-                  <p className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 font-semibold text-primary text-sm">
-                    <MonitorPlay aria-hidden className="size-4" />
+                  <p className={badgeVariants({ tone: "primary", size: "md" })}>
+                    <MonitorPlay aria-hidden />
                     {t.video}
                   </p>
                 )}
@@ -150,7 +151,7 @@ export function LessonOverviewContent({
               {lesson.tags.map((tag) => (
                 <li
                   key={tag}
-                  className="rounded-full bg-muted px-3 py-1 font-medium text-muted-foreground text-sm"
+                  className={badgeVariants({ tone: "neutral", size: "md" })}
                 >
                   #{tag}
                 </li>
