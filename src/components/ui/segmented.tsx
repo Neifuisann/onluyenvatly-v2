@@ -27,7 +27,8 @@ export type SegmentedOption<V extends string> = {
  * One choice from a few (sort order, grade, view). Native radios in a
  * fieldset: arrow keys move between options, forms post the value without
  * JavaScript, and the checked pill is styled by `:has(:checked)`, so it is
- * right before hydration too.
+ * right before hydration too. Each radio covers its pill (transparent), so
+ * a tap or a test's `check()` reaches the input, not a label over it.
  */
 export function SegmentedControl<V extends string>({
   legend,
@@ -69,6 +70,7 @@ export function SegmentedControl<V extends string>({
           key={o.value}
           className={cn(
             segmentedItemClass,
+            "relative",
             fill && "flex-1",
             "has-checked:bg-surface has-checked:text-foreground has-checked:shadow-card has-disabled:cursor-not-allowed has-focus-visible:outline-2 has-focus-visible:outline-ring has-focus-visible:-outline-offset-2",
           )}
@@ -79,7 +81,8 @@ export function SegmentedControl<V extends string>({
             value={o.value}
             aria-label={o.ariaLabel}
             disabled={o.disabled}
-            className="sr-only"
+            // Over the whole pill, invisible: a tap lands on the radio itself.
+            className="absolute inset-0 m-0 cursor-pointer appearance-none rounded-full opacity-0 disabled:cursor-not-allowed"
             {...(value !== undefined
               ? { checked: value === o.value }
               : { defaultChecked: defaultValue === o.value })}
