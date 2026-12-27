@@ -27,6 +27,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { Dialog } from "@/components/ui/dialog";
+import { SegmentedControl } from "@/components/ui/segmented";
 import { Skeleton } from "@/components/ui/skeleton";
 import { pointsPlan } from "@/features/grading/domain/points";
 import {
@@ -240,36 +241,34 @@ export function ContentStep({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <fieldset className="m-2 mb-0 flex shrink-0 rounded-full bg-muted p-1 lg:hidden">
-        <legend className="sr-only">{t.paneLabel}</legend>
-        {(["edit", "preview"] as const).map((p) => {
-          const Icon = p === "edit" ? Code : Eye;
-          const checked =
-            p === "preview" ? view === "preview" : view !== "preview";
-          return (
-            <label
-              key={p}
-              className={cn(
-                "flex h-10 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full font-semibold text-sm transition-[background-color,color,box-shadow] duration-150 has-focus-visible:outline-2 has-focus-visible:outline-ring",
-                checked
-                  ? "bg-surface text-foreground shadow-card"
-                  : "text-muted-foreground",
-              )}
-            >
-              <input
-                type="radio"
-                name="editor-pane"
-                value={p}
-                checked={checked}
-                onChange={() => setView(p)}
-                className="sr-only"
-              />
-              <Icon aria-hidden className="size-4" />
-              {p === "edit" ? t.paneEdit : t.panePreview}
-            </label>
-          );
-        })}
-      </fieldset>
+      <SegmentedControl
+        legend={t.paneLabel}
+        name="editor-pane"
+        fill
+        className="m-2 mb-0 w-auto shrink-0 lg:hidden"
+        value={view === "preview" ? "preview" : "edit"}
+        onValueChange={setView}
+        options={[
+          {
+            value: "edit",
+            label: (
+              <>
+                <Code aria-hidden />
+                {t.paneEdit}
+              </>
+            ),
+          },
+          {
+            value: "preview",
+            label: (
+              <>
+                <Eye aria-hidden />
+                {t.panePreview}
+              </>
+            ),
+          },
+        ]}
+      />
 
       <div ref={panes} className="flex min-h-0 flex-1">
         {/* ───────────── Preview pane ───────────── */}

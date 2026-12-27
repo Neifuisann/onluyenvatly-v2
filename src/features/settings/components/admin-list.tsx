@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import { formatDateTime } from "@/lib/dates";
 import type { AdminAccountRow } from "../admin-queries";
 import { settingsCopy as t } from "../messages";
@@ -21,14 +22,10 @@ export function AdminList({
         <li key={a.id} className="px-4 py-3">
           <div className="flex flex-wrap items-center gap-2">
             <span className="break-words font-medium">{a.fullName}</span>
-            <span className="rounded-full bg-muted px-2 py-0.5 font-medium text-muted-foreground text-xs">
+            <Badge tone="neutral">
               {a.role === "admin" ? t.roleAdmin : t.roleTeacher}
-            </span>
-            {a.id === currentId && (
-              <span className="rounded-full bg-primary-soft px-2 py-0.5 font-medium text-primary text-xs">
-                {t.you}
-              </span>
-            )}
+            </Badge>
+            {a.id === currentId && <Badge tone="primary">{t.you}</Badge>}
           </div>
           <p className="mt-1 break-words text-muted-foreground text-xs">
             {[

@@ -3,10 +3,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AppShell } from "@/components/app-shell/app-shell";
 import { EmptyState } from "@/components/empty-state";
+import { FormField } from "@/components/form-field";
+import { FormStatus } from "@/components/form-status";
 import { MathText } from "@/components/math-text/math-text";
 import { PublicHeader } from "@/components/public-header";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -16,8 +19,17 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Input, Select } from "@/components/ui/input";
+import {
+  Checkbox,
+  ChoiceCard,
+  ChoiceText,
+  Radio,
+  Switch,
+} from "@/components/ui/choice";
+import { Input, Select, Textarea } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SearchInput } from "@/components/ui/search-input";
+import { SegmentedControl } from "@/components/ui/segmented";
 import { Skeleton } from "@/components/ui/skeleton";
 import { env } from "@/lib/env.server";
 
@@ -172,6 +184,73 @@ export default function DevUiPage() {
                 <option value="11">11</option>
                 <option value="12">12</option>
               </Select>
+            </div>
+          </div>
+        </Section>
+
+        <Section title="Nhãn">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge>Lưu trữ</Badge>
+            <Badge tone="strong">7,5 điểm</Badge>
+            <Badge tone="primary">Bạn</Badge>
+            <Badge tone="accent">2 yêu cầu</Badge>
+            <Badge tone="warning" dot>
+              Chờ duyệt
+            </Badge>
+            <Badge tone="success" dot>
+              Đã xuất bản
+            </Badge>
+            <Badge tone="danger" dot>
+              Bị từ chối
+            </Badge>
+            <Badge tone="ink">Câu 7</Badge>
+            <Badge tone="neutral" size="md">
+              Lớp 12A1
+            </Badge>
+          </div>
+        </Section>
+
+        <Section title="Lựa chọn">
+          <div className="grid max-w-xl gap-4">
+            <SearchInput aria-label="Tìm bài" placeholder="Tìm theo tên bài" />
+            <SegmentedControl
+              legend="Sắp xếp"
+              name="dev-sort"
+              defaultValue="recent"
+              options={[
+                { value: "recent", label: "Mới nộp" },
+                { value: "name", label: "Tên" },
+                { value: "score", label: "Điểm" },
+              ]}
+            />
+            <ChoiceCard>
+              <Switch name="dev-shuffle" defaultChecked />
+              <ChoiceText
+                label="Trộn thứ tự đáp án"
+                hint="Mỗi học sinh một thứ tự khác."
+              />
+            </ChoiceCard>
+            <fieldset className="grid gap-2">
+              <legend className="mb-2 font-semibold text-sm">Vai trò</legend>
+              <ChoiceCard>
+                <Radio name="dev-role" value="teacher" defaultChecked />
+                <ChoiceText label="Giáo viên" hint="Chỉ thấy lớp của mình." />
+              </ChoiceCard>
+              <ChoiceCard>
+                <Radio name="dev-role" value="admin" />
+                <ChoiceText label="Quản trị viên" hint="Thấy toàn bộ." />
+              </ChoiceCard>
+            </fieldset>
+            <label className="flex min-h-11 items-center gap-3 text-sm">
+              <Checkbox name="dev-key" />
+              Hiện đáp án
+            </label>
+            <FormField id="dev-note" label="Ghi chú" hint="Tối đa 300 ký tự.">
+              <Textarea id="dev-note" rows={3} />
+            </FormField>
+            <div className="flex flex-wrap items-center gap-3">
+              <FormStatus>Đã lưu.</FormStatus>
+              <FormStatus tone="error">Tên lớp đã có.</FormStatus>
             </div>
           </div>
         </Section>

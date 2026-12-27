@@ -22,8 +22,16 @@ import {
 } from "react";
 import { SectionCard } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
+import {
+  Checkbox,
+  ChoiceCard,
+  ChoiceText,
+  Radio,
+  Switch as UiSwitch,
+} from "@/components/ui/choice";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SegmentedControl } from "@/components/ui/segmented";
 import {
   questionTexts,
   TexProvider,
@@ -220,31 +228,14 @@ function Workbench({
           <fieldset className="flex flex-col gap-2">
             <legend className="sr-only">{t.mode}</legend>
             {(["shuffle", "draw"] as const).map((m) => (
-              <label
-                key={m}
-                className={cn(
-                  "flex cursor-pointer items-start gap-3 rounded-md border-2 p-3 transition-colors",
-                  mode === m
-                    ? "border-primary bg-primary-soft"
-                    : "border-border hover:border-input",
-                )}
-              >
-                <input
-                  type="radio"
+              <ChoiceCard key={m}>
+                <Radio
                   name="mix-mode"
                   checked={mode === m}
                   onChange={() => set({ mode: m })}
-                  className="mt-1 size-4 shrink-0 accent-primary"
                 />
-                <span>
-                  <span className="block font-semibold">
-                    {t.modes[m].title}
-                  </span>
-                  <span className="block text-muted-foreground text-sm">
-                    {t.modes[m].body}
-                  </span>
-                </span>
-              </label>
+                <ChoiceText label={t.modes[m].title} hint={t.modes[m].body} />
+              </ChoiceCard>
             ))}
           </fieldset>
 
@@ -427,34 +418,37 @@ function Workbench({
           onPapers={rememberPapers}
         >
           <div className="flex flex-wrap items-center gap-3">
-            {/* biome-ignore lint/a11y/useSemanticElements: a pair of toggle buttons, not a form fieldset */}
-            <div
-              role="group"
-              aria-label={t.views}
-              className="flex rounded-full bg-muted p-1"
-            >
-              <ViewButton
-                on={view === "paper"}
-                onClick={() => setView("paper")}
-              >
-                <FileText aria-hidden className="size-4" />
-                {t.exam(exam?.code ?? "")}
-              </ViewButton>
-              <ViewButton
-                on={view === "answers"}
-                onClick={() => setView("answers")}
-              >
-                <TableProperties aria-hidden className="size-4" />
-                {t.answers}
-              </ViewButton>
-            </div>
+            <SegmentedControl
+              legend={t.views}
+              name="mixer-view"
+              value={view}
+              onValueChange={setView}
+              options={[
+                {
+                  value: "paper",
+                  label: (
+                    <span className="num inline-flex items-center gap-2">
+                      <FileText aria-hidden />
+                      {t.exam(exam?.code ?? "")}
+                    </span>
+                  ),
+                },
+                {
+                  value: "answers",
+                  label: (
+                    <>
+                      <TableProperties aria-hidden />
+                      {t.answers}
+                    </>
+                  ),
+                },
+              ]}
+            />
             {view === "paper" && (
               <label className="ml-auto flex min-h-11 cursor-pointer items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={showKeys}
                   onChange={(e) => setShowKeys(e.target.checked)}
-                  className="size-4 accent-primary"
                 />
                 {t.showKeys}
               </label>
@@ -569,11 +563,9 @@ function Downloads({
           </Button>
         </span>
         <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={job.solutions}
             onChange={(e) => onSolutions(e.target.checked)}
-            className="size-4 accent-primary"
           />
           <span>
             <span className="block font-medium">{t.withSolutions}</span>
@@ -864,37 +856,10 @@ function Switch({
         <span className="block font-medium text-sm">{label}</span>
         <span className="block text-muted-foreground text-xs">{hint}</span>
       </span>
-      <input
-        type="checkbox"
-        role="switch"
-        aria-checked={checked}
+      <UiSwitch
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="peer sr-only"
-      />
-      <span
-        aria-hidden
-        className="relative h-6 w-10 shrink-0 rounded-full bg-input transition-colors duration-150 after:absolute after:top-0.5 after:left-0.5 after:size-5 after:rounded-full after:bg-surface after:shadow-card after:transition-transform after:duration-150 peer-checked:bg-primary peer-checked:after:translate-x-4 peer-focus-visible:outline-2 peer-focus-visible:outline-ring peer-focus-visible:outline-offset-2"
       />
     </label>
-  );
-}
-
-function ViewButton({
-  on,
-  ...props
-}: { on: boolean } & React.ComponentProps<"button">) {
-  return (
-    <button
-      type="button"
-      aria-pressed={on}
-      className={cn(
-        "num inline-flex h-9 items-center gap-2 rounded-full px-3.5 font-medium text-sm transition-[background-color,color,box-shadow] duration-150",
-        on
-          ? "bg-surface text-foreground shadow-card"
-          : "text-muted-foreground hover:text-foreground",
-      )}
-      {...props}
-    />
   );
 }

@@ -1,14 +1,17 @@
 "use client";
 
-import { Search, Shuffle } from "lucide-react";
+import { Shuffle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useDeferredValue, useMemo, useState, useTransition } from "react";
 import { FormField, fieldA11y } from "@/components/form-field";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { cardClass } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/choice";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SearchInput } from "@/components/ui/search-input";
+import { SegmentedControl } from "@/components/ui/segmented";
 import { cn } from "@/lib/utils";
 import { composeLesson } from "../../admin-actions";
 import {
@@ -115,44 +118,30 @@ export function ComposePanel({ sources }: { sources: ComposeSource[] }) {
         ) : (
           <>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <div className="relative min-w-0 flex-1">
-                <Label htmlFor="compose-q" className="sr-only">
-                  {t.search}
-                </Label>
-                <Search
-                  aria-hidden
-                  className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground"
-                />
-                <Input
-                  id="compose-q"
-                  type="search"
-                  autoComplete="off"
-                  value={query}
-                  maxLength={80}
-                  placeholder={t.searchPlaceholder}
-                  onChange={(e) => setQuery(e.target.value)}
-                  className="rounded-full pl-11"
-                />
-              </div>
-              <fieldset className="flex w-fit rounded-full bg-muted p-1">
-                <legend className="sr-only">{t.gradeGroup}</legend>
-                {[null, ...GRADES].map((g) => (
-                  <button
-                    key={g ?? "all"}
-                    type="button"
-                    aria-pressed={grade === g}
-                    onClick={() => setGrade(g)}
-                    className={cn(
-                      "inline-flex h-9 items-center rounded-full px-3 font-medium text-sm transition-colors",
-                      grade === g
-                        ? "bg-surface text-foreground shadow-card"
-                        : "text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    {g ? t.grade(g) : t.gradeAll}
-                  </button>
-                ))}
-              </fieldset>
+              <Label htmlFor="compose-q" className="sr-only">
+                {t.search}
+              </Label>
+              <SearchInput
+                wrapperClassName="min-w-0 flex-1"
+                id="compose-q"
+                value={query}
+                maxLength={80}
+                placeholder={t.searchPlaceholder}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+              <SegmentedControl
+                legend={t.gradeGroup}
+                name="compose-grade"
+                value={grade === null ? "all" : String(grade)}
+                onValueChange={(v) => setGrade(v === "all" ? null : Number(v))}
+                options={[
+                  { value: "all", label: t.gradeAll },
+                  ...GRADES.map((g) => ({
+                    value: String(g),
+                    label: t.grade(g),
+                  })),
+                ]}
+              />
             </div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
               <p className="num font-semibold">{t.selected(chosen.length)}</p>
@@ -188,11 +177,10 @@ export function ComposePanel({ sources }: { sources: ComposeSource[] }) {
                           checked && "bg-primary-soft/50 hover:bg-primary-soft",
                         )}
                       >
-                        <input
-                          type="checkbox"
+                        <Checkbox
                           checked={checked}
                           onChange={() => toggle(s.id)}
-                          className="mt-0.5 size-5 shrink-0 accent-primary"
+                          className="mt-0.5"
                         />
                         <span className="min-w-0 flex-1 space-y-1">
                           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">

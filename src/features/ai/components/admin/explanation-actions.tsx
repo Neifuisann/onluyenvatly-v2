@@ -4,6 +4,8 @@ import { Check, Pencil, RefreshCw } from "lucide-react";
 import { useId, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import type { Result } from "@/lib/result";
 import {
   approveExplanation,
@@ -52,16 +54,14 @@ export function ExplanationActions({
           );
         }}
       >
-        <label htmlFor={fieldId} className="font-medium text-sm">
-          {t.editLabel}
-        </label>
-        <textarea
+        <Label htmlFor={fieldId}>{t.editLabel}</Label>
+        <Textarea
           id={fieldId}
           aria-describedby={`${fieldId}-hint`}
           rows={8}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          className="min-h-40 w-full rounded-md border border-input bg-surface px-3 py-2 font-mono text-sm focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-ring/40"
+          className="min-h-40 font-mono text-sm"
         />
         <p id={`${fieldId}-hint`} className="text-muted-foreground text-xs">
           {t.editHint}

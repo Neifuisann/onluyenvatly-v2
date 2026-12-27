@@ -1,11 +1,11 @@
 "use client";
 
-import { ChevronRight, Search } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useDeferredValue, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cardClass } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { SearchInput } from "@/components/ui/search-input";
 import type { ComposeSource } from "@/features/lessons/domain/compose";
 import { foldVietnamese } from "@/features/lessons/domain/topic";
 import { cn } from "@/lib/utils";
@@ -31,20 +31,12 @@ export function SourcePicker({ sources }: { sources: ComposeSource[] }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="relative">
-        <Search
-          aria-hidden
-          className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground"
-        />
-        <Input
-          type="search"
-          aria-label={t.search}
-          placeholder={t.searchPlaceholder}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          className="pl-12"
-        />
-      </div>
+      <SearchInput
+        aria-label={t.search}
+        placeholder={t.searchPlaceholder}
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+      />
       {shown.length === 0 ? (
         <output className="block py-8 text-center text-muted-foreground">
           {t.noMatch}

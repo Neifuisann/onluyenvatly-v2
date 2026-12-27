@@ -1,11 +1,11 @@
 "use client";
 
-import { Search } from "lucide-react";
 import Link from "next/link";
 import { useDeferredValue, useMemo, useState } from "react";
 import { Avatar } from "@/components/app-shell/user-menu";
 import { cardClass } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { SearchInput } from "@/components/ui/search-input";
+import { SegmentedControl } from "@/components/ui/segmented";
 import { formatScore } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
@@ -53,47 +53,26 @@ export function LessonStudents({
   return (
     <section aria-label={t.listLabel} className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
-        <div className="relative min-w-0 flex-1 basis-64">
-          <label htmlFor="student-search" className="sr-only">
-            {t.searchLabel}
-          </label>
-          <Search
-            aria-hidden
-            className="-translate-y-1/2 pointer-events-none absolute top-1/2 left-4 size-4 text-muted-foreground"
-          />
-          <Input
-            id="student-search"
-            type="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder={t.searchPlaceholder}
-            className="h-11 pl-10"
-          />
-        </div>
-        <fieldset className="flex w-fit rounded-full bg-muted p-1">
-          <legend className="sr-only">{t.sortLabel}</legend>
-          {STUDENT_SORTS.map((key) => (
-            <label
-              key={key}
-              className={cn(
-                "inline-flex h-9 cursor-pointer items-center rounded-full px-3.5 font-medium text-sm transition-[background-color,color,box-shadow] has-focus-visible:ring-2 has-focus-visible:ring-primary",
-                sort === key
-                  ? "bg-surface text-foreground shadow-card"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              <input
-                type="radio"
-                name="student-sort"
-                value={key}
-                checked={sort === key}
-                onChange={() => setSort(key)}
-                className="sr-only"
-              />
-              {t.sorts[key]}
-            </label>
-          ))}
-        </fieldset>
+        <label htmlFor="student-search" className="sr-only">
+          {t.searchLabel}
+        </label>
+        <SearchInput
+          wrapperClassName="min-w-0 flex-1 basis-64"
+          id="student-search"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder={t.searchPlaceholder}
+        />
+        <SegmentedControl
+          legend={t.sortLabel}
+          name="student-sort"
+          value={sort}
+          onValueChange={setSort}
+          options={STUDENT_SORTS.map((key) => ({
+            value: key,
+            label: t.sorts[key],
+          }))}
+        />
       </div>
       <p aria-live="polite" className="text-muted-foreground text-sm">
         {t.shown(shown.length, rows.length)}

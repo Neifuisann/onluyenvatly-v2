@@ -2,6 +2,7 @@
 
 import { Check, LoaderCircle } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { importCopy as t } from "../../messages";
 
@@ -58,9 +59,9 @@ export function ImportProgress({
           className="mt-0.5 size-5 shrink-0 animate-spin text-primary motion-reduce:animate-none"
         />
         <output className="min-w-0 flex-1 font-semibold">{message}</output>
-        <span className="num shrink-0 rounded-full bg-surface px-2.5 py-0.5 font-semibold text-muted-foreground text-xs shadow-card">
+        <Badge tone="surface" className="num text-muted-foreground">
           {t.elapsed(seconds)}
-        </span>
+        </Badge>
       </div>
 
       <div className="h-1.5 overflow-hidden rounded-full bg-surface">

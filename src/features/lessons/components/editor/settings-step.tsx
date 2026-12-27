@@ -12,7 +12,13 @@ import {
 import type * as React from "react";
 import { FormField, fieldA11y } from "@/components/form-field";
 import { Alert } from "@/components/ui/alert";
-import { Input, Select } from "@/components/ui/input";
+import {
+  ChoiceText,
+  choiceCardClass,
+  Radio,
+  Switch,
+} from "@/components/ui/choice";
+import { Input, Select, Textarea } from "@/components/ui/input";
 import { mergeTags } from "@/features/ai/domain/lesson-helpers";
 import { lessonHelpersCopy } from "@/features/ai/messages";
 import { SUBJECT_CODES, SUBJECTS, type Subject } from "@/lib/subjects";
@@ -94,26 +100,17 @@ export function SettingsStep({
     hint?: string,
   ) => (
     <label className={rowClass}>
-      <input
-        type="checkbox"
+      <Switch
         name={field}
         checked={form[field]}
         onChange={(e) => onChange({ [field]: e.target.checked })}
         aria-describedby={hint ? `settings-${field}-hint` : undefined}
-        className="mt-0.5 size-5 shrink-0 accent-primary"
       />
-      <span className="min-w-0">
-        <span className="block font-medium">{t[field]}</span>
-        {hint && (
-          <span
-            id={`settings-${field}-hint`}
-            aria-hidden
-            className="mt-0.5 block text-muted-foreground text-sm"
-          >
-            {hint}
-          </span>
-        )}
-      </span>
+      <ChoiceText
+        label={t[field]}
+        hint={hint}
+        hintId={`settings-${field}-hint`}
+      />
     </label>
   );
 
@@ -138,7 +135,7 @@ export function SettingsStep({
           hint={t.descriptionHint}
           error={errorOf("description")}
         >
-          <textarea
+          <Textarea
             {...text("description")}
             {...fieldA11y(
               "settings-description",
@@ -147,7 +144,6 @@ export function SettingsStep({
             )}
             rows={3}
             maxLength={2000}
-            className="min-h-20 w-full rounded-md border border-input bg-surface px-3 py-2 text-base focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-ring/40 aria-invalid:border-danger-text"
           />
         </FormField>
         <AiHelper
@@ -508,8 +504,7 @@ export function SettingsStep({
 }
 
 /** A large tappable row for a checkbox or radio (07 §4, like the review page). */
-const rowClass =
-  "flex min-h-12 cursor-pointer items-start gap-3 rounded-md border border-border/80 bg-surface px-3.5 py-3 text-sm transition-[border-color,background-color] duration-150 hover:border-primary/50 has-checked:border-primary has-checked:bg-primary-soft has-focus-visible:outline-2 has-focus-visible:outline-ring dark:border-border";
+const rowClass = choiceCardClass;
 
 function Section({
   id,
@@ -573,24 +568,13 @@ function Choice<V extends string>({
       </legend>
       {options.map(([v, label, hint]) => (
         <label key={v} className={cn(rowClass, !hint && "items-center")}>
-          <input
-            type="radio"
+          <Radio
             name={name}
             value={v}
             checked={value === v}
             onChange={() => onChange(v)}
-            className={cn("size-5 shrink-0 accent-primary", hint && "mt-0.5")}
           />
-          {hint ? (
-            <span className="min-w-0">
-              <span className="block font-medium">{label}</span>
-              <span className="mt-0.5 block text-muted-foreground text-sm">
-                {hint}
-              </span>
-            </span>
-          ) : (
-            label
-          )}
+          <ChoiceText label={label} hint={hint} />
         </label>
       ))}
       {error && (

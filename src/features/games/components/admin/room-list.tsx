@@ -1,5 +1,6 @@
 import { AlarmClock, ChevronRight, Skull, Users } from "lucide-react";
 import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
 import { formatDateTime } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { gameCopy } from "../../messages";
@@ -49,16 +50,16 @@ export function RoomList({ rooms }: { rooms: HostRoomItem[] }) {
                   {t.status[room.status]}
                 </span>
                 {room.status === "lobby" && room.scheduledAt && (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent-soft px-2.5 py-0.5 font-semibold text-accent-text text-xs">
-                    <AlarmClock aria-hidden className="size-3.5" />
+                  <Badge tone="accent">
+                    <AlarmClock aria-hidden />
                     {t.scheduled(formatDateTime(room.scheduledAt))}
-                  </span>
+                  </Badge>
                 )}
                 {room.mode === "zombie" && (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-muted px-2.5 py-0.5 font-semibold text-muted-foreground text-xs">
-                    <Skull aria-hidden className="size-3.5" />
+                  <Badge tone="neutral">
+                    <Skull aria-hidden />
                     {t.zombie}
-                  </span>
+                  </Badge>
                 )}
               </span>
               <span className="num flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground text-sm">

@@ -1,11 +1,14 @@
 "use client";
 
-import { Check, EyeOff, Flag, Search, Skull, X } from "lucide-react";
+import { Check, EyeOff, Flag, Skull, X } from "lucide-react";
 import { type ReactNode, useActionState, useMemo, useState } from "react";
 import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ChoiceCard, ChoiceText, Switch } from "@/components/ui/choice";
 import { Input, Select } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SearchInput } from "@/components/ui/search-input";
 import { GAME_SECONDS, type QuestionType } from "@/features/lessons/schema";
 import { cn } from "@/lib/utils";
 import { createGameAction } from "../../admin-actions";
@@ -93,24 +96,15 @@ function RuleToggle({
   children?: ReactNode;
 }) {
   return (
-    <div className="rounded-md border border-border px-3.5 py-2.5 has-[:checked]:border-primary has-[:checked]:bg-primary-soft">
-      <label className="flex cursor-pointer items-start gap-3">
-        <input
-          type="checkbox"
+    <div className="rounded-md border border-border/80 bg-surface transition-[border-color,background-color] duration-150 has-checked:border-primary has-checked:bg-primary-soft dark:border-border">
+      <ChoiceCard className="border-0 bg-transparent has-checked:bg-transparent">
+        <Switch
           name={name}
           checked={checked}
           onChange={onChange && ((e) => onChange(e.target.checked))}
-          className="peer sr-only"
         />
-        <span
-          aria-hidden
-          className="relative mt-0.5 h-5 w-9 shrink-0 rounded-full bg-input transition-colors after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:bg-surface after:shadow-card after:transition-transform peer-checked:bg-primary peer-checked:after:translate-x-4 peer-focus-visible:ring-2 peer-focus-visible:ring-ring"
-        />
-        <span className="flex-1">
-          <span className="block font-semibold text-sm">{label}</span>
-          <span className="block text-muted-foreground text-xs">{hint}</span>
-        </span>
-      </label>
+        <ChoiceText label={label} hint={hint} />
+      </ChoiceCard>
       {children}
     </div>
   );
@@ -235,23 +229,15 @@ export function CreateGameForm({ lessons }: { lessons: LessonChoice[] }) {
               ))}
             </ul>
           )}
-          <div className="relative">
-            <Label htmlFor="lesson-search" className="sr-only">
-              {t.lessonSearch}
-            </Label>
-            <Search
-              aria-hidden
-              className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
-            />
-            <Input
-              id="lesson-search"
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t.lessonSearchPlaceholder}
-              className="pl-10"
-            />
-          </div>
+          <Label htmlFor="lesson-search" className="sr-only">
+            {t.lessonSearch}
+          </Label>
+          <SearchInput
+            id="lesson-search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t.lessonSearchPlaceholder}
+          />
           <fieldset
             aria-describedby={
               failed?.fieldErrors?.lessonIds ? "lessons-error" : undefined
@@ -317,12 +303,12 @@ export function CreateGameForm({ lessons }: { lessons: LessonChoice[] }) {
                           </span>
                         </span>
                         {!l.allowed && (
-                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-muted-foreground text-xs">
-                            <EyeOff aria-hidden className="size-3.5" />
+                          <Badge tone="neutral">
+                            <EyeOff aria-hidden />
                             <span className="max-sm:sr-only">
                               {t.lessonHidden}
                             </span>
-                          </span>
+                          </Badge>
                         )}
                       </label>
                     </li>

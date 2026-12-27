@@ -23,6 +23,7 @@ import {
   useState,
   useTransition,
 } from "react";
+import { FormStatus } from "@/components/form-status";
 import { Button } from "@/components/ui/button";
 import { cardClass } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
@@ -236,15 +237,12 @@ export function LessonTable({
 
   return (
     <div className="flex flex-col gap-3">
-      <output
-        aria-live="polite"
-        className={cn(
-          "min-h-5 text-sm empty:hidden",
-          message?.error ? "text-danger-text" : "text-muted-foreground",
-        )}
+      <FormStatus
+        tone={message?.error ? "error" : "success"}
+        className="empty:hidden"
       >
         {message?.text}
-      </output>
+      </FormStatus>
       <div className={cn(cardClass, "overflow-hidden")}>
         <table className="w-full border-collapse text-sm">
           <thead className="whitespace-nowrap border-b bg-muted/50 text-left text-muted-foreground text-xs">

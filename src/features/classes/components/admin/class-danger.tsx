@@ -2,10 +2,10 @@
 
 import { Archive, ArchiveRestore, Trash2 } from "lucide-react";
 import { useState, useTransition } from "react";
+import { ConfirmButton } from "@/components/confirm-button";
 import { Button } from "@/components/ui/button";
 import { archiveClass, deleteClass } from "../../actions";
 import { classesCopy as t } from "../../messages";
-import { ConfirmButton } from "./confirm-button";
 
 /** Archive / restore and delete a class (B-03). */
 export function ClassDanger({

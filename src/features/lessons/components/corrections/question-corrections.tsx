@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState, useTransition } from "react";
+import { FormStatus } from "@/components/form-status";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -128,15 +129,12 @@ export function QuestionCorrections({
   return (
     <TexProvider texts={texts}>
       <div className="sticky top-0 z-20 -mx-4 flex flex-wrap items-center gap-3 border-b bg-background/95 px-4 py-3 backdrop-blur max-lg:top-[6.75rem] sm:mx-0 sm:rounded-lg sm:border sm:px-4">
-        <output
-          aria-live="polite"
-          className={cn(
-            "min-w-0 flex-1 text-sm",
-            message?.error ? "text-danger-text" : "text-muted-foreground",
-          )}
+        <FormStatus
+          tone={message?.error ? "error" : "neutral"}
+          className="min-w-0 flex-1"
         >
           {message?.text ?? t.changes(corrections.length)}
-        </output>
+        </FormStatus>
         <Button
           variant="secondary"
           size="sm"

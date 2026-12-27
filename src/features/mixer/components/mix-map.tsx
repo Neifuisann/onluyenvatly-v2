@@ -10,6 +10,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { SegmentedControl } from "@/components/ui/segmented";
 import { QUESTION_TYPES } from "@/features/lessons/domain/question-types";
 import { questionTypeLabels } from "@/features/lessons/messages";
 import type { Question, QuestionType } from "@/features/lessons/schema";
@@ -446,29 +447,17 @@ export function MixMap({
             types.length > 1 && <Legend types={types} />
           )}
         </div>
-        {/* biome-ignore lint/a11y/useSemanticElements: a pair of toggle buttons, not a form fieldset */}
-        <div
-          role="group"
-          aria-label={m.face}
-          className="flex shrink-0 rounded-full bg-muted p-1"
-        >
-          {(["source", "answer"] as const).map((f) => (
-            <button
-              key={f}
-              type="button"
-              aria-pressed={face === f}
-              onClick={() => turn(f)}
-              className={cn(
-                "h-9 rounded-full px-3.5 font-medium text-sm transition-[background-color,color,box-shadow] duration-150",
-                face === f
-                  ? "bg-surface text-foreground shadow-card"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {m.faces[f]}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          legend={m.face}
+          name="mix-map-face"
+          className="shrink-0"
+          value={face}
+          onValueChange={turn}
+          options={(["source", "answer"] as const).map((f) => ({
+            value: f,
+            label: m.faces[f],
+          }))}
+        />
       </div>
     </div>
   );

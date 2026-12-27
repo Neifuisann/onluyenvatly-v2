@@ -1,16 +1,10 @@
-import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
 import { adminLessonsCopy as t } from "../../messages";
 
 const tone = {
-  draft: "bg-muted text-muted-foreground",
-  published: "bg-success-soft text-success-text",
-  archived: "bg-accent-soft text-accent-text",
-} as const;
-
-const dot = {
-  draft: "bg-muted-foreground/60",
-  published: "bg-success",
-  archived: "bg-accent",
+  draft: "neutral",
+  published: "success",
+  archived: "accent",
 } as const;
 
 /** "Nháp" / "Đã xuất bản" / "Lưu trữ": a dot plus text, never color alone. */
@@ -22,15 +16,8 @@ export function LessonStatusBadge({
   className?: string;
 }) {
   return (
-    <span
-      className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 font-semibold text-xs",
-        tone[status],
-        className,
-      )}
-    >
-      <span aria-hidden className={cn("size-1.5 rounded-full", dot[status])} />
+    <Badge tone={tone[status]} dot className={className}>
       {t.statuses[status]}
-    </span>
+    </Badge>
   );
 }

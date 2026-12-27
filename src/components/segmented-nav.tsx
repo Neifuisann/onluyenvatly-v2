@@ -1,4 +1,9 @@
 import Link from "next/link";
+import {
+  segmentedActiveClass,
+  segmentedItemClass,
+  segmentedTrackClass,
+} from "@/components/ui/segmented";
 import { cn } from "@/lib/utils";
 
 export type SegmentedItem = {
@@ -25,13 +30,7 @@ export function SegmentedNav({
   className?: string;
 }) {
   return (
-    <ul
-      aria-label={label}
-      className={cn(
-        "flex w-fit max-w-full overflow-x-auto rounded-full bg-muted p-1 [scrollbar-width:none]",
-        className,
-      )}
-    >
+    <ul aria-label={label} className={cn(segmentedTrackClass, className)}>
       {items.map((item) => (
         <li key={item.key} className="shrink-0">
           <Link
@@ -40,10 +39,8 @@ export function SegmentedNav({
             scroll={false}
             aria-current={item.active ? "page" : undefined}
             className={cn(
-              "inline-flex h-9 items-center gap-2 rounded-full px-3.5 font-medium text-sm transition-[background-color,color,box-shadow] duration-150",
-              item.active
-                ? "bg-surface text-foreground shadow-card"
-                : "text-muted-foreground hover:text-foreground",
+              segmentedItemClass,
+              item.active && segmentedActiveClass,
             )}
           >
             {item.label}

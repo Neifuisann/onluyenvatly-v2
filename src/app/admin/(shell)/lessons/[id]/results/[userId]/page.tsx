@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/page-header";
+import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { cardClass } from "@/components/ui/card";
 import { getLessonStudentAttempts } from "@/features/attempts/admin-queries";
@@ -58,9 +59,9 @@ export default async function LessonStudentPage({
         title={student.fullName}
         badges={
           klass && (
-            <span className="rounded-full bg-muted px-3 py-1 text-muted-foreground text-sm">
+            <Badge tone="neutral" size="md">
               {klass}
-            </span>
+            </Badge>
           )
         }
         lead={t.studentLead(lesson.title)}
@@ -101,21 +102,21 @@ export default async function LessonStudentPage({
                   <h2 className="flex flex-wrap items-center gap-2 font-semibold">
                     {t.tryHeading(n)}
                     {a.status !== "submitted" && (
-                      <span className="rounded-full bg-muted px-2 py-0.5 font-medium text-muted-foreground text-xs">
+                      <Badge tone="neutral">
                         {a.status === "in_progress" ? t.inProgress : t.expired}
-                      </span>
+                      </Badge>
                     )}
                     {a.guardCount > 0 && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 font-semibold text-accent-text text-xs">
-                        <ShieldAlert aria-hidden className="size-3.5" />
+                      <Badge tone="accent">
+                        <ShieldAlert aria-hidden />
                         {t.guardBadge(a.guardCount)}
-                      </span>
+                      </Badge>
                     )}
                     {a.hintCount > 0 && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 font-semibold text-xs">
-                        <Lightbulb aria-hidden className="size-3.5" />
+                      <Badge tone="strong">
+                        <Lightbulb aria-hidden />
                         {hintCopy.badge(a.hintCount)}
-                      </span>
+                      </Badge>
                     )}
                   </h2>
                   <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-muted-foreground text-sm">

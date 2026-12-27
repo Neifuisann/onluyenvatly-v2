@@ -2,12 +2,12 @@
 
 import { Check, Copy, RefreshCw } from "lucide-react";
 import { useState, useSyncExternalStore, useTransition } from "react";
+import { ConfirmButton } from "@/components/confirm-button";
+import { FormStatus } from "@/components/form-status";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { resetJoinCode } from "../../actions";
 import { joinPath } from "../../domain/invite";
 import { classesCopy as t } from "../../messages";
-import { ConfirmButton } from "./confirm-button";
 
 const noSubscribe = () => () => {};
 
@@ -96,15 +96,12 @@ export function InvitePanel({
           disabled={pending}
         />
       </div>
-      <output
-        aria-live="polite"
-        className={cn(
-          "min-h-5 text-sm empty:hidden",
-          message?.error ? "text-danger-text" : "text-muted-foreground",
-        )}
+      <FormStatus
+        tone={message?.error ? "error" : "success"}
+        className="empty:hidden"
       >
         {message?.text}
-      </output>
+      </FormStatus>
     </div>
   );
 }

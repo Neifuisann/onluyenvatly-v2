@@ -1,11 +1,11 @@
 "use client";
 
-import { Search } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/choice";
 import { Label } from "@/components/ui/label";
+import { SearchInput } from "@/components/ui/search-input";
 import type { AssignableLesson } from "@/features/lessons/admin-queries";
 import { subjectLabel } from "@/lib/subjects";
 import { cn } from "@/lib/utils";
@@ -98,33 +98,22 @@ export function LessonPicker({
 
   return (
     <div className="grid gap-4">
-      <div className="relative">
-        <Label htmlFor="class-lesson-q" className="sr-only">
-          {t.filterLessons}
-        </Label>
-        <Search
-          aria-hidden
-          className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground"
-        />
-        <Input
-          id="class-lesson-q"
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t.filterLessons}
-          autoComplete="off"
-          className="pl-11"
-        />
-      </div>
+      <Label htmlFor="class-lesson-q" className="sr-only">
+        {t.filterLessons}
+      </Label>
+      <SearchInput
+        id="class-lesson-q"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder={t.filterLessons}
+      />
       <fieldset disabled={archived || pending} className="min-w-0">
         <legend className="sr-only">{t.lessonsLabel}</legend>
         <ul className="max-h-[28rem] divide-y overflow-y-auto rounded-lg border border-border/70 dark:border-border">
           {visible.map((l) => (
             <li key={l.id}>
               <label className="flex min-h-12 cursor-pointer items-center gap-3 px-4 py-2.5 hover:bg-muted/50">
-                <input
-                  type="checkbox"
-                  className="size-5 shrink-0 accent-primary"
+                <Checkbox
                   checked={selected.has(l.id)}
                   onChange={(e) => toggle(l.id, e.target.checked)}
                 />

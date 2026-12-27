@@ -1,13 +1,13 @@
-import { cn } from "@/lib/utils";
+import { Badge, type BadgeProps } from "@/components/ui/badge";
 import type { StudentStatus } from "../domain/list";
 import { studentsCopy as t } from "../messages";
 
-const statusClass = {
-  pending: "bg-warning/25 text-foreground",
-  active: "bg-success/15 text-success-text",
-  rejected: "bg-danger/10 text-danger-text",
-  disabled: "bg-muted text-muted-foreground",
-} as const satisfies Record<StudentStatus, string>;
+const tone = {
+  pending: "warning",
+  active: "success",
+  rejected: "danger",
+  disabled: "neutral",
+} as const satisfies Record<StudentStatus, BadgeProps["tone"]>;
 
 /** Status chip; the word carries the meaning, the color only reinforces it. */
 export function StatusBadge({
@@ -18,14 +18,8 @@ export function StatusBadge({
   className?: string;
 }) {
   return (
-    <span
-      className={cn(
-        "inline-flex rounded-full px-2 py-0.5 font-medium text-xs",
-        statusClass[status],
-        className,
-      )}
-    >
+    <Badge tone={tone[status]} dot className={className}>
       {t.statuses[status]}
-    </span>
+    </Badge>
   );
 }
