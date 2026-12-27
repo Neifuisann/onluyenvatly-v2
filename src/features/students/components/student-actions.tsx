@@ -175,8 +175,7 @@ export function StudentActions({
           </Button>
         )}
         <Button
-          variant="secondary"
-          className="text-danger-text"
+          variant="dangerSoft"
           disabled={pending}
           onClick={() => setConfirm("delete")}
         >

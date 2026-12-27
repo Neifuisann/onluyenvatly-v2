@@ -3,6 +3,7 @@
 import { Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { FormStatus } from "@/components/form-status";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { deleteAttempt } from "../../admin-actions";
@@ -38,8 +39,8 @@ export function DeleteAttempt({ attemptId }: { attemptId: string }) {
         {t.section}
       </h2>
       <Button
-        variant="secondary"
-        className="w-fit text-danger-text"
+        variant="dangerSoft"
+        className="w-fit"
         disabled={pending}
         onClick={() => {
           setError(undefined);
@@ -49,9 +50,7 @@ export function DeleteAttempt({ attemptId }: { attemptId: string }) {
         <Trash2 aria-hidden />
         {t.button}
       </Button>
-      <output aria-live="polite" className="min-h-5 text-danger-text text-sm">
-        {error}
-      </output>
+      <FormStatus tone="error">{error}</FormStatus>
       <Dialog
         open={open}
         onClose={() => setOpen(false)}
