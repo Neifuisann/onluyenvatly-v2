@@ -15,6 +15,7 @@ import { FormStatus } from "@/components/form-status";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { useUnsavedChanges } from "@/components/use-unsaved-changes";
 import { pointsPlan } from "@/features/grading/domain/points";
 import { cn } from "@/lib/utils";
 import { correctQuestions } from "../../admin-actions";
@@ -84,12 +85,7 @@ export function QuestionCorrections({
     return new Map(live.map((q, i) => [q.id, plan[i] ?? 0]));
   }, [live, config.points]);
 
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  useUnsavedChanges(dirty);
 
   const update = (id: string, change: (q: Question) => Question) => {
     setMessage(undefined);

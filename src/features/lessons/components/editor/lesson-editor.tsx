@@ -22,6 +22,7 @@ import {
 } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { useUnsavedChanges } from "@/components/use-unsaved-changes";
 import { cn } from "@/lib/utils";
 import { saveSettings, saveVideoDuration } from "../../admin-actions";
 import { editorStats } from "../../domain/editor-stats";
@@ -214,12 +215,7 @@ export function LessonEditor({ lesson }: { lesson: EditorLesson }) {
   const pending = actions.pending || settingsPending;
 
   // Unsaved work: let the browser ask before leaving.
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  useUnsavedChanges(dirty);
 
   const goStep = (next: Step) => {
     setTrying(false);

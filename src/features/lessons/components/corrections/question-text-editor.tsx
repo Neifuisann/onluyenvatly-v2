@@ -6,7 +6,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   useDeferredValue,
-  useEffect,
   useMemo,
   useRef,
   useState,
@@ -17,6 +16,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cardClass } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useUnsavedChanges } from "@/components/use-unsaved-changes";
 import { cn } from "@/lib/utils";
 import { saveQuestionText } from "../../admin-actions";
 import { parseSingleQuestion, sameShape } from "../../domain/corrections";
@@ -78,12 +78,7 @@ export function QuestionTextEditor({
   );
   const dirty = text !== initialText;
 
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  useUnsavedChanges(dirty);
 
   const save = () =>
     startTransition(async () => {
