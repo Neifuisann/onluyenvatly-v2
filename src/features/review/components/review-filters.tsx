@@ -1,7 +1,13 @@
-import { SegmentedNav } from "@/components/segmented-nav";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/input";
+import {
+  segmentedActiveClass,
+  segmentedItemClass,
+  segmentedTrackClass,
+} from "@/components/ui/segmented";
 import { QUESTION_TYPES } from "@/features/lessons/schema";
+import { cn } from "@/lib/utils";
 import {
   type BankSummary,
   type ReviewParams,
@@ -54,9 +60,9 @@ export function ReviewFilters({
           </Button>
         </form>
       )}
-      <SegmentedNav
-        label={t.type}
-        items={[
+      {/* Links in a nav, not a list: the review region counts its list items. */}
+      <nav aria-label={t.type} className={segmentedTrackClass}>
+        {[
           {
             key: "all",
             href: reviewHref(params, { type: null }),
@@ -69,8 +75,21 @@ export function ReviewFilters({
             label: t.withCount(t.types[q], summary.types[q]),
             active: params.type === q,
           })),
-        ]}
-      />
+        ].map((item) => (
+          <Link
+            key={item.key}
+            href={item.href}
+            prefetch={false}
+            aria-current={item.active ? "page" : undefined}
+            className={cn(
+              segmentedItemClass,
+              item.active && segmentedActiveClass,
+            )}
+          >
+            {item.label}
+          </Link>
+        ))}
+      </nav>
     </section>
   );
 }
