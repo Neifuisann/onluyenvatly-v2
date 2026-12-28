@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   segmentedActiveClass,
   segmentedItemClass,
@@ -39,9 +40,7 @@ export function ReviewFilters({
             <input type="hidden" name="type" value={params.type} />
           )}
           <div className="grid min-w-0 flex-1 gap-1.5 sm:max-w-sm">
-            <label htmlFor="review-chapter" className="font-medium text-sm">
-              {t.chapter}
-            </label>
+            <Label htmlFor="review-chapter">{t.chapter}</Label>
             <Select
               id="review-chapter"
               name="chapter"

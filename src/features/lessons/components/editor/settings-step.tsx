@@ -19,6 +19,7 @@ import {
   Switch,
 } from "@/components/ui/choice";
 import { Input, Select, Textarea } from "@/components/ui/input";
+import { legendClass } from "@/components/ui/label";
 import { mergeTags } from "@/features/ai/domain/lesson-helpers";
 import { lessonHelpersCopy } from "@/features/ai/messages";
 import { SUBJECT_CODES, SUBJECTS, type Subject } from "@/lib/subjects";
@@ -561,9 +562,7 @@ function Choice<V extends string>({
       aria-describedby={error ? errorId : undefined}
       aria-invalid={error ? true : undefined}
     >
-      <legend
-        className={cn("mb-2 font-semibold text-sm", hideLegend && "sr-only")}
-      >
+      <legend className={cn(legendClass, hideLegend && "sr-only")}>
         {legend}
       </legend>
       {options.map(([v, label, hint]) => (

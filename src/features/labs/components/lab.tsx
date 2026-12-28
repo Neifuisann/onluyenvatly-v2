@@ -3,6 +3,7 @@
 import { ArrowRight, Hand, Pause, Play, RotateCcw } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { legendClass } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { stageCopy as t } from "../copy/stage";
 import { type Lab as LabSpec, num, type Param, type Values } from "../kit";
@@ -143,7 +144,7 @@ function Choice({ param: p, value, onChange }: ControlProps) {
   const name = useId();
   return (
     <fieldset>
-      <legend className="mb-1.5 font-medium text-sm">{p.label}</legend>
+      <legend className={legendClass}>{p.label}</legend>
       <div className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-muted p-1">
         {p.options?.map((option, i) => (
           <label

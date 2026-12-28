@@ -2,12 +2,13 @@
 
 import { Check, EyeOff, Flag, Skull, X } from "lucide-react";
 import { type ReactNode, useActionState, useMemo, useState } from "react";
+import { FormStatus } from "@/components/form-status";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ChoiceCard, ChoiceText, Switch } from "@/components/ui/choice";
 import { Input, Select } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Label, legendClass } from "@/components/ui/label";
 import { SearchInput } from "@/components/ui/search-input";
 import { GAME_SECONDS, type QuestionType } from "@/features/lessons/schema";
 import { cn } from "@/lib/utils";
@@ -333,7 +334,7 @@ export function CreateGameForm({ lessons }: { lessons: LessonChoice[] }) {
       <div className="grid grid-cols-1 content-start gap-6">
         <section className="grid grid-cols-1 gap-5 rounded-lg border border-border/70 bg-surface p-5 shadow-card lg:sticky lg:top-6 dark:border-border">
           <fieldset className="grid gap-2">
-            <legend className="mb-2 font-medium text-sm">{t.modeLabel}</legend>
+            <legend className={legendClass}>{t.modeLabel}</legend>
             <div className="grid grid-cols-2 gap-2">
               {GAME_MODES.map((m) => {
                 const Icon = MODE_ICON[m];
@@ -383,7 +384,7 @@ export function CreateGameForm({ lessons }: { lessons: LessonChoice[] }) {
           </div>
 
           <fieldset className="grid gap-2">
-            <legend className="mb-2 font-medium text-sm">{t.typesLabel}</legend>
+            <legend className={legendClass}>{t.typesLabel}</legend>
             <div className="flex flex-wrap gap-2">
               {TYPES.filter((ty) => playable(mode, ty)).map((ty) => {
                 const on = types.includes(ty);
@@ -469,18 +470,14 @@ export function CreateGameForm({ lessons }: { lessons: LessonChoice[] }) {
               {t.countHint(MIN_QUESTIONS, MAX_QUESTIONS)}
             </p>
             {failed?.fieldErrors?.count && (
-              <p className="text-danger-text text-sm">
-                {failed.fieldErrors.count}
-              </p>
+              <FormStatus tone="error">{failed.fieldErrors.count}</FormStatus>
             )}
           </div>
 
           {mode === "zombie" && (
             <>
               <fieldset className="grid gap-2">
-                <legend className="mb-2 font-medium text-sm">
-                  {t.zombieLives}
-                </legend>
+                <legend className={legendClass}>{t.zombieLives}</legend>
                 {ZOMBIE_LIVES.map((n) => (
                   <label
                     key={n}
@@ -541,9 +538,7 @@ export function CreateGameForm({ lessons }: { lessons: LessonChoice[] }) {
 
           {mode === "race" && (
             <fieldset className="grid gap-2">
-              <legend className="mb-2 font-medium text-sm">
-                {t.paceLabel}
-              </legend>
+              <legend className={legendClass}>{t.paceLabel}</legend>
               {PACE_NAMES.map((p) => (
                 <label
                   key={p}
@@ -583,7 +578,7 @@ export function CreateGameForm({ lessons }: { lessons: LessonChoice[] }) {
           )}
 
           <fieldset className="grid gap-2">
-            <legend className="mb-2 font-medium text-sm">{t.rulesLabel}</legend>
+            <legend className={legendClass}>{t.rulesLabel}</legend>
             <RuleToggle
               name="sameQuestion"
               label={t.sameQuestion}

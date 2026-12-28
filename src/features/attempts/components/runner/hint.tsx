@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { FormStatus } from "@/components/form-status";
 import {
   type MathPayload,
   MathPayloadText,
@@ -130,7 +131,7 @@ export function QuestionHint({ index }: { index: number }) {
             </div>
           </section>
         )}
-        {error && <p className="text-danger-text text-sm">{error}</p>}
+        {error && <FormStatus tone="error">{error}</FormStatus>}
       </div>
     </div>
   );

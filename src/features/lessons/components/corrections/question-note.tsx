@@ -8,6 +8,7 @@ import {
   Plus,
 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
+import { FormStatus } from "@/components/form-status";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/input";
 import {
@@ -302,11 +303,7 @@ function NoteField({
       <output className={cn("text-xs", !uploading && "sr-only")}>
         {uploading > 0 && uploadCopy.uploading(uploading)}
       </output>
-      {failure && (
-        <p role="alert" className="text-danger-text text-sm">
-          {failure}
-        </p>
-      )}
+      {failure && <FormStatus tone="error">{failure}</FormStatus>}
       <p className="text-muted-foreground text-xs">{note ?? c.note}</p>
     </section>
   );

@@ -5,6 +5,7 @@ import { FormField, fieldA11y } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 import { ChoiceCard, ChoiceText, Radio } from "@/components/ui/choice";
 import { Input } from "@/components/ui/input";
+import { legendClass } from "@/components/ui/label";
 import { PasswordInput } from "@/features/auth/components/password-input";
 import { createAdmin } from "@/features/students/admin-actions";
 import { cn } from "@/lib/utils";
@@ -98,7 +99,7 @@ export function CreateAdminForm() {
         />
       </FormField>
       <fieldset className="grid gap-2">
-        <legend className="mb-1 font-medium text-sm">{t.role}</legend>
+        <legend className={legendClass}>{t.role}</legend>
         {(
           [
             ["teacher", t.roleTeacher, t.roleTeacherHint],
