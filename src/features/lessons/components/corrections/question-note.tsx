@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/input";
 import {
   ACCEPT_ATTR,
   uploadImage,
@@ -265,7 +266,7 @@ function NoteField({
         ))}
       </div>
       <div className="grid gap-3 md:grid-cols-2">
-        <textarea
+        <Textarea
           ref={field}
           id={id}
           value={value}
@@ -285,7 +286,7 @@ function NoteField({
             e.preventDefault();
             void addImages(files);
           }}
-          className="field-sizing-content min-h-36 w-full rounded-md border border-input bg-surface px-3.5 py-3 text-base leading-relaxed transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground focus-visible:border-primary focus-visible:shadow-[0_0_0_4px_var(--primary-soft)] focus-visible:outline-none md:text-sm"
+          className="field-sizing-content min-h-36 md:text-sm"
         />
         <div className="min-w-0 break-words rounded-md bg-muted/70 px-3.5 py-3 text-sm">
           <p className="mb-1 font-medium text-muted-foreground text-xs">

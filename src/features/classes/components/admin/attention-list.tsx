@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
 import { cardClass } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import type { AttentionStudent } from "../../domain/attention";
@@ -29,12 +30,9 @@ function Student({ s }: { s: Entry }) {
             {s.fullName}
           </Link>
           {s.reasons.map((r) => (
-            <span
-              key={r.kind}
-              className="rounded-full bg-accent-soft px-2.5 py-0.5 font-medium text-accent-text text-xs"
-            >
+            <Badge key={r.kind} tone="accent">
               {t.tags[r.kind]}
-            </span>
+            </Badge>
           ))}
         </p>
         <p className="num text-muted-foreground text-sm">

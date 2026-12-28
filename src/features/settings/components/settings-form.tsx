@@ -3,7 +3,8 @@
 import { useState, useTransition } from "react";
 import { FormField, fieldA11y } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { ChoiceCard, ChoiceText, Switch } from "@/components/ui/choice";
+import { Input, Textarea } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { updateSettings } from "../actions";
 import {
@@ -72,25 +73,19 @@ export function SettingsForm({ initial }: { initial: AppSettings }) {
   };
 
   const toggle = (field: Toggle, hint: string) => (
-    <div className="grid gap-1">
-      <label className="flex min-h-11 items-center gap-3 font-medium text-sm">
-        <input
-          type="checkbox"
-          name={field}
-          checked={form[field]}
-          aria-describedby={`settings-${field}-hint`}
-          onChange={(e) => setForm({ ...form, [field]: e.target.checked })}
-          className="size-5 shrink-0 accent-primary"
-        />
-        {t[field]}
-      </label>
-      <p
-        id={`settings-${field}-hint`}
-        className="pl-8 text-muted-foreground text-sm"
-      >
-        {hint}
-      </p>
-    </div>
+    <ChoiceCard>
+      <Switch
+        name={field}
+        checked={form[field]}
+        aria-describedby={`settings-${field}-hint`}
+        onChange={(e) => setForm({ ...form, [field]: e.target.checked })}
+      />
+      <ChoiceText
+        label={t[field]}
+        hint={hint}
+        hintId={`settings-${field}-hint`}
+      />
+    </ChoiceCard>
   );
 
   return (
@@ -134,7 +129,7 @@ export function SettingsForm({ initial }: { initial: AppSettings }) {
         hint={t.announcementHint}
         error={errors.announcement}
       >
-        <textarea
+        <Textarea
           {...fieldA11y(
             "settings-announcement",
             errors.announcement,
@@ -144,7 +139,6 @@ export function SettingsForm({ initial }: { initial: AppSettings }) {
           rows={3}
           value={form.announcement}
           onChange={(e) => setForm({ ...form, announcement: e.target.value })}
-          className="min-h-20 w-full rounded-md border border-input bg-surface px-3 py-2 text-base focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-ring/40 aria-invalid:border-danger-text"
         />
         <p
           aria-hidden

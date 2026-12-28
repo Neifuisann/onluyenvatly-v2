@@ -1,6 +1,7 @@
 import { Lightbulb, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import { Avatar } from "@/components/app-shell/user-menu";
+import { Badge } from "@/components/ui/badge";
 import { cardClass } from "@/components/ui/card";
 import { formatClock, formatDateTime, formatScore } from "@/lib/dates";
 import { cn } from "@/lib/utils";
@@ -61,16 +62,16 @@ export function ResultsList({ rows }: { rows: readonly ResultRow[] }) {
                 )}
                 {when && <span>{t.submitted(when)}</span>}
                 {r.guardCount > 0 && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 font-semibold text-accent-text">
-                    <ShieldAlert aria-hidden className="size-3.5" />
+                  <Badge tone="accent">
+                    <ShieldAlert aria-hidden />
                     {t.guardBadge(r.guardCount)}
-                  </span>
+                  </Badge>
                 )}
                 {r.hintCount > 0 && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 font-semibold text-foreground">
-                    <Lightbulb aria-hidden className="size-3.5" />
+                  <Badge tone="strong">
+                    <Lightbulb aria-hidden />
                     {hintCopy.badge(r.hintCount)}
-                  </span>
+                  </Badge>
                 )}
               </p>
             </div>

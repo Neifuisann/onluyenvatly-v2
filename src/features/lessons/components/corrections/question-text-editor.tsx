@@ -12,6 +12,7 @@ import {
   useState,
   useTransition,
 } from "react";
+import { FormStatus } from "@/components/form-status";
 import { Alert } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cardClass } from "@/components/ui/card";
@@ -105,15 +106,12 @@ export function QuestionTextEditor({
   return (
     <TexProvider texts={texts}>
       <div className="sticky top-0 z-20 -mx-4 flex flex-wrap items-center gap-3 border-b bg-background/95 px-4 py-3 backdrop-blur max-lg:top-[6.75rem] sm:mx-0 sm:rounded-lg sm:border">
-        <output
-          aria-live="polite"
-          className={cn(
-            "min-w-0 flex-1 text-sm",
-            error || problem ? "text-danger-text" : "text-muted-foreground",
-          )}
+        <FormStatus
+          tone={error || problem ? "error" : "neutral"}
+          className="min-w-0 flex-1"
         >
           {error ?? problem ?? t.editLead}
-        </output>
+        </FormStatus>
         <Link
           href={back}
           prefetch={false}

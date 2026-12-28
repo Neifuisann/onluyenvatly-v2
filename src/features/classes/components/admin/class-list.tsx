@@ -1,5 +1,6 @@
 import { ChevronRight, Users } from "lucide-react";
 import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
 import { cardClass } from "@/components/ui/card";
 import { subjectLabel } from "@/lib/subjects";
 import { cn } from "@/lib/utils";
@@ -36,14 +37,10 @@ export function ClassList({
               <span className="flex flex-wrap items-center gap-2">
                 <span className="break-words font-semibold">{c.name}</span>
                 {c.archivedAt && (
-                  <span className="rounded-full bg-muted px-2 py-0.5 font-medium text-muted-foreground text-xs">
-                    {t.archivedBadge}
-                  </span>
+                  <Badge tone="neutral">{t.archivedBadge}</Badge>
                 )}
                 {c.requests > 0 && (
-                  <span className="rounded-full bg-accent-soft px-2 py-0.5 font-semibold text-accent-text text-xs">
-                    {t.requests(c.requests)}
-                  </span>
+                  <Badge tone="accent">{t.requests(c.requests)}</Badge>
                 )}
               </span>
               <span className="block text-muted-foreground text-sm">

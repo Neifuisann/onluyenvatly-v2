@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader, SectionCard } from "@/components/page-header";
+import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { requireTeacher } from "@/features/auth/guards";
 import { AttentionBlock } from "@/features/classes/components/admin/attention-list";
@@ -63,9 +64,9 @@ export default async function AdminClassPage({
           .join(" · ")}
         badges={
           archived && (
-            <span className="rounded-full bg-muted px-2.5 py-1 font-medium text-muted-foreground text-xs">
+            <Badge tone="neutral" size="md">
               {t.archivedBadge}
-            </span>
+            </Badge>
           )
         }
         actions={

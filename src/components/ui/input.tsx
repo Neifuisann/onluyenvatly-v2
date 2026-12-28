@@ -11,6 +11,20 @@ export function Input({ className, ...props }: React.ComponentProps<"input">) {
   );
 }
 
+/** Multi-line text: the same border, focus and error states as `Input`. */
+export function Textarea({
+  className,
+  ...props
+}: React.ComponentProps<"textarea">) {
+  return (
+    <textarea
+      data-slot="textarea"
+      className={cn(control, "h-auto min-h-24 py-3 leading-relaxed", className)}
+      {...props}
+    />
+  );
+}
+
 export function Select({
   className,
   ...props

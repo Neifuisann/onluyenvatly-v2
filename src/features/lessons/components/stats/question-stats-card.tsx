@@ -1,6 +1,7 @@
 import { Check, X } from "lucide-react";
 import { MathText } from "@/components/math-text/math-text";
 import { QuestionImage } from "@/components/math-text/question-image";
+import { Badge } from "@/components/ui/badge";
 import { OPTION_LETTERS } from "@/features/grading/domain/grade";
 import { cn } from "@/lib/utils";
 import type {
@@ -115,10 +116,10 @@ function Who({
 
 function KeyMarker() {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 font-medium text-primary text-xs">
-      <Check aria-hidden className="size-3.5" />
+    <Badge tone="primary">
+      <Check aria-hidden />
       {t.key}
-    </span>
+    </Badge>
   );
 }
 

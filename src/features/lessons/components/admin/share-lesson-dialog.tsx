@@ -4,6 +4,7 @@ import { Copy } from "lucide-react";
 import Link from "next/link";
 import { useId, useState, useTransition } from "react";
 import { FormField } from "@/components/form-field";
+import { FormStatus } from "@/components/form-status";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Select } from "@/components/ui/input";
@@ -124,15 +125,12 @@ export function ShareLessonDialog({
             )}
           </>
         )}
-        <output
-          aria-live="polite"
-          className={cn(
-            "min-h-5 text-sm empty:hidden",
-            message?.error ? "text-danger-text" : "text-muted-foreground",
-          )}
+        <FormStatus
+          tone={message?.error ? "error" : "success"}
+          className="empty:hidden"
         >
           {message?.text}
-        </output>
+        </FormStatus>
       </div>
     </Dialog>
   );

@@ -119,7 +119,7 @@ test("mixes six exams and downloads them with their answer table", async ({
   for (const code of ["101", "106", "0,63"]) expect(table).toContain(code);
 
   // On screen: the same table, then an accessibility pass.
-  await page.getByRole("button", { name: "Bảng đáp án", exact: true }).click();
+  await page.getByRole("radio", { name: "Bảng đáp án", exact: true }).check();
   await expect(page.getByRole("columnheader", { name: "106" })).toHaveCount(3);
   await expectAccessible(page);
 

@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { FormField, fieldA11y } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
+import { ChoiceCard, ChoiceText, Radio } from "@/components/ui/choice";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/features/auth/components/password-input";
 import { createAdmin } from "@/features/students/admin-actions";
@@ -104,24 +105,14 @@ export function CreateAdminForm() {
             ["admin", t.roleAdmin, t.roleAdminHint],
           ] as const
         ).map(([value, label, hint]) => (
-          <label
-            key={value}
-            className="flex min-h-11 cursor-pointer items-start gap-3 rounded-md border border-border/70 px-3 py-2.5 has-[:checked]:border-primary has-[:checked]:bg-primary-soft dark:border-border"
-          >
-            <input
-              type="radio"
+          <ChoiceCard key={value}>
+            <Radio
               name="role"
               value={value}
               defaultChecked={value === "teacher"}
-              className="mt-1 size-4 accent-primary"
             />
-            <span>
-              <span className="block font-medium text-sm">{label}</span>
-              <span className="block text-muted-foreground text-xs">
-                {hint}
-              </span>
-            </span>
-          </label>
+            <ChoiceText label={label} hint={hint} />
+          </ChoiceCard>
         ))}
       </fieldset>
       <div className="flex flex-wrap items-center gap-3">

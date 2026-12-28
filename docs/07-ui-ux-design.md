@@ -103,6 +103,13 @@ Built on shadcn/ui (copied into `src/components/ui`) plus app components:
 | `RatingChart`, `AccuracyByChapter` | Recharts, lazy-loaded |
 | `LeaderboardTable` | Rank, avatar/initials, name, class, tier, rating, 7-day delta; sticky "me" row |
 | `EmptyState`, `ErrorState`, `Skeleton*` | Every list has all three |
+| `Badge` (`ui/badge`) | The only pill for a status, count or fact: tones `neutral`, `strong`, `primary`, `accent`, `success`, `danger`, `warning`, `ink`, `surface`; `sm` in lists, `md` beside a page title; `dot` for a lifecycle status (Nháp, Chờ duyệt…). No hand-written `rounded-full px-2 …` chips |
+| `Checkbox`, `Radio`, `Switch`, `ChoiceCard`, `ChoiceText` (`ui/choice`) | Native inputs at one size. `Switch` for an on/off setting, `Checkbox` to pick items, `Radio` for one of a few; `ChoiceCard` is the bordered row around one (teal when checked), `ChoiceText` its label and hint (`hintId` makes the hint the description) |
+| `SegmentedControl`, `SegmentedNav` (`ui/segmented`, `segmented-nav`) | One track and pill: radios for a value (works before hydration), links when the URL is the state. `fill` stretches it on phones |
+| `SearchInput` (`ui/search-input`) | Every search box: pill field, magnifier inside |
+| `Textarea` (`ui/input`) | Multi-line text with `Input`'s border, focus and error states |
+| `ConfirmButton` (`confirm-button`) | Asks before a weighty step: "Hủy" first, the action last; return the action's promise to keep the dialog busy and show a refusal in it |
+| `FormStatus` (`form-status`) | The line beside a form's button that says what happened: icon plus words, `success` / `error` / `neutral`, a polite live region |
 | Admin: `DataTable` (TanStack Table), `LessonEditor` (CodeMirror 6 + live preview), `ImageDropzone`, `StatsBar` | S5-01: the lesson list is a plain server-filtered table (`LessonTable`), no TanStack: ~170 rows need no client sorting or paging. Reorder by dragging the handle (pointer events, so touch works too) or ↑/↓ on the focused handle, announced in a live region; only on the unfiltered list |
 
 ## 5. Key screens (mobile wireframes)

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageHeader, SectionCard } from "@/components/page-header";
+import { Badge } from "@/components/ui/badge";
 import { requireTeacher } from "@/features/auth/guards";
 import {
   getGrantableLessons,
@@ -55,9 +56,9 @@ export default async function AdminStudentPage({
           <>
             <StatusBadge status={student.status} />
             {student.deletionRequestedAt && (
-              <span className="inline-flex rounded-full bg-danger-soft px-3 py-1 font-semibold text-danger-text text-sm">
+              <Badge tone="danger" size="md">
                 {t.deletionBadge}
-              </span>
+              </Badge>
             )}
           </>
         }

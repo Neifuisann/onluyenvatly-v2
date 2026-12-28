@@ -3,10 +3,13 @@
 import { Check, UserMinus, X } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
+import { ConfirmButton } from "@/components/confirm-button";
 import { FormField, fieldA11y } from "@/components/form-field";
+import { FormStatus } from "@/components/form-status";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/input";
 import { formatDateTime } from "@/lib/dates";
-import { cn } from "@/lib/utils";
 import {
   addMembers,
   approveMember,
@@ -16,7 +19,6 @@ import {
 import type { MemberChange } from "../../domain/classes";
 import { classesCopy as t } from "../../messages";
 import type { ClassMemberRow } from "../../queries";
-import { ConfirmButton } from "./confirm-button";
 
 type Message = { lines: string[]; error: boolean };
 
@@ -43,11 +45,7 @@ function StudentName({ m }: { m: ClassMemberRow }) {
         >
           {m.fullName}
         </Link>
-        {m.requested && (
-          <span className="rounded-full bg-accent-soft px-2 py-0.5 font-semibold text-accent-text text-xs">
-            {t.requestBadge}
-          </span>
-        )}
+        {m.requested && <Badge tone="accent">{t.requestBadge}</Badge>}
       </span>
       <p className="num text-muted-foreground text-xs">
         {[
@@ -139,7 +137,7 @@ export function MemberPanel({
             hint={t.addMembersHint}
             error={fieldError}
           >
-            <textarea
+            <Textarea
               ref={box}
               {...fieldA11y("class-phones", fieldError, t.addMembersHint)}
               name="phones"
@@ -148,7 +146,6 @@ export function MemberPanel({
               autoComplete="off"
               spellCheck={false}
               maxLength={20_000}
-              className="min-h-24 w-full min-w-0 rounded-md border border-input bg-surface px-4 py-3 text-base text-foreground transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground focus-visible:border-primary focus-visible:shadow-[0_0_0_4px_var(--primary-soft)] focus-visible:outline-none aria-invalid:border-danger-text"
             />
           </FormField>
           <div>
@@ -158,17 +155,18 @@ export function MemberPanel({
           </div>
         </form>
       )}
-      <output
-        aria-live="polite"
-        className={cn(
-          "grid gap-1 text-sm empty:hidden",
-          message?.error ? "text-danger-text" : "text-muted-foreground",
-        )}
+      <FormStatus
+        tone={message?.error ? "error" : "success"}
+        className="empty:hidden"
       >
-        {message?.lines.map((line) => (
-          <span key={line}>{line}</span>
-        ))}
-      </output>
+        {message && (
+          <span className="grid gap-1">
+            {message.lines.map((line) => (
+              <span key={line}>{line}</span>
+            ))}
+          </span>
+        )}
+      </FormStatus>
 
       {requests.length > 0 && (
         <ul aria-label={t.requestsLabel} className={listClass}>

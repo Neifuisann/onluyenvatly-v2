@@ -2,10 +2,10 @@
 
 import { useState, useTransition } from "react";
 import { FormField, fieldA11y } from "@/components/form-field";
+import { FormStatus } from "@/components/form-status";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
 import { SUBJECT_CODES, SUBJECTS, type Subject } from "@/lib/subjects";
-import { cn } from "@/lib/utils";
 import { createClass, updateClass } from "../../actions";
 import type { ClassFormInput } from "../../domain/classes";
 import { classesCopy as t } from "../../messages";
@@ -137,15 +137,9 @@ export function ClassForm({
               ? t.creating
               : t.create}
         </Button>
-        <output
-          aria-live="polite"
-          className={cn(
-            "min-h-5 text-sm",
-            message?.error ? "text-danger-text" : "text-muted-foreground",
-          )}
-        >
+        <FormStatus tone={message?.error ? "error" : "success"}>
           {message?.text}
-        </output>
+        </FormStatus>
       </div>
     </form>
   );

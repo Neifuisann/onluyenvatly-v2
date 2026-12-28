@@ -12,10 +12,10 @@ import {
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { FormField, fieldA11y } from "@/components/form-field";
+import { FormStatus } from "@/components/form-status";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
 import {
   deleteStudent,
   resetPassword,
@@ -185,15 +185,9 @@ export function StudentActions({
         </Button>
       </div>
 
-      <output
-        aria-live="polite"
-        className={cn(
-          "min-h-5 text-sm",
-          message?.error ? "text-danger-text" : "text-muted-foreground",
-        )}
-      >
+      <FormStatus tone={message?.error ? "error" : "success"}>
         {message?.text}
-      </output>
+      </FormStatus>
 
       {confirm && confirm !== "delete" && (
         <Dialog
