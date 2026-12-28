@@ -81,6 +81,30 @@ export default async function AdminClassPage({
         }
       />
 
+      <nav aria-label={t.jumpLabel} className="-mt-2 flex flex-wrap gap-2">
+        {(
+          [
+            ["class-members", t.membersSection, members.length - requests],
+            ["class-lessons", t.lessonsSection, assigned.length],
+            ["class-invite", t.jumpInvite, null],
+            ["class-settings", t.settingsSection, null],
+          ] as const
+        ).map(([id, label, count]) => (
+          <a
+            key={id}
+            href={`#${id}`}
+            className={buttonVariants({ variant: "secondary", size: "sm" })}
+          >
+            {label}
+            {count !== null && (
+              <Badge tone="strong" className="num -mr-1.5">
+                {count}
+              </Badge>
+            )}
+          </a>
+        ))}
+      </nav>
+
       {attention && (attention.enoughData || attention.students.length > 0) && (
         <AttentionBlock
           students={attention.students.map((s) => ({ ...s, classId: cls.id }))}
@@ -90,6 +114,7 @@ export default async function AdminClassPage({
 
       <SectionCard
         id="class-invite"
+        className="scroll-mt-6 max-lg:scroll-mt-[7.5rem]"
         title={t.inviteSection}
         lead={t.inviteLead}
       >
@@ -102,6 +127,7 @@ export default async function AdminClassPage({
 
       <SectionCard
         id="class-members"
+        className="scroll-mt-6 max-lg:scroll-mt-[7.5rem]"
         title={t.membersSection}
         lead={t.membersLead}
       >
@@ -110,6 +136,7 @@ export default async function AdminClassPage({
 
       <SectionCard
         id="class-lessons"
+        className="scroll-mt-6 max-lg:scroll-mt-[7.5rem]"
         title={t.lessonsSection}
         lead={t.lessonsLead}
       >
@@ -121,7 +148,11 @@ export default async function AdminClassPage({
         />
       </SectionCard>
 
-      <SectionCard id="class-settings" title={t.settingsSection}>
+      <SectionCard
+        id="class-settings"
+        className="scroll-mt-6 max-lg:scroll-mt-[7.5rem]"
+        title={t.settingsSection}
+      >
         <ClassForm
           classId={cls.id}
           initial={{
@@ -133,7 +164,11 @@ export default async function AdminClassPage({
         />
       </SectionCard>
 
-      <SectionCard id="class-danger" title={t.dangerSection}>
+      <SectionCard
+        id="class-danger"
+        className="scroll-mt-6 max-lg:scroll-mt-[7.5rem]"
+        title={t.dangerSection}
+      >
         <ClassDanger classId={cls.id} name={cls.name} archived={archived} />
       </SectionCard>
     </div>

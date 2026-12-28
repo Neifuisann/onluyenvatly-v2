@@ -5,6 +5,7 @@ import { FormField, fieldA11y } from "@/components/form-field";
 import { FormStatus } from "@/components/form-status";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
+import { useUnsavedChanges } from "@/components/use-unsaved-changes";
 import { SUBJECT_CODES, SUBJECTS, type Subject } from "@/lib/subjects";
 import { createClass, updateClass } from "../../actions";
 import type { ClassFormInput } from "../../domain/classes";
@@ -30,6 +31,9 @@ export function ClassForm({
   const [pending, startTransition] = useTransition();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<Message>();
+  // Editing only: Save waits for a change, and leaving with one asks first.
+  const [dirty, setDirty] = useState(false);
+  useUnsavedChanges(Boolean(classId) && dirty);
   const prefix = classId ? `class-${classId}` : "class-new";
 
   const submit = (form: HTMLFormElement) => {
@@ -47,6 +51,7 @@ export function ClassForm({
         : await createClass(input);
       if (result.ok) {
         setErrors({});
+        setDirty(false);
         setMessage({ text: t.saved, error: false });
         onDone?.();
         return;
@@ -63,6 +68,11 @@ export function ClassForm({
   return (
     <form
       noValidate
+      onChange={() => {
+        if (dirty) return;
+        setDirty(true);
+        setMessage(undefined);
+      }}
       onSubmit={(e) => {
         e.preventDefault();
         submit(e.currentTarget);
@@ -128,7 +138,10 @@ export function ClassForm({
         />
       </FormField>
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" disabled={pending}>
+        <Button
+          type="submit"
+          disabled={pending || (Boolean(classId) && !dirty)}
+        >
           {classId
             ? pending
               ? t.saving
@@ -137,9 +150,13 @@ export function ClassForm({
               ? t.creating
               : t.create}
         </Button>
-        <FormStatus tone={message?.error ? "error" : "success"}>
-          {message?.text}
-        </FormStatus>
+        {classId && dirty && !message ? (
+          <FormStatus tone="neutral">{t.unsavedForm}</FormStatus>
+        ) : (
+          <FormStatus tone={message?.error ? "error" : "success"}>
+            {message?.text}
+          </FormStatus>
+        )}
       </div>
     </form>
   );

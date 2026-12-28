@@ -23,6 +23,9 @@ export const buttonVariants = variants(
         stage: "text-ink-foreground hover:bg-lane",
         danger:
           "bg-danger text-danger-foreground shadow-card hover:bg-danger-hover",
+        /** A destructive step that opens a confirm first ("Xóa", "Xóa tài khoản"). */
+        dangerSoft:
+          "border border-border bg-surface text-danger-text shadow-card hover:border-danger-text/40 hover:bg-danger-soft",
         link: "h-auto rounded-sm px-0 text-primary underline-offset-4 hover:underline active:scale-100",
       },
       size: {

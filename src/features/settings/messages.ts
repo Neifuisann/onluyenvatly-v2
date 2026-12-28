@@ -29,6 +29,7 @@ export const settingsCopy = {
   saving: "Đang lưu…",
   saved: "Đã lưu cài đặt.",
   unchanged: "Không có thay đổi nào để lưu.",
+  unsaved: "Có thay đổi chưa lưu.",
   notInScope:
     "Không có cài đặt thiết bị và công thức xếp hạng: trang không giới hạn thiết bị và chỉ dùng một công thức xếp hạng.",
 

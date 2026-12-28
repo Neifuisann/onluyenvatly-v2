@@ -100,6 +100,11 @@ export const classesCopy = {
       ? `Đã giao ${add} bài, thu về ${remove} bài.`
       : "Không có thay đổi.",
   selectedLessons: (n: number) => `Đã chọn ${n} bài`,
+  /** Picks that are not saved yet, before "Lưu bài của lớp". */
+  lessonsPending: (add: number, remove: number) =>
+    `Chưa lưu: ${[add ? `giao thêm ${add} bài` : "", remove ? `thu về ${remove} bài` : ""].filter(Boolean).join(", ")}.`,
+  lessonsReset: "Bỏ thay đổi",
+  unsavedForm: "Có thay đổi chưa lưu.",
   filterLessons: "Tìm bài",
 
   inviteSection: "Liên kết mời vào lớp",
@@ -118,6 +123,9 @@ export const classesCopy = {
   join: joinCopy,
 
   dangerSection: "Lưu trữ hoặc xóa lớp",
+  /** The class page's jump links, above its sections. */
+  jumpLabel: "Trên trang này",
+  jumpInvite: "Mời vào lớp",
   archive: "Lưu trữ lớp",
   archiveLead:
     "Lớp lưu trữ ẩn với học sinh nhưng giữ nguyên học sinh và bài, khôi phục được bất cứ lúc nào.",

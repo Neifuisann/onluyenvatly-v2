@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
+import { FormStatus } from "@/components/form-status";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/choice";
 import { Label } from "@/components/ui/label";
 import { SearchInput } from "@/components/ui/search-input";
+import { useUnsavedChanges } from "@/components/use-unsaved-changes";
 import type { AssignableLesson } from "@/features/lessons/admin-queries";
 import { subjectLabel } from "@/lib/subjects";
-import { cn } from "@/lib/utils";
 import { setLessons } from "../../actions";
 import { classesCopy as t } from "../../messages";
 
@@ -41,6 +42,8 @@ export function LessonPicker({
 }) {
   const [pending, startTransition] = useTransition();
   const [selected, setSelected] = useState(() => new Set(assigned));
+  // What the class has now: the baseline the picks are compared with.
+  const [saved, setSaved] = useState(() => new Set(assigned));
   const [query, setQuery] = useState("");
   const [message, setMessage] = useState<Message>();
 
@@ -50,6 +53,12 @@ export function LessonPicker({
       ? lessons.filter((l) => words.every((w) => fold(l.title).includes(w)))
       : lessons;
   }, [lessons, query]);
+
+  const listedIds = lessons.map((l) => l.id);
+  const adding = listedIds.filter((id) => selected.has(id) && !saved.has(id));
+  const removing = listedIds.filter((id) => !selected.has(id) && saved.has(id));
+  const dirty = adding.length + removing.length > 0;
+  useUnsavedChanges(dirty);
 
   if (lessons.length === 0)
     return (
@@ -65,13 +74,15 @@ export function LessonPicker({
       </div>
     );
 
-  const toggle = (id: number, on: boolean) =>
+  const toggle = (id: number, on: boolean) => {
+    setMessage(undefined);
     setSelected((prev) => {
       const next = new Set(prev);
       if (on) next.add(id);
       else next.delete(id);
       return next;
     });
+  };
 
   const save = () => {
     setMessage(undefined);
@@ -81,8 +92,10 @@ export function LessonPicker({
       ...assigned.filter((id) => !listed.has(id)),
       ...lessons.filter((l) => selected.has(l.id)).map((l) => l.id),
     ];
+    const picked = new Set(selected);
     startTransition(async () => {
       const result = await setLessons({ id: classId, lessonIds });
+      if (result.ok) setSaved(picked);
       setMessage(
         result.ok
           ? {
@@ -137,21 +150,37 @@ export function LessonPicker({
         </ul>
       </fieldset>
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="button" onClick={save} disabled={archived || pending}>
+        <Button
+          type="button"
+          onClick={save}
+          disabled={archived || pending || !dirty}
+        >
           {pending ? t.saving : t.lessonsSave}
         </Button>
+        {dirty && !pending && (
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => {
+              setSelected(new Set(saved));
+              setMessage(undefined);
+            }}
+          >
+            {t.lessonsReset}
+          </Button>
+        )}
         <span className="text-muted-foreground text-sm">
           {t.selectedLessons(count)}
         </span>
-        <output
-          aria-live="polite"
-          className={cn(
-            "min-h-5 text-sm",
-            message?.error ? "text-danger-text" : "text-muted-foreground",
-          )}
-        >
-          {message?.text}
-        </output>
+        {dirty ? (
+          <FormStatus tone="neutral">
+            {t.lessonsPending(adding.length, removing.length)}
+          </FormStatus>
+        ) : (
+          <FormStatus tone={message?.error ? "error" : "success"}>
+            {message?.text}
+          </FormStatus>
+        )}
       </div>
     </div>
   );

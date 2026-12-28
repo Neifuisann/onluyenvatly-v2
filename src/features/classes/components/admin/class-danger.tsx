@@ -3,6 +3,7 @@
 import { Archive, ArchiveRestore, Trash2 } from "lucide-react";
 import { useState, useTransition } from "react";
 import { ConfirmButton } from "@/components/confirm-button";
+import { FormStatus } from "@/components/form-status";
 import { Button } from "@/components/ui/button";
 import { archiveClass, deleteClass } from "../../actions";
 import { classesCopy as t } from "../../messages";
@@ -49,14 +50,14 @@ export function ClassDanger({
           title={t.deleteClass}
           body={t.deleteConfirm(name)}
           confirmLabel={t.deleteClass}
-          variant="secondary"
+          variant="dangerSoft"
           disabled={pending}
-          onConfirm={() => run(() => deleteClass(classId))}
+          // The dialog stays open and busy until the class is gone (the
+          // action then leaves the page) or shows why it was refused.
+          onConfirm={() => deleteClass(classId)}
         />
       </div>
-      <output aria-live="polite" className="min-h-5 text-danger-text text-sm">
-        {error}
-      </output>
+      <FormStatus tone="error">{error}</FormStatus>
     </div>
   );
 }

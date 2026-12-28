@@ -9,6 +9,7 @@ import {
   Save,
   Undo2,
 } from "lucide-react";
+import { FormStatus } from "@/components/form-status";
 import { Button } from "@/components/ui/button";
 import { cardClass } from "@/components/ui/card";
 import { formatScore } from "@/lib/format";
@@ -193,7 +194,7 @@ export function PublishPanel({
           <Save aria-hidden />
           {pending ? t.saving : settingsCopy.save}
         </Button>
-        {formError && <p className="text-danger-text text-sm">{formError}</p>}
+        {formError && <FormStatus tone="error">{formError}</FormStatus>}
         {status === "published" && (
           <Button
             type="button"

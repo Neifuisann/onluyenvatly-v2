@@ -120,8 +120,7 @@ export function DeletionPanel({ requested }: { requested: boolean }) {
     <div className="space-y-3">
       <Button
         type="button"
-        variant="secondary"
-        className={requested ? undefined : "text-danger-text"}
+        variant={requested ? "secondary" : "dangerSoft"}
         disabled={pending}
         onClick={requested ? cancel : open}
       >
