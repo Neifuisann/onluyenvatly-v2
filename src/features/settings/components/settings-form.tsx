@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { FormField, fieldA11y } from "@/components/form-field";
+import { FormStatus } from "@/components/form-status";
 import { Button } from "@/components/ui/button";
 import { ChoiceCard, ChoiceText, Switch } from "@/components/ui/choice";
 import { Input, Textarea } from "@/components/ui/input";
@@ -24,13 +25,23 @@ type Message = { text: string; error: boolean };
  */
 export function SettingsForm({ initial }: { initial: AppSettings }) {
   const [pending, startTransition] = useTransition();
-  const [form, setForm] = useState({
+  const start = {
     registrationOpen: initial.registrationOpen,
     singleSession: initial.singleSession,
     aiEnabled: initial.aiEnabled,
     aiDailyBudget: String(initial.aiDailyBudget),
     announcement: initial.announcement ?? "",
-  });
+  };
+  const [form, setForm] = useState(start);
+  // What is saved now: the baseline for "Có thay đổi chưa lưu".
+  const [saved, setSaved] = useState(start);
+  const dirty = (Object.keys(form) as (keyof typeof form)[]).some(
+    (k) => form[k] !== saved[k],
+  );
+  const update = (patch: Partial<typeof form>) => {
+    setForm({ ...form, ...patch });
+    setMessage(undefined);
+  };
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<Message>();
 
@@ -61,6 +72,7 @@ export function SettingsForm({ initial }: { initial: AppSettings }) {
         announcement: form.announcement,
       });
       if (result.ok) {
+        setSaved(form);
         setMessage({
           text: result.data.changed.length > 0 ? t.saved : t.unchanged,
           error: false,
@@ -78,7 +90,7 @@ export function SettingsForm({ initial }: { initial: AppSettings }) {
         name={field}
         checked={form[field]}
         aria-describedby={`settings-${field}-hint`}
-        onChange={(e) => setForm({ ...form, [field]: e.target.checked })}
+        onChange={(e) => update({ [field]: e.target.checked })}
       />
       <ChoiceText
         label={t[field]}
@@ -119,7 +131,7 @@ export function SettingsForm({ initial }: { initial: AppSettings }) {
           max={AI_DAILY_BUDGET_MAX}
           step={1}
           value={form.aiDailyBudget}
-          onChange={(e) => setForm({ ...form, aiDailyBudget: e.target.value })}
+          onChange={(e) => update({ aiDailyBudget: e.target.value })}
           className="sm:max-w-40"
         />
       </FormField>
@@ -138,7 +150,7 @@ export function SettingsForm({ initial }: { initial: AppSettings }) {
           name="announcement"
           rows={3}
           value={form.announcement}
-          onChange={(e) => setForm({ ...form, announcement: e.target.value })}
+          onChange={(e) => update({ announcement: e.target.value })}
         />
         <p
           aria-hidden
@@ -156,15 +168,13 @@ export function SettingsForm({ initial }: { initial: AppSettings }) {
         <Button type="submit" disabled={pending}>
           {pending ? t.saving : t.save}
         </Button>
-        <output
-          aria-live="polite"
-          className={cn(
-            "min-h-5 text-sm",
-            message?.error ? "text-danger-text" : "text-muted-foreground",
-          )}
-        >
-          {message?.text}
-        </output>
+        {dirty && !message ? (
+          <FormStatus tone="neutral">{t.unsaved}</FormStatus>
+        ) : (
+          <FormStatus tone={message?.error ? "error" : "success"}>
+            {message?.text}
+          </FormStatus>
+        )}
       </div>
     </form>
   );

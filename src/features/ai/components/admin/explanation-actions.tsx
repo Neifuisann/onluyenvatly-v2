@@ -2,6 +2,7 @@
 
 import { Check, Pencil, RefreshCw } from "lucide-react";
 import { useId, useState, useTransition } from "react";
+import { FormStatus } from "@/components/form-status";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/input";
@@ -84,9 +85,7 @@ export function ExplanationActions({
             {t.cancel}
           </Button>
         </div>
-        <output aria-live="polite" className="text-danger-text text-sm">
-          {error}
-        </output>
+        <FormStatus tone="error">{error}</FormStatus>
       </form>
     );
 
@@ -123,9 +122,7 @@ export function ExplanationActions({
           {pending ? t.working : t.regenerate}
         </Button>
       </div>
-      <output aria-live="polite" className="text-danger-text text-sm">
-        {error}
-      </output>
+      <FormStatus tone="error">{error}</FormStatus>
       <Dialog
         open={confirm}
         onClose={() => setConfirm(false)}
