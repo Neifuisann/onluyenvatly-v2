@@ -80,11 +80,7 @@ export function RevokeSessionButton({
         {icon}
         {t.revoke}
       </Button>
-      {error && (
-        <p role="alert" className="text-danger-text text-sm">
-          {error}
-        </p>
-      )}
+      {error && <FormStatus tone="error">{error}</FormStatus>}
     </div>
   );
 }

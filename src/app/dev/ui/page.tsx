@@ -27,7 +27,7 @@ import {
   Switch,
 } from "@/components/ui/choice";
 import { Input, Select, Textarea } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Label, legendClass } from "@/components/ui/label";
 import { SearchInput } from "@/components/ui/search-input";
 import { SegmentedControl } from "@/components/ui/segmented";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -231,7 +231,7 @@ export default function DevUiPage() {
               />
             </ChoiceCard>
             <fieldset className="grid gap-2">
-              <legend className="mb-2 font-semibold text-sm">Vai trò</legend>
+              <legend className={legendClass}>Vai trò</legend>
               <ChoiceCard>
                 <Radio name="dev-role" value="teacher" defaultChecked />
                 <ChoiceText label="Giáo viên" hint="Chỉ thấy lớp của mình." />

@@ -20,6 +20,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { FormStatus } from "@/components/form-status";
 import { SectionCard } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import {
@@ -363,11 +364,7 @@ function Workbench({
               short={short}
               onChange={(next) => set({ sections: next })}
             />
-            {drawn === 0 && (
-              <p role="alert" className="text-danger-text text-sm">
-                {t.nothing}
-              </p>
-            )}
+            {drawn === 0 && <FormStatus tone="error">{t.nothing}</FormStatus>}
           </SectionCard>
         )}
 

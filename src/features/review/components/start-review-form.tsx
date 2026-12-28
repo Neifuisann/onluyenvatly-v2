@@ -3,6 +3,8 @@
 import { Play } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { labelClass } from "@/components/ui/label";
+import { SegmentedControl } from "@/components/ui/segmented";
 import { useOpenRunner } from "@/features/attempts/components/use-open-runner";
 import { REVIEW_SIZES, sizesFor } from "../domain/practice";
 import { reviewCopy as t } from "../messages";
@@ -34,26 +36,21 @@ export function StartReviewForm({
       <input type="hidden" name="chapter" value={chapter ?? ""} />
       <input type="hidden" name="type" value={type ?? ""} />
       {sizes.length > 1 ? (
-        <fieldset className="grid gap-2">
-          <legend className="mb-1 font-medium text-sm">{t.size}</legend>
-          <div className="flex flex-wrap gap-2">
-            {sizes.map((n, i) => (
-              <label
-                key={n}
-                className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-border bg-surface px-4 font-medium text-sm transition-colors has-checked:border-primary has-checked:bg-primary-soft"
-              >
-                <input
-                  type="radio"
-                  name="count"
-                  value={n}
-                  defaultChecked={i === 0}
-                  className="size-4 accent-primary"
-                />
-                {n >= available ? t.sizeAll(available) : t.sizeOption(n)}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <div className="grid gap-2">
+          {/* The visible caption; the control's own legend names it. */}
+          <p aria-hidden className={labelClass}>
+            {t.size}
+          </p>
+          <SegmentedControl
+            legend={t.size}
+            name="count"
+            defaultValue={String(sizes[0])}
+            options={sizes.map((n) => ({
+              value: String(n),
+              label: n >= available ? t.sizeAll(available) : t.sizeOption(n),
+            }))}
+          />
+        </div>
       ) : (
         <input type="hidden" name="count" value={REVIEW_SIZES[0]} />
       )}
