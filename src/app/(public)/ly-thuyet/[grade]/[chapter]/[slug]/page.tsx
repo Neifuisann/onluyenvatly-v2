@@ -1,3 +1,4 @@
+import { badgeVariants } from "@/components/ui/badge";
 import "katex/dist/katex.min.css";
 import { ArrowLeft, ArrowRight, ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
@@ -104,7 +105,7 @@ export default async function TheoryTopicPage({ params }: Props) {
                 {topic.subtopics.map((s) => (
                   <li
                     key={s}
-                    className="rounded-full bg-primary-soft px-3 py-1 font-medium text-sm"
+                    className={badgeVariants({ tone: "primary", size: "md" })}
                   >
                     {s}
                   </li>

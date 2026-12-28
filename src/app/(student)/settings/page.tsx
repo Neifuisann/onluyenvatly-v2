@@ -12,6 +12,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader, SectionCard } from "@/components/page-header";
 import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import {
   DeletionPanel,
@@ -138,9 +139,9 @@ export default async function SettingsPage() {
                     {device}
                     {s.current && " "}
                     {s.current && (
-                      <span className="ml-1 rounded-full bg-primary-soft px-2 py-0.5 font-medium text-xs">
+                      <Badge tone="primary" className="ml-1">
                         {t.thisDevice}
-                      </span>
+                      </Badge>
                     )}
                   </p>
                   <p className="text-muted-foreground text-sm">

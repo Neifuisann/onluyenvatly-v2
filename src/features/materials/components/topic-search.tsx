@@ -1,9 +1,8 @@
 "use client";
 
-import { Search } from "lucide-react";
 import Link from "next/link";
 import { useDeferredValue, useState } from "react";
-import { Input } from "@/components/ui/input";
+import { SearchInput } from "@/components/ui/search-input";
 import { searchTopics } from "../domain/materials";
 import type { MaterialCatalog } from "../domain/types";
 import { materialsCopy as t } from "../messages";
@@ -22,21 +21,12 @@ export function TopicSearch({ catalog }: { catalog: MaterialCatalog }) {
       <label htmlFor="topic-search" className="sr-only">
         {t.searchLabel}
       </label>
-      <div className="relative">
-        <Search
-          aria-hidden
-          className="-translate-y-1/2 pointer-events-none absolute top-1/2 left-4 size-5 text-muted-foreground"
-        />
-        <Input
-          id="topic-search"
-          type="search"
-          autoComplete="off"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t.searchPlaceholder}
-          className="h-12 rounded-full pl-12"
-        />
-      </div>
+      <SearchInput
+        id="topic-search"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder={t.searchPlaceholder}
+      />
       <div aria-live="polite">
         {deferred && (
           <div className="space-y-2">

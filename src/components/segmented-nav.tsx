@@ -23,16 +23,36 @@ export type SegmentedItem = {
 export function SegmentedNav({
   label,
   items,
+  layout = "fit",
+  landmark,
   className,
 }: {
   label: string;
   items: readonly SegmentedItem[];
+  /**
+   * `fit` (one row, scrolls when long), `fill` (stretches on phones, the
+   * options sharing the width), `wrap` (many options, e.g. class names).
+   */
+  layout?: "fit" | "fill" | "wrap";
+  /** Wrap in a `<nav>` named `label`, for a switch that is a page's navigation. */
+  landmark?: boolean;
   className?: string;
 }) {
-  return (
-    <ul aria-label={label} className={cn(segmentedTrackClass, className)}>
+  const list = (
+    <ul
+      aria-label={landmark ? undefined : label}
+      className={cn(
+        segmentedTrackClass,
+        layout === "fill" && "w-full sm:w-fit",
+        layout === "wrap" && "flex-wrap gap-y-1 overflow-visible rounded-3xl",
+        className,
+      )}
+    >
       {items.map((item) => (
-        <li key={item.key} className="shrink-0">
+        <li
+          key={item.key}
+          className={cn("shrink-0", layout === "fill" && "flex-1 sm:flex-none")}
+        >
           <Link
             href={item.href}
             prefetch={false}
@@ -40,6 +60,7 @@ export function SegmentedNav({
             aria-current={item.active ? "page" : undefined}
             className={cn(
               segmentedItemClass,
+              layout === "fill" && "w-full",
               item.active && segmentedActiveClass,
             )}
           >
@@ -61,4 +82,5 @@ export function SegmentedNav({
       ))}
     </ul>
   );
+  return landmark ? <nav aria-label={label}>{list}</nav> : list;
 }

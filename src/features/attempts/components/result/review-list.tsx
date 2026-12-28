@@ -3,6 +3,10 @@
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import {
+  segmentedActiveClass,
+  segmentedItemClass,
+} from "@/components/ui/segmented";
 import type { Outcome } from "@/features/grading/domain/grade";
 import { cn } from "@/lib/utils";
 import {
@@ -125,10 +129,9 @@ export function ReviewList({
               aria-pressed={filter === id}
               onClick={() => setFilter(id)}
               className={cn(
-                "num h-10 shrink-0 whitespace-nowrap rounded-full px-3.5 font-medium text-sm transition-[background-color,color,box-shadow] duration-150",
-                filter === id
-                  ? "bg-surface text-foreground shadow-card"
-                  : "text-muted-foreground hover:text-foreground",
+                segmentedItemClass,
+                "num h-10",
+                filter === id && segmentedActiveClass,
               )}
             >
               {t.chip(t.filters[id], count)}

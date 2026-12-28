@@ -1,6 +1,7 @@
 import { ArrowUpRight, Clock, ListChecks } from "lucide-react";
 import Link from "next/link";
 import { preconnect } from "react-dom";
+import { Badge } from "@/components/ui/badge";
 import { cardClass } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { mediaUrl } from "@/lib/media";
@@ -55,9 +56,9 @@ export function LessonCard({
           />
         )}
         {lesson.grade && (
-          <span className="absolute top-3 right-3 rounded-full bg-surface px-2.5 py-1 font-semibold text-surface-foreground text-xs shadow-card">
+          <Badge tone="surface" className="absolute top-3 right-3">
             {catalogCopy.grade(lesson.grade)}
-          </span>
+          </Badge>
         )}
       </span>
       <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">

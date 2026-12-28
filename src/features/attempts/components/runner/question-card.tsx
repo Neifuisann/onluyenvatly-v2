@@ -1,6 +1,7 @@
 "use client";
 
 import { Flag } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { questionTypeNames, runnerCopy as t } from "../../messages";
@@ -46,9 +47,9 @@ export function QuestionCard({
           id={headingId}
           className="flex flex-1 flex-wrap items-center gap-2 text-muted-foreground text-sm"
         >
-          <span className="num rounded-full bg-ink px-3 py-1 font-bold font-display text-ink-foreground text-sm">
+          <Badge tone="ink" size="md" className="num font-bold font-display">
             {t.questionLabel(index + 1)}
-          </span>
+          </Badge>
           <span className="sr-only"> · </span>
           <span className="font-medium">
             {questionTypeNames[question.type]}

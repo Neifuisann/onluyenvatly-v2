@@ -15,6 +15,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { OPTION_LETTERS } from "@/features/grading/domain/grade";
@@ -361,15 +362,13 @@ function RunnerScreen({
             />
           </div>
           {preview ? (
-            <span className="shrink-0 rounded-full bg-accent-soft px-2.5 py-0.5 font-semibold text-accent-text text-xs">
-              {previewCopy.badge}
-            </span>
+            <Badge tone="accent">{previewCopy.badge}</Badge>
           ) : (
             <>
               {practice && (
-                <span className="hidden shrink-0 rounded-full bg-accent-soft px-2.5 py-0.5 font-semibold text-accent-text text-xs sm:inline">
+                <Badge tone="accent" className="hidden sm:inline">
                   {practiceCopy.badge}
-                </span>
+                </Badge>
               )}
               {examGuard && (
                 <span className="flex shrink-0 items-center gap-1 text-muted-foreground text-xs">
